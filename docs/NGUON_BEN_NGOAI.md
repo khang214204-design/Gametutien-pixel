@@ -19,3 +19,7 @@
 - Hướng xuống của Nam và phần thân dưới khi đi ngang của cả hai lấy từ ảnh Khang tạo bằng công cụ AI (ảnh nhân vật kèm dáng đi mẫu của nb3), đã đưa màu về đúng màu nhân vật.
 - Hướng lên của cả hai và hướng xuống của Nữ dựng thẳng từ hình đứng: nhấc từng chân, đung đưa vạt áo và tóc. Hướng trái lật từ hướng phải.
 - Đầu, tóc khi đi ngang giữ nguyên hình gốc để mặt không đổi. Hình vẽ liền một lớp; khi làm tạo nhân vật (đổi tóc, đổi áo) sẽ phải tách lớp.
+
+## Tranh nền tiêu đề
+
+`assets/title/thung_lung.png` (672x378) lấy từ ảnh Khang tạo bằng Gemini, đưa về đúng pixel gốc bằng `tools/art/title_background.py`. Màn hình ngang hiện gần trọn tranh; màn hình dọc phóng 2 lần và lấy phần làng. Vị trí nhân vật và đèn nằm ở `FRAMING`, `LIGHTS` trong `TitleScene.ts`. Ở màn hình ngang, một bụi cây đặt ở mép phải che phần dấu Gemini còn lọt vào khung.

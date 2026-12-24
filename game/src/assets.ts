@@ -52,6 +52,8 @@ export const ACTION_ICONS_URL = iconsUrl;
 /** Linh thạch, linh khí. */
 export const ITEM_ICONS_URL = itemIconsUrl;
 
+export { default as TITLE_URL } from '../../assets/title/thung_lung.png?url';
+
 export type HeroLook = LayeredLook | 'kiem_khach';
 export const HERO_LOOKS: readonly HeroLook[] = [...LAYERED_LOOKS, 'kiem_khach'];
 
