@@ -7,6 +7,14 @@ import fxLicense from '../../assets/fx/LICENSE-pixelfx.txt?url';
 import fxManifest from '../../assets/fx/fx.json' with { type: 'json' };
 import walkManifest from '../../assets/sprites/kiem_khach_walk.json' with { type: 'json' };
 import walkUrl from '../../assets/sprites/kiem_khach_walk.png?url';
+import actionsUrl from '../../assets/sprites/kiem_khach_actions.png?url';
+import wolfUrl from '../../assets/sprites/soi_hoang.png?url';
+import herbalistUrl from '../../assets/sprites/tieu_van.png?url';
+import iconsUrl from '../../assets/ui/action_icons.png?url';
+import propsManifest from '../../assets/world/props.json' with { type: 'json' };
+import propsUrl from '../../assets/world/props.png?url';
+import terrainManifest from '../../assets/world/terrain.json' with { type: 'json' };
+import terrainUrl from '../../assets/world/terrain.png?url';
 import heroManifest from '../../assets/sprites/hero_idle.json' with { type: 'json' };
 
 /** Giấy phép OFL yêu cầu gửi kèm file giấy phép với font. */
@@ -26,7 +34,17 @@ export type LayeredLook = keyof typeof heroManifest.variants;
 export const LAYERED_LOOKS = Object.keys(heroManifest.variants) as LayeredLook[];
 
 /** Nhân vật có sẵn hoạt hình đi bộ, vẽ liền một lớp. */
-export const WALKER = { ...walkManifest, url: walkUrl };
+export const WALKER = { ...walkManifest, url: walkUrl, actionsUrl };
+
+/** Cảnh vật, quái và biểu tượng chuyển từ kho Du-an-1. */
+export const TERRAIN = terrainManifest;
+export const TERRAIN_URL = terrainUrl;
+export const PROPS_URL = propsUrl;
+export type PropName = keyof typeof propsManifest.frames;
+export const PROP_FRAMES = propsManifest.frames;
+export const ENEMY_URLS: Record<string, string> = { soi_hoang: wolfUrl };
+export const NPC_URL = herbalistUrl;
+export const ACTION_ICONS_URL = iconsUrl;
 
 export type HeroLook = LayeredLook | 'kiem_khach';
 export const HERO_LOOKS: readonly HeroLook[] = [...LAYERED_LOOKS, 'kiem_khach'];

@@ -1,7 +1,7 @@
 import type * as Phaser from 'phaser';
 import type { HeroLook } from '../assets.ts';
 import type { Facing, PlayerData } from '../data/index.ts';
-import { hasWalk, heroFrame, heroPivot, heroShadow, heroTexture } from '../gfx/hero.ts';
+import { COMBO, hasWalk, heroActionFrame, heroFrame, heroPivot, heroShadow, heroTexture } from '../gfx/hero.ts';
 import { SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
 import type { Action, InputState, Vec } from '../input/InputState.ts';
 
@@ -12,7 +12,7 @@ export const FACING_VECTOR: Record<Facing, Vec> = {
   left: { x: -1, y: 0 },
 };
 
-type State = 'free' | 'attack' | 'dodge' | 'cast';
+type State = 'free' | 'attack' | 'dodge' | 'cast' | 'hurt' | 'dead';
 type Timed = Exclude<Action, 'interact'>;
 
 export interface PlayerHooks {
@@ -22,10 +22,14 @@ export interface PlayerHooks {
   onDodge(): void;
   onCast(): void;
   onNotEnoughQi(): void;
+  /** Hết máu và đã nằm xuống xong. */
+  onDefeated(): void;
 }
 
 /** Phần thân va chạm nằm quanh bàn chân; chân sprite thấp hơn tâm thân một chút. */
 const FOOT_BELOW_CENTER = 3;
+/** Đánh tiếp trong khoảng này thì chuyển sang thế kế trong chuỗi ba thế. */
+const COMBO_WINDOW_MS = 700;
 
 /** Nhân vật chính: đi, đánh, né, dùng chiêu. Hiệu ứng do phòng vẽ qua `hooks`. */
 export class Player {
@@ -41,6 +45,10 @@ export class Player {
   private state: State = 'free';
   private stateMs = 0;
   private struck = false;
+  private combo = 0;
+  private sinceAttackMs = Infinity;
+  private graceMs = 0;
+  private pushDir: Vec = { x: 0, y: 0 };
   private walkMs = 0;
   private dodgeDir: Vec = { x: 0, y: 1 };
   private readonly cooldowns: Record<Timed, number> = { attack: 0, dodge: 0, skill: 0 };
@@ -78,7 +86,11 @@ export class Player {
   }
 
   get invulnerable(): boolean {
-    return this.state === 'dodge';
+    return this.state === 'dodge' || this.state === 'dead' || this.graceMs > 0;
+  }
+
+  get alive(): boolean {
+    return this.state !== 'dead';
   }
 
   get dodging(): boolean {
@@ -100,7 +112,29 @@ export class Player {
     this.shadow.setTexture(heroShadow(look), this.facing).setDisplayOrigin(foot.x, foot.y);
   }
 
+  /** Trúng đòn theo hướng `dir`; trả về false nếu đang bất tử. */
+  takeHit(damage: number, dir: Vec): boolean {
+    if (this.invulnerable) return false;
+    this.hp = Math.max(0, this.hp - damage);
+    this.pushDir = dir;
+    this.graceMs = this.data.hurt.graceMs;
+    this.enter(this.hp > 0 ? 'hurt' : 'dead');
+    return true;
+  }
+
+  /** Đứng dậy ở điểm xuất phát, đầy máu và linh lực. */
+  revive(footX: number, footY: number, facing: Facing): void {
+    this.hp = this.data.maxHp;
+    this.qi = this.data.maxQi;
+    this.facing = facing;
+    this.graceMs = this.data.hurt.graceMs;
+    this.body.reset(footX, footY - FOOT_BELOW_CENTER);
+    this.enter('free');
+  }
+
   update(dt: number, input: InputState): void {
+    this.graceMs = Math.max(0, this.graceMs - dt);
+    this.sinceAttackMs += dt;
     for (const key of ['attack', 'dodge', 'skill'] as const) {
       this.cooldowns[key] = Math.max(0, this.cooldowns[key] - dt);
     }
@@ -125,25 +159,54 @@ export class Player {
     const dir = FACING_VECTOR[this.facing];
     this.sprite.setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge - bob);
     const frame = heroFrame(this.look, this.facing, this.walkMs);
-    this.sprite.setFrame(frame, false, false);
+    this.sprite.setFrame(this.actionFrame() ?? frame, false, false);
+    // Dáng chưa có hình trúng đòn, gục ngã thì báo bằng màu và độ mờ.
+    const blink = this.alive && this.graceMs > 0 && Math.floor(this.graceMs / 70) % 2 === 1;
+    this.sprite.setAlpha(blink ? 0.45 : 1);
+    if (this.state === 'hurt' && this.stateMs < 80) this.sprite.setTintFill(0xffffff);
+    else if (!this.alive && !hasWalk(this.look)) this.sprite.setTint(0x7a6a68);
+    else this.sprite.clearTint();
     this.shadow.setFrame(frame, false, false).setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge);
     this.sprite.setDepth(this.footY);
+  }
+
+  private actionFrame(): string | null {
+    const { attack, hurt, deathMs } = this.data;
+    switch (this.state) {
+      case 'attack':
+        return heroActionFrame(this.look, this.facing, COMBO[this.combo]!, this.stateMs / attack.durationMs);
+      case 'hurt':
+        return heroActionFrame(this.look, this.facing, 'hurt', this.stateMs / hurt.stunMs);
+      case 'dead':
+        return heroActionFrame(this.look, this.facing, 'death', this.stateMs / (deathMs * 0.5));
+      default:
+        return null;
+    }
   }
 
   private advanceState(dt: number): void {
     if (this.state === 'free') return;
     this.stateMs += dt;
-    const { attack, dodge, skill } = this.data;
+    const { attack, dodge, skill, hurt, deathMs } = this.data;
+    if (this.state === 'dead') {
+      if (this.stateMs >= deathMs) this.hooks.onDefeated();
+      return;
+    }
     if (this.state === 'attack' && !this.struck && this.stateMs >= attack.hitAtMs) {
       this.struck = true;
       this.hooks.onStrike();
     }
-    const total =
-      this.state === 'attack' ? attack.durationMs : this.state === 'dodge' ? dodge.durationMs : skill.castMs;
+    const total = {
+      attack: attack.durationMs,
+      dodge: dodge.durationMs,
+      cast: skill.castMs,
+      hurt: hurt.stunMs,
+    }[this.state];
     if (this.stateMs >= total) this.enter('free');
   }
 
   private startActions(input: InputState): void {
+    if (this.state === 'dead' || this.state === 'hurt') return;
     // Né được phép ngắt đòn đánh hoặc lúc vận chiêu để điều khiển không bị "dính".
     if (this.state !== 'dodge' && this.cooldowns.dodge === 0 && input.consume('dodge')) {
       const move = input.move;
@@ -174,18 +237,24 @@ export class Player {
       this.face(input.move);
       this.cooldowns.attack = this.data.attack.cooldownMs;
       this.struck = false;
+      this.combo = this.sinceAttackMs <= COMBO_WINDOW_MS ? (this.combo + 1) % COMBO.length : 0;
+      this.sinceAttackMs = 0;
       this.enter('attack');
       this.hooks.onAttack();
     }
   }
 
   private applyVelocity(move: Vec): void {
-    const { moveSpeed, attack, dodge } = this.data;
+    const { moveSpeed, attack, dodge, hurt } = this.data;
+    if (this.state === 'hurt') {
+      this.body.setVelocity(this.pushDir.x * hurt.pushSpeed, this.pushDir.y * hurt.pushSpeed);
+      return;
+    }
     if (this.state === 'dodge') {
       this.body.setVelocity(this.dodgeDir.x * dodge.speed, this.dodgeDir.y * dodge.speed);
       return;
     }
-    const factor = this.state === 'attack' ? attack.moveFactor : this.state === 'cast' ? 0 : 1;
+    const factor = this.state === 'attack' ? attack.moveFactor : this.state === 'cast' || this.state === 'dead' ? 0 : 1;
     this.body.setVelocity(move.x * moveSpeed * factor, move.y * moveSpeed * factor);
   }
 

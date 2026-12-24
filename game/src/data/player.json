@@ -16,6 +16,8 @@
     "damage": 8,
     "moveFactor": 0.45
   },
+  "hurt": { "stunMs": 160, "graceMs": 700, "pushSpeed": 90 },
+  "deathMs": 1500,
   "dodge": { "durationMs": 190, "cooldownMs": 650, "speed": 330 },
   "skill": {
     "name": "Linh Chưởng",

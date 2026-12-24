@@ -3,18 +3,24 @@ import { HERO_LOOKS } from '../assets.ts';
 import { TILE } from '../core/layout.ts';
 import {
   color,
+  ENEMIES,
   OBJECT_TYPES,
   PLAYER,
   ROOMS,
+  START_ROOM,
+  type ColorName,
   type Facing,
   type Interaction,
   type ObjectType,
   type Room,
 } from '../data/index.ts';
+import { Enemy } from '../entities/Enemy.ts';
 import { FACING_VECTOR, Player } from '../entities/Player.ts';
 import { playEffect } from '../gfx/effects.ts';
+import { hasSwordArt } from '../gfx/hero.ts';
 import { LIGHT_SCALE, makeGlow, makeShadow, makeSunset, SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
 import { OBJECT_FOOT, TILE_INDEX } from '../gfx/placeholders.ts';
+import { buildTerrain, plantForest, propPivot } from '../gfx/world.ts';
 import type { Controls } from '../input/index.ts';
 import { PixelText } from '../ui/PixelText.ts';
 import { SpeechBubble } from '../ui/SpeechBubble.ts';
@@ -23,7 +29,7 @@ import type { HudSource } from './HudScene.ts';
 interface Prop {
   type: ObjectType;
   interact: Interaction | undefined;
-  image: Phaser.GameObjects.Image;
+  image: Phaser.GameObjects.Sprite;
   /** Vùng chân dùng cho va chạm và tính trúng đòn. */
   base: Phaser.Geom.Rectangle;
   homeX: number;
@@ -42,11 +48,25 @@ interface Orb {
 const CHEST = 18;
 const INTERACT_RANGE = 46;
 const FX_DEPTH = 8000;
+/** Dừng hình rất ngắn khi đòn trúng quái (docs/SO_TAY_THAM_KHAO.md). */
+const HIT_STOP_MS = 50;
+/** Vật cao hơn mức này sẽ mờ đi khi nhân vật đứng khuất phía sau. */
+const TALL = 56;
+const NPC_FRAME_MS = 420;
 
 /** Điểm đặt chân trong ô, theo quy ước của assets/sprites/hero_idle.json. */
 const footOf = (x: number, y: number) => ({ x: x * TILE + TILE / 2, y: y * TILE + 28 });
 
-/** Phòng thử: di chuyển, va chạm, đánh, né, chiêu, tương tác. */
+/** Điểm chân và chiều cao phần hình của nhân vật phụ trong khung 64x64. */
+const HERO_FOOT = { x: 32, y: 52 };
+const NPC_HEIGHT = 48;
+
+const enemyBase = (enemy: Enemy) => {
+  const { width, height } = enemy.data.body;
+  return new Phaser.Geom.Rectangle(enemy.footX - width / 2, enemy.footY - height / 2, width, height);
+};
+
+/** Phòng chơi dựng từ JSON: di chuyển, va chạm, đánh, né, chiêu, quái, tương tác. */
 export class TestRoomScene extends Phaser.Scene {
   private controls!: Controls;
   private room!: Room;
@@ -54,6 +74,8 @@ export class TestRoomScene extends Phaser.Scene {
   private walls!: Phaser.Tilemaps.TilemapLayer;
   private props: Prop[] = [];
   private orbs: Orb[] = [];
+  private enemies: Enemy[] = [];
+  private freezeMs = 0;
   private bubble!: SpeechBubble;
   private prompt!: Phaser.GameObjects.Image;
   private near: Prop | null = null;
@@ -69,9 +91,11 @@ export class TestRoomScene extends Phaser.Scene {
     this.controls = this.registry.get('controls') as Controls;
     this.controls.state.clear();
     this.controls.pointers.enabled = true;
-    this.room = ROOMS.phong_thu!;
+    this.room = ROOMS[this.registry.get('room') as string] ?? ROOMS[START_ROOM]!;
     this.props = [];
     this.orbs = [];
+    this.enemies = [];
+    this.freezeMs = 0;
     this.near = null;
     this.talk = null;
 
@@ -86,9 +110,11 @@ export class TestRoomScene extends Phaser.Scene {
       onDodge: () => this.puff(this.player.footX, this.player.footY, 4),
       onCast: () => this.cast(),
       onNotEnoughQi: () => this.events.emit('toast', 'Không đủ linh lực'),
+      onDefeated: () => this.restart(),
     });
     this.physics.add.collider(this.player.feet, this.walls);
     this.physics.add.collider(this.player.feet, solids);
+    for (const spot of this.room.enemies ?? []) this.buildEnemy(spot, solids);
 
     this.prompt = this.add.image(0, 0, 'ui-prompt').setDepth(FX_DEPTH + 10).setVisible(false);
     this.bubble = new SpeechBubble(this);
@@ -111,14 +137,23 @@ export class TestRoomScene extends Phaser.Scene {
   override update(time: number, delta: number): void {
     // Máy bị khựng thì không cho thời gian nhảy cóc.
     const dt = Math.min(delta, 50);
+    if (this.freezeMs > 0) {
+      this.freezeMs -= dt;
+      if (this.freezeMs <= 0) this.physics.resume();
+      return;
+    }
     this.player.update(dt, this.controls.state);
+    const target = { x: this.player.footX, y: this.player.footY };
+    for (const enemy of this.enemies) enemy.update(dt, target, this.player.alive);
     this.updateTrails(dt);
     this.updateOrbs(dt);
     this.updateInteraction(time);
+    this.updateProps(time);
   }
 
   private afterPhysics(): void {
     this.player.syncSprite();
+    for (const enemy of this.enemies) enemy.syncSprite();
     this.bubble.place();
   }
 
@@ -129,7 +164,18 @@ export class TestRoomScene extends Phaser.Scene {
     return cell ? cell.solid : true;
   }
 
+  /** Mặt nước cản đường đi nhưng chiêu vẫn bay qua được. */
+  private blocksShots(x: number, y: number): boolean {
+    return this.isWall(x, y) && this.room.legend[this.room.rows[y]?.[x] ?? '']?.tile !== 'water';
+  }
+
   private buildTiles(): void {
+    if (this.room.terrain) {
+      this.walls = buildTerrain(this, this.room);
+      plantForest(this, this.room);
+      this.addSunset();
+      return;
+    }
     const data = this.room.rows.map((row, y) =>
       [...row].map((ch, x) => {
         const tile = this.room.legend[ch]!.tile;
@@ -145,11 +191,7 @@ export class TestRoomScene extends Phaser.Scene {
     layer.setCollision([...TILE_INDEX.wallTop, ...TILE_INDEX.wallFace]);
     this.walls = layer.setDepth(-10);
 
-    if (this.room.light === 'sunset') {
-      const key = `light-${this.room.id}`;
-      makeSunset(this.textures, key, this.room.rows[0]!.length, this.room.rows.length);
-      this.add.image(0, 0, key).setOrigin(0).setScale(LIGHT_SCALE).setDepth(-9);
-    }
+    this.addSunset();
 
     // Bóng đổ ngay dưới chân tường cho thấy tường cao hơn mặt đất.
     const shade = this.add.graphics().setDepth(-9).fillStyle(color('ink_1'), 0.35);
@@ -160,19 +202,38 @@ export class TestRoomScene extends Phaser.Scene {
     });
   }
 
+  private addSunset(): void {
+    if (this.room.light !== 'sunset') return;
+    const key = `light-${this.room.id}`;
+    makeSunset(this.textures, key, this.room.rows[0]!.length, this.room.rows.length);
+    this.add.image(0, 0, key).setOrigin(0).setScale(LIGHT_SCALE).setDepth(-9);
+  }
+
+  private buildEnemy(spot: { type: string; x: number; y: number }, solids: Phaser.Physics.Arcade.StaticGroup): void {
+    const foot = footOf(spot.x, spot.y);
+    const data = ENEMIES[spot.type as keyof typeof ENEMIES];
+    const enemy = new Enemy(this, foot.x, foot.y, `enemy-${spot.type}`, data, (from, dir) => this.bitePlayer(from, dir));
+    this.physics.add.collider(enemy.feet, this.walls);
+    this.physics.add.collider(enemy.feet, solids);
+    this.enemies.push(enemy);
+  }
+
   private buildProp(object: Room['objects'][number], solids: Phaser.Physics.Arcade.StaticGroup): void {
     const type = OBJECT_TYPES[object.type]!;
     const foot = footOf(object.x, object.y);
-    const image = this.add.image(foot.x, foot.y, type.texture).setDepth(foot.y);
-    image.setDisplayOrigin(Math.floor(image.width / 2), image.height - OBJECT_FOOT);
-    const pivot = { x: Math.floor(image.width / 2), y: image.height - OBJECT_FOOT };
-    if (this.room.light === 'sunset') {
+    const image = this.add.sprite(foot.x, foot.y, type.texture, type.frames ? 0 : undefined);
+    const pivot =
+      propPivot(type.texture) ??
+      (type.frames ? HERO_FOOT : { x: Math.floor(image.width / 2), y: image.height - OBJECT_FOOT });
+    image.setDisplayOrigin(pivot.x, pivot.y).setDepth(foot.y);
+    if (type.frames) this.add.ellipse(foot.x, foot.y, 24, 7, color('ink_0'), SHADOW_ALPHA).setDepth(-8);
+    else if (this.room.light === 'sunset') {
       const key = `${type.texture}-shadow`;
       makeShadow(this.textures, type.texture, key, pivot);
       const origin = shadowPivot(pivot);
       this.add.image(foot.x, foot.y, key).setDisplayOrigin(origin.x, origin.y).setAlpha(SHADOW_ALPHA).setDepth(-8);
     }
-    if (type.glowHeight !== undefined) this.addGlow(foot.x, foot.y - type.glowHeight);
+    if (type.glowHeight !== undefined) this.addGlow(foot.x + (type.glowX ?? 0), foot.y - type.glowHeight);
     const { width, height } = type.body;
     const base = new Phaser.Geom.Rectangle(foot.x - width / 2, foot.y - height + 2, width, height);
     solids.add(this.add.zone(base.centerX, base.centerY, width, height));
@@ -189,7 +250,8 @@ export class TestRoomScene extends Phaser.Scene {
   // --- Đánh, né, chiêu ---
 
   private playSlash(): void {
-    const { footX, footY, facing } = this.player;
+    const { footX, footY, facing, look } = this.player;
+    if (hasSwordArt(look)) return;
     const dir = FACING_VECTOR[facing];
     const depth = facing === 'up' ? footY - 1 : footY + 1;
     playEffect(this, `slash_${facing}`, footX + dir.x * 6, footY - CHEST + dir.y * 6, depth);
@@ -205,6 +267,39 @@ export class TestRoomScene extends Phaser.Scene {
       // Tia lửa văng theo hướng chém; hình gốc quay sang phải.
       if (this.player.footX > prop.homeX) spark.setFlipX(true).setDisplayOrigin(spark.width - spark.displayOriginX, spark.displayOriginY);
     }
+    for (const enemy of this.enemies) {
+      if (!enemy.alive || !Phaser.Geom.Rectangle.Overlaps(area, enemyBase(enemy))) continue;
+      this.hitEnemy(enemy, damage, FACING_VECTOR[this.player.facing]);
+      playEffect(this, 'hit', enemy.footX, enemy.footY - CHEST, FX_DEPTH);
+    }
+  }
+
+  private hitEnemy(enemy: Enemy, damage: number, dir: { x: number; y: number }): void {
+    const defeated = enemy.takeHit(damage, dir);
+    this.showDamage(enemy.footX, enemy.footY, damage, 'danger_3');
+    this.cameras.main.shake(90, 0.004);
+    this.freezeMs = HIT_STOP_MS;
+    this.physics.pause();
+    if (defeated) this.puff(enemy.footX, enemy.footY, 5);
+  }
+
+  /** Cú lao của quái; trả về true khi đã chạm người chơi. */
+  private bitePlayer(enemy: Enemy, dir: { x: number; y: number }): boolean {
+    const { player } = this;
+    const gap = Math.hypot(player.footX - enemy.footX, player.footY - enemy.footY);
+    if (gap > enemy.data.lunge.hitRadius || !player.takeHit(enemy.data.damage, dir)) return false;
+    this.showDamage(player.footX, player.footY - 14, enemy.data.damage, 'crimson_3');
+    this.cameras.main.shake(100, 0.005);
+    return true;
+  }
+
+  /** Gục ngã thì tỉnh lại ở điểm xuất phát của phòng, quái về chỗ cũ. */
+  private restart(): void {
+    const { spawn } = this.room;
+    const foot = footOf(spawn.x, spawn.y);
+    this.player.revive(foot.x, foot.y, spawn.facing);
+    for (const enemy of this.enemies) enemy.reset();
+    this.events.emit('toast', 'Ngươi tỉnh lại, vết thương đã lành');
   }
 
   /** Vùng trúng đòn trên mặt đất, tính từ chân nhân vật về phía trước. */
@@ -233,11 +328,11 @@ export class TestRoomScene extends Phaser.Scene {
     this.tweens.add({ targets: image, x: homeX + 3, duration: 40, yoyo: true, repeat: 2, onComplete: () => image.setX(homeX) });
     this.cameras.main.shake(70, 0.004);
 
-    const label = new PixelText(this, homeX, footY - 42, String(damage), {
-      font: 'body',
-      color: 'danger_3',
-      align: 'center',
-    });
+    this.showDamage(homeX, footY, damage, 'danger_3');
+  }
+
+  private showDamage(x: number, footY: number, damage: number, tone: ColorName): void {
+    const label = new PixelText(this, x, footY - 42, String(damage), { font: 'body', color: tone, align: 'center' });
     label.setDepth(FX_DEPTH + 1);
     this.tweens.add({ targets: label, y: footY - 62, duration: 500, ease: 'Cubic.easeOut', onComplete: () => label.destroy() });
   }
@@ -264,11 +359,12 @@ export class TestRoomScene extends Phaser.Scene {
       orb.left -= step;
       orb.image.setPosition(Math.round(orb.x), Math.round(orb.y) - CHEST).setDepth(orb.y + 1);
 
-      const target = this.props.find((p) =>
-        Phaser.Geom.Rectangle.Overlaps(p.base, new Phaser.Geom.Rectangle(orb.x - 7, orb.y - 7, 14, 14)),
-      );
-      const wall = this.isWall(Math.floor(orb.x / TILE), Math.floor(orb.y / TILE));
-      if (!target && !wall && orb.left > 0) return true;
+      const area = new Phaser.Geom.Rectangle(orb.x - 7, orb.y - 7, 14, 14);
+      const target = this.props.find((p) => Phaser.Geom.Rectangle.Overlaps(p.base, area));
+      const enemy = this.enemies.find((e) => e.alive && Phaser.Geom.Rectangle.Overlaps(enemyBase(e), area));
+      const wall = this.blocksShots(Math.floor(orb.x / TILE), Math.floor(orb.y / TILE));
+      if (!target && !enemy && !wall && orb.left > 0) return true;
+      if (enemy) this.hitEnemy(enemy, PLAYER.skill.damage, orb.dir);
       if (target?.type.hittable) this.hit(target, PLAYER.skill.damage);
       playEffect(this, 'qi_burst', orb.image.x, orb.image.y, FX_DEPTH);
       orb.image.destroy();
@@ -304,6 +400,20 @@ export class TestRoomScene extends Phaser.Scene {
 
   // --- Tương tác ---
 
+  /** Nhân vật phụ cử động; cây và nhà mờ đi khi che mất người chơi. */
+  private updateProps(time: number): void {
+    const { footX, footY } = this.player;
+    for (const { image, type, footY: base } of this.props) {
+      if (type.frames) image.setFrame(Math.floor(time / NPC_FRAME_MS) % type.frames);
+      if (image.height < TALL || type.frames) continue;
+      const hidden =
+        footY < base &&
+        footY > base - image.displayOriginY + 12 &&
+        Math.abs(footX - image.x) < image.width / 2 - 4;
+      image.setAlpha(Phaser.Math.Linear(image.alpha, hidden ? 0.45 : 1, 0.2));
+    }
+  }
+
   private updateInteraction(time: number): void {
     const { footX, footY } = this.player;
     this.near = null;
@@ -321,7 +431,7 @@ export class TestRoomScene extends Phaser.Scene {
     const prop = this.near;
     this.prompt.setVisible(prop !== null && !this.bubble.visible);
     if (!prop?.interact) return;
-    const top = prop.footY - prop.image.height;
+    const top = prop.footY - (prop.type.frames ? NPC_HEIGHT : prop.image.height);
     this.prompt.setPosition(prop.homeX, top - 6 + (Math.floor(time / 350) % 2));
     if (this.controls.state.consume('interact')) this.interact(prop, prop.interact, top);
   }
