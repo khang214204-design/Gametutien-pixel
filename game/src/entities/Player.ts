@@ -1,8 +1,8 @@
 import type * as Phaser from 'phaser';
 import type { HeroLook } from '../assets.ts';
-import { HERO } from '../assets.ts';
 import type { Facing, PlayerData } from '../data/index.ts';
-import { heroTexture } from '../gfx/hero.ts';
+import { hasWalk, heroFrame, heroPivot, heroShadow, heroTexture } from '../gfx/hero.ts';
+import { SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
 import type { Action, InputState, Vec } from '../input/InputState.ts';
 
 export const FACING_VECTOR: Record<Facing, Vec> = {
@@ -31,6 +31,7 @@ const FOOT_BELOW_CENTER = 3;
 export class Player {
   readonly feet: Phaser.GameObjects.Zone;
   readonly sprite: Phaser.GameObjects.Image;
+  private readonly shadow: Phaser.GameObjects.Image;
   readonly body: Phaser.Physics.Arcade.Body;
   facing: Facing;
   look: HeroLook;
@@ -63,8 +64,9 @@ export class Player {
     this.feet = scene.add.zone(footX, footY - FOOT_BELOW_CENTER, data.body.width, data.body.height);
     scene.physics.add.existing(this.feet);
     this.body = this.feet.body as Phaser.Physics.Arcade.Body;
+    this.shadow = scene.add.image(footX, footY, heroShadow(this.look), facing).setAlpha(SHADOW_ALPHA).setDepth(-8);
     this.sprite = scene.add.image(footX, footY, heroTexture(this.look), facing);
-    this.sprite.setDisplayOrigin(HERO.pivot.x, HERO.pivot.y);
+    this.setLook(this.look);
   }
 
   get footX(): number {
@@ -92,7 +94,10 @@ export class Player {
   setLook(look: HeroLook): void {
     this.look = look;
     this.sprite.setTexture(heroTexture(look), this.facing);
-    this.sprite.setDisplayOrigin(HERO.pivot.x, HERO.pivot.y);
+    const pivot = heroPivot(look);
+    this.sprite.setDisplayOrigin(pivot.x, pivot.y);
+    const foot = shadowPivot(pivot);
+    this.shadow.setTexture(heroShadow(look), this.facing).setDisplayOrigin(foot.x, foot.y);
   }
 
   update(dt: number, input: InputState): void {
@@ -114,12 +119,14 @@ export class Player {
 
   /** Gọi sau bước vật lý để hình khớp đúng vị trí thân. */
   syncSprite(): void {
-    // Chưa có hình bước chân: tạm nhún 1 px khi đi, nhích theo hướng đánh khi ra đòn.
-    const bob = Math.floor(this.walkMs / 120) % 2;
+    // Dáng chưa có hình bước chân thì tạm nhún 1 px khi đi; ra đòn thì nhích theo hướng đánh.
+    const bob = hasWalk(this.look) ? 0 : Math.floor(this.walkMs / 120) % 2;
     const lunge = this.state === 'attack' && this.stateMs < this.data.attack.durationMs * 0.6 ? 3 : 0;
     const dir = FACING_VECTOR[this.facing];
     this.sprite.setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge - bob);
-    this.sprite.setFrame(this.facing, false, false);
+    const frame = heroFrame(this.look, this.facing, this.walkMs);
+    this.sprite.setFrame(frame, false, false);
+    this.shadow.setFrame(frame, false, false).setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge);
     this.sprite.setDepth(this.footY);
   }
 

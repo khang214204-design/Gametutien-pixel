@@ -4,7 +4,7 @@
  */
 import type * as Phaser from 'phaser';
 import { TILE } from '../core/layout.ts';
-import { FACINGS, type ColorName, type Facing } from '../data/index.ts';
+import type { ColorName } from '../data/index.ts';
 import { PAD_BUTTONS, STICK } from '../input/VirtualPad.ts';
 import { makeTexture, seeded, type PixelPen } from './canvas.ts';
 
@@ -12,15 +12,6 @@ type Textures = Phaser.Textures.TextureManager;
 
 /** Thứ tự ô trong texture 'tiles'. */
 export const TILE_INDEX = { grass: [0, 1, 2, 3], dirt: [4, 5], wallTop: [6], wallFace: [7] };
-
-export const SLASH_FRAMES = 4;
-export const BURST_FRAMES = 5;
-export const FACING_ANGLE: Record<Facing, number> = {
-  right: 0,
-  down: Math.PI / 2,
-  left: Math.PI,
-  up: -Math.PI / 2,
-};
 
 export function createPlaceholders(textures: Textures): void {
   createTiles(textures);
@@ -109,6 +100,16 @@ function createObjects(textures: Textures): void {
     pen.rect(7, 4, 16, 29, 'stone_3').rect(7, 4, 2, 29, 'stone_4').rect(21, 4, 2, 29, 'stone_2');
     for (let y = 8; y < 29; y += 4) pen.rect(12, y, 2, 2, 'aura_1').rect(16, y, 2 + (y % 3 ? 0 : 1), 2, 'aura_1');
   });
+  makeTexture(textures, 'obj-lantern', 28, 48, (pen) => {
+    pen.ellipse(14, 44, 11, 3, 'ink_1', 0.35);
+    pen.rect(5, 40, 18, 5, 'ink_1').rect(6, 41, 16, 3, 'stone_2').rect(6, 41, 16, 1, 'stone_4');
+    pen.rect(10, 25, 8, 15, 'ink_1').rect(11, 25, 6, 15, 'stone_2').rect(11, 25, 2, 15, 'stone_4').rect(15, 25, 2, 15, 'stone_1');
+    pen.rect(5, 22, 18, 4, 'ink_1').rect(6, 23, 16, 2, 'stone_3').rect(6, 23, 16, 1, 'stone_4');
+    pen.rect(7, 10, 14, 12, 'ink_1').rect(8, 11, 12, 11, 'stone_1').rect(9, 12, 10, 9, 'sun_1').rect(10, 13, 8, 7, 'sun_2').rect(12, 14, 4, 5, 'sun_3');
+    pen.rect(11, 12, 1, 9, 'stone_1').rect(16, 12, 1, 9, 'stone_1');
+    pen.rect(2, 8, 24, 3, 'ink_1').rect(3, 8, 22, 2, 'stone_2').rect(5, 5, 18, 4, 'ink_1').rect(6, 6, 16, 2, 'stone_3');
+    pen.rect(9, 3, 10, 3, 'ink_1').rect(10, 4, 8, 2, 'stone_4').rect(12, 0, 4, 4, 'ink_1').rect(13, 1, 2, 2, 'stone_3');
+  });
   makeTexture(textures, 'obj-mirror', 28, 42, (pen) => {
     pen.ellipse(14, 38, 11, 3, 'ink_1', 0.35);
     pen.rect(12, 24, 4, 12, 'ink_1').rect(13, 24, 2, 12, 'wood_2').rect(6, 35, 16, 4, 'ink_1').rect(7, 36, 14, 2, 'wood_2');
@@ -118,48 +119,9 @@ function createObjects(textures: Textures): void {
 }
 
 function createEffects(textures: Textures): void {
-  // Vệt chém: cung sáng quét qua 140 độ, vẽ riêng cho từng hướng để pixel không bị xoay lệch.
-  for (const facing of FACINGS) {
-    for (let f = 0; f < SLASH_FRAMES; f++) {
-      const head = [0.45, 0.85, 1, 1][f]!;
-      const tail = [0, 0.1, 0.4, 0.75][f]!;
-      makeTexture(textures, `fx-slash-${facing}-${f}`, 96, 96, (pen) => {
-        pen.radial(48, 48, 48, (distance, angle) => {
-          const turn = wrapAngle(angle - FACING_ANGLE[facing]) / 2.44 + 0.5;
-          if (turn < tail || turn > head) return undefined;
-          const part = (turn - tail) / (head - tail);
-          const depth = 44 - distance;
-          const thickness = (f === 3 ? 5 : 15) * Math.sin(Math.PI * Math.min(part * 0.85 + 0.08, 1));
-          if (depth < 0 || depth > thickness) return undefined;
-          return depth < thickness * 0.35 ? 'linen_3' : depth < thickness * 0.7 ? 'aura_3' : 'aura_2';
-        });
-      });
-    }
-  }
-
-  makeTexture(textures, 'fx-orb', 24, 24, (pen) => {
-    pen.radial(12, 12, 12, (d) => (d < 4 ? 'linen_3' : d < 7 ? 'aura_3' : d < 9 ? 'aura_2' : undefined));
-    pen.radial(12, 12, 12, (d) => (d >= 9 && d < 11.5 ? 'aura_1' : undefined), 0.45);
-  });
-
-  // Vòng linh khí nở ra: dùng khi vận chiêu và khi chưởng nổ.
-  for (let f = 0; f < BURST_FRAMES; f++) {
-    const radius = 9 + f * 6;
-    const width = 6 - f;
-    makeTexture(textures, `fx-burst-${f}`, 72, 72, (pen) => {
-      pen.radial(36, 36, 36, (d, angle) => {
-        const broken = f >= 3 && Math.floor((angle + Math.PI) * 4) % 3 === 0;
-        if (d > radius || d < radius - width || broken) return undefined;
-        return d > radius - 1.5 ? 'aura_3' : f < 2 ? 'aura_2' : 'aura_1';
-      });
-      if (f < 2) pen.radial(36, 36, 8, (d) => (d < 6 - f * 2 ? 'linen_3' : undefined));
-    });
-  }
-
   makeTexture(textures, 'fx-dust', 10, 10, (pen) => {
     pen.ellipse(5, 5, 4, 4, 'earth_3').ellipse(4, 4, 2, 2, 'earth_4');
   });
-  makeTexture(textures, 'fx-spark', 3, 3, (pen) => pen.rect(0, 0, 3, 3, 'linen_3'));
   makeTexture(textures, 'ui-prompt', 13, 15, (pen) => {
     pen.rect(1, 0, 11, 11, 'ink_1').rect(0, 1, 13, 9, 'ink_1').rect(5, 11, 3, 2, 'ink_1').rect(6, 13, 1, 1, 'ink_1');
     pen.rect(1, 1, 11, 9, 'sun_2').rect(6, 10, 1, 2, 'sun_2');
@@ -207,7 +169,3 @@ function createButtons(textures: Textures): void {
 
 export const buttonTexture = (action: string, pressed: boolean): string =>
   `ui-button-${action}${pressed ? '-pressed' : ''}`;
-
-function wrapAngle(a: number): number {
-  return Math.atan2(Math.sin(a), Math.cos(a));
-}

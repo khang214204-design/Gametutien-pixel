@@ -12,7 +12,9 @@ import {
   type Room,
 } from '../data/index.ts';
 import { FACING_VECTOR, Player } from '../entities/Player.ts';
-import { BURST_FRAMES, OBJECT_FOOT, SLASH_FRAMES, TILE_INDEX } from '../gfx/placeholders.ts';
+import { playEffect } from '../gfx/effects.ts';
+import { LIGHT_SCALE, makeGlow, makeShadow, makeSunset, SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
+import { OBJECT_FOOT, TILE_INDEX } from '../gfx/placeholders.ts';
 import type { Controls } from '../input/index.ts';
 import { PixelText } from '../ui/PixelText.ts';
 import { SpeechBubble } from '../ui/SpeechBubble.ts';
@@ -29,7 +31,7 @@ interface Prop {
 }
 
 interface Orb {
-  image: Phaser.GameObjects.Image;
+  image: Phaser.GameObjects.Sprite;
   x: number;
   y: number;
   dir: { x: number; y: number };
@@ -143,6 +145,12 @@ export class TestRoomScene extends Phaser.Scene {
     layer.setCollision([...TILE_INDEX.wallTop, ...TILE_INDEX.wallFace]);
     this.walls = layer.setDepth(-10);
 
+    if (this.room.light === 'sunset') {
+      const key = `light-${this.room.id}`;
+      makeSunset(this.textures, key, this.room.rows[0]!.length, this.room.rows.length);
+      this.add.image(0, 0, key).setOrigin(0).setScale(LIGHT_SCALE).setDepth(-9);
+    }
+
     // Bóng đổ ngay dưới chân tường cho thấy tường cao hơn mặt đất.
     const shade = this.add.graphics().setDepth(-9).fillStyle(color('ink_1'), 0.35);
     data.forEach((row, y) => {
@@ -157,10 +165,25 @@ export class TestRoomScene extends Phaser.Scene {
     const foot = footOf(object.x, object.y);
     const image = this.add.image(foot.x, foot.y, type.texture).setDepth(foot.y);
     image.setDisplayOrigin(Math.floor(image.width / 2), image.height - OBJECT_FOOT);
+    const pivot = { x: Math.floor(image.width / 2), y: image.height - OBJECT_FOOT };
+    if (this.room.light === 'sunset') {
+      const key = `${type.texture}-shadow`;
+      makeShadow(this.textures, type.texture, key, pivot);
+      const origin = shadowPivot(pivot);
+      this.add.image(foot.x, foot.y, key).setDisplayOrigin(origin.x, origin.y).setAlpha(SHADOW_ALPHA).setDepth(-8);
+    }
+    if (type.glowHeight !== undefined) this.addGlow(foot.x, foot.y - type.glowHeight);
     const { width, height } = type.body;
     const base = new Phaser.Geom.Rectangle(foot.x - width / 2, foot.y - height + 2, width, height);
     solids.add(this.add.zone(base.centerX, base.centerY, width, height));
     this.props.push({ type, interact: object.interact, image, base, homeX: foot.x, footY: foot.y });
+  }
+
+  private addGlow(x: number, y: number): void {
+    makeGlow(this.textures, 'fx-glow', 56);
+    const glow = this.add.image(x, y, 'fx-glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(FX_DEPTH - 1);
+    // Lửa đèn chập chờn nhẹ, mỗi đèn một nhịp.
+    this.tweens.add({ targets: glow, alpha: 0.78, duration: 900 + ((x * 7) % 400), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
 
   // --- Đánh, né, chiêu ---
@@ -168,17 +191,19 @@ export class TestRoomScene extends Phaser.Scene {
   private playSlash(): void {
     const { footX, footY, facing } = this.player;
     const dir = FACING_VECTOR[facing];
-    const slash = this.add
-      .image(footX + dir.x * 6, footY - CHEST + dir.y * 6, `fx-slash-${facing}-0`)
-      .setDepth(facing === 'up' ? footY - 1 : footY + 1);
-    this.playFrames(slash, SLASH_FRAMES, 45, (f) => `fx-slash-${facing}-${f}`);
+    const depth = facing === 'up' ? footY - 1 : footY + 1;
+    playEffect(this, `slash_${facing}`, footX + dir.x * 6, footY - CHEST + dir.y * 6, depth);
   }
 
   private strike(): void {
     const { reach, halfWidth, damage } = PLAYER.attack;
     const area = this.areaInFront(this.player.facing, reach, halfWidth);
     for (const prop of this.props) {
-      if (prop.type.hittable && Phaser.Geom.Rectangle.Overlaps(area, prop.base)) this.hit(prop, damage);
+      if (!prop.type.hittable || !Phaser.Geom.Rectangle.Overlaps(area, prop.base)) continue;
+      this.hit(prop, damage);
+      const spark = playEffect(this, 'hit', prop.homeX, prop.footY - CHEST, FX_DEPTH);
+      // Tia lửa văng theo hướng chém; hình gốc quay sang phải.
+      if (this.player.footX > prop.homeX) spark.setFlipX(true).setDisplayOrigin(spark.width - spark.displayOriginX, spark.displayOriginY);
     }
   }
 
@@ -208,19 +233,6 @@ export class TestRoomScene extends Phaser.Scene {
     this.tweens.add({ targets: image, x: homeX + 3, duration: 40, yoyo: true, repeat: 2, onComplete: () => image.setX(homeX) });
     this.cameras.main.shake(70, 0.004);
 
-    for (let i = 0; i < 6; i++) {
-      const angle = (i / 6) * Math.PI * 2 + 0.4;
-      const spark = this.add.image(homeX, footY - CHEST, 'fx-spark').setDepth(FX_DEPTH);
-      this.tweens.add({
-        targets: spark,
-        x: homeX + Math.cos(angle) * 22,
-        y: footY - CHEST + Math.sin(angle) * 16,
-        alpha: 0,
-        duration: 220,
-        ease: 'Cubic.easeOut',
-        onComplete: () => spark.destroy(),
-      });
-    }
     const label = new PixelText(this, homeX, footY - 42, String(damage), {
       font: 'body',
       color: 'danger_3',
@@ -233,9 +245,10 @@ export class TestRoomScene extends Phaser.Scene {
   private cast(): void {
     const { footX, footY, facing } = this.player;
     const dir = FACING_VECTOR[facing];
-    this.burst(footX, footY - CHEST, footY - 1);
+    const circle = playEffect(this, 'qi_circle', footX, footY, footY - 1);
+    this.tweens.add({ targets: circle, alpha: 0, delay: 350, duration: 250 });
     this.orbs.push({
-      image: this.add.image(footX, footY - CHEST, 'fx-orb'),
+      image: playEffect(this, 'qi_orb', footX, footY - CHEST, footY + 1),
       x: footX + dir.x * 14,
       y: footY + dir.y * 10,
       dir,
@@ -257,7 +270,7 @@ export class TestRoomScene extends Phaser.Scene {
       const wall = this.isWall(Math.floor(orb.x / TILE), Math.floor(orb.y / TILE));
       if (!target && !wall && orb.left > 0) return true;
       if (target?.type.hittable) this.hit(target, PLAYER.skill.damage);
-      this.burst(orb.image.x, orb.image.y, FX_DEPTH);
+      playEffect(this, 'qi_burst', orb.image.x, orb.image.y, FX_DEPTH);
       orb.image.destroy();
       return false;
     });
@@ -269,7 +282,7 @@ export class TestRoomScene extends Phaser.Scene {
     if (player.dodging && this.ghostMs >= 35) {
       this.ghostMs = 0;
       const { sprite } = player;
-      const ghost = this.add.image(sprite.x, sprite.y, sprite.texture.key, player.facing);
+      const ghost = this.add.image(sprite.x, sprite.y, sprite.texture.key, sprite.frame.name);
       ghost.setDisplayOrigin(sprite.displayOriginX, sprite.displayOriginY).setDepth(player.footY - 1);
       ghost.setTintFill(color('aura_2')).setAlpha(0.6);
       this.tweens.add({ targets: ghost, alpha: 0, duration: 220, onComplete: () => ghost.destroy() });
@@ -287,24 +300,6 @@ export class TestRoomScene extends Phaser.Scene {
       const dust = this.add.image(x + (i - (count - 1) / 2) * 7, y, 'fx-dust').setDepth(y - 2).setAlpha(0.7);
       this.tweens.add({ targets: dust, y: y - 6, alpha: 0, duration: 300, onComplete: () => dust.destroy() });
     }
-  }
-
-  private burst(x: number, y: number, depth: number): void {
-    const ring = this.add.image(x, y, 'fx-burst-0').setDepth(depth);
-    this.playFrames(ring, BURST_FRAMES, 50, (f) => `fx-burst-${f}`);
-  }
-
-  private playFrames(image: Phaser.GameObjects.Image, count: number, ms: number, key: (f: number) => string): void {
-    let frame = 0;
-    this.time.addEvent({
-      delay: ms,
-      repeat: count - 1,
-      callback: () => {
-        frame += 1;
-        if (frame < count) image.setTexture(key(frame));
-        else image.destroy();
-      },
-    });
   }
 
   // --- Tương tác ---
@@ -340,7 +335,7 @@ export class TestRoomScene extends Phaser.Scene {
     if (line === 0 && interaction.action === 'change_look') {
       const next = (HERO_LOOKS.indexOf(this.player.look) + 1) % HERO_LOOKS.length;
       this.player.setLook(HERO_LOOKS[next]!);
-      this.burst(this.player.footX, this.player.footY - CHEST, FX_DEPTH);
+      playEffect(this, 'qi_burst', this.player.footX, this.player.footY - CHEST, FX_DEPTH);
     }
     this.talk = { prop, line };
     this.bubble.show(prop.homeX, top - 2, interaction.lines[line]!);

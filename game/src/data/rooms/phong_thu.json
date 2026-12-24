@@ -2,6 +2,7 @@
   "id": "phong_thu",
   "name": "Phòng thử",
   "tileSize": 32,
+  "light": "sunset",
   "legend": {
     "#": { "tile": "wall", "solid": true },
     ".": { "tile": "grass", "solid": false },
@@ -36,6 +37,10 @@
     { "type": "rock", "x": 17, "y": 13 },
     { "type": "rock", "x": 24, "y": 11 },
     { "type": "rock", "x": 5, "y": 15 },
+    { "type": "lantern", "x": 10, "y": 6 },
+    { "type": "lantern", "x": 15, "y": 6 },
+    { "type": "lantern", "x": 10, "y": 12 },
+    { "type": "lantern", "x": 15, "y": 12 },
     { "type": "dummy", "x": 17, "y": 8 },
     { "type": "dummy", "x": 18, "y": 10 },
     {
