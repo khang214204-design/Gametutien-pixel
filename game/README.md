@@ -56,9 +56,12 @@ Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va 
   - Quái đã dọn hẳn ghi theo thứ tự trong `enemies` của phòng (`bia_lang#0`), nên thêm quái mới thì thêm vào cuối danh sách.
   - Bản đồ đổi làm chỗ đứng cũ bị bít thì nhân vật về điểm xuất phát của phòng.
 - `src/audio/GameAudio.ts`: phát tiếng và nhạc. `src/data/sounds.json`: tiếng nào dùng file nào, to nhỏ ra sao; nhạc của phòng là `"music"` trong JSON của phòng.
-- `src/gfx/world.ts`: mặt đất tự nối mép, cây, nhà từ `assets/world`.
+- `src/gfx/world.ts`: cây, nhà, cầu từ `assets/world`; ô va chạm của mặt đất.
+- `src/gfx/ground.ts`: vẽ mặt đất của phòng có `"terrain"` thành một tấm liền, mép đường và bờ nước uốn tự nhiên. Loại ô dùng trong `legend`: `grass`, `meadow`, `needles`, `forest`, `dirt`, `water`, `bridge`, `cliff` (vách đá, nên cao 2 ô), `stairs` (bậc đá đi qua vách), `fall` (thác nước chảy trên vách).
+- `src/gfx/ambience.ts`: cảnh sống động, tự bật ở phòng có `"light"`, nhiều ít theo từng loại (`MOODS`): cỏ hoa và cây lay theo gió, lá rơi, bướm, chim, nước lấp lánh, thác, khói bếp, viền nắng trên nhân vật. Hình nhỏ vẽ ở `nature.ts`. Cửa sổ sáng và khói bếp của nhà khai báo bằng `windows`, `smoke` trong `objects.json`.
+- `src/gfx/lens.ts`: tia nắng, mờ hai mép trên dưới, tối góc (WebGL). Máy chạy dưới 42 FPS liền 4 giây thì tự tắt lớp này.
 - `src/gfx/placeholders.ts`: hình tạm vẽ bằng code, thay dần bằng PNG của hoạ sĩ.
-- `src/gfx/effects.ts`: phát hiệu ứng trong `../assets/fx`. `src/gfx/light.ts`: nắng chiều, bóng đổ, quầng đèn (bật bằng `"light": "sunset"` trong JSON của phòng).
+- `src/gfx/effects.ts`: phát hiệu ứng trong `../assets/fx`. `src/gfx/light.ts`: mảng nắng, bóng đổ, quầng đèn, theo `"light"` trong JSON của phòng: `morning` (nắng sớm, đèn lồng tắt), `sunset`, `dusk` (đêm trong rừng), `cave`.
 - Nguồn và giấy phép hình lấy từ bên ngoài: `../docs/NGUON_BEN_NGOAI.md`.
 - Hình và font lấy từ `../assets`. Giấy phép OFL của font được chép kèm vào `dist/`.
 

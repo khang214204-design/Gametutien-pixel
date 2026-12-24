@@ -4,7 +4,7 @@
   "tileSize": 32,
   "light": "dusk",
   "music": "night",
-  "later": {"after": "C1-03", "light": "sunset", "music": "village"},
+  "later": {"after": "C1-03", "light": "morning", "music": "village"},
   "terrain": "forest",
   "legend": {
     "#": {"tile": "forest", "solid": true},
