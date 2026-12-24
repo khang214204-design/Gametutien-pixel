@@ -40,6 +40,27 @@
     ],
     "reward": { "note": "Bảng tin đã có việc làng" }
   },
+  "C1-05": {
+    "name": "Món nợ cũ",
+    "requires": "C1-04",
+    "giver": "A Nghi",
+    "debt": 30,
+    "reward": { "items": { "bang_vai": 2 }, "note": "+2 Băng vải" },
+    "paidReward": { "uyTin": 1 },
+    "lines": {
+      "locked": ["A Nghi: Thanh đấy à? Cả làng nghe nói đêm qua ngươi không về. Qua gặp Bà Từ trước đi."],
+      "available": [
+        "A Nghi: Khách quen đây rồi! Mà khoan, để ta lật sổ. Lâm Thanh, tiền thuốc với băng vải, ba mươi linh thạch.",
+        "Lâm Thanh: Ta... không nhớ. Nhưng sổ ghi vậy thì chắc là đúng.",
+        "A Nghi: Ngươi mà không mặc cả câu nào? Ngã đau thật rồi. Thôi, trả luôn hay xin khất?"
+      ],
+      "pay": ["A Nghi: Ba mươi, đủ cả, gạch sổ! Hai cuộn băng vải này biếu ngươi, làm ăn phải có qua có lại."],
+      "defer": ["A Nghi: Khất thì khất, ta không tính lãi. Cầm hai cuộn băng vải này, ngươi mà què thì ai săn thú trả nợ ta."],
+      "owing": ["A Nghi: Ba mươi linh thạch, ta chưa quên đâu. Có thì đem qua, chưa có thì thôi."],
+      "settle": ["A Nghi: Đủ ba mươi. Người ta khất ta toàn trốn, ngươi thì tự đem tới. Được lắm."],
+      "done": ["A Nghi: Sổ sạch trơn! Hàng mới chưa về, ít bữa nữa ghé lại xem."]
+    }
+  },
   "C1-06": {
     "name": "Việc của người săn",
     "requires": "C1-04",

@@ -428,6 +428,18 @@ SWORD = [
     ".to..........",
     "to...........",
 ]
+BANDAGE = [
+    "...ddddddd..",
+    "..dwwwwwwwd.",
+    ".dwddddwwwwd",
+    ".dwdwwdwwwwd",
+    ".dwdwddwwwed",
+    ".dwdddwwwwed",
+    "..dwwwwwwed.",
+    "...dddddwwd.",
+    ".......dwwed",
+    "........dddd",
+]
 SMALL = {
     "c": "crimson_1", "e": "linen_2", "l": "ink_2", "m": "crimson_0", "a": "aura_1", "x": "aura_3", "g": "brass_2",
     "b": "brass_3", "s": "brass_0", "w": "linen_3", "d": "linen_0",
@@ -458,6 +470,7 @@ def build_props() -> None:
         ("book", small(BOOK), (8, 9)),
         ("ring", small(RING), (6, 9)),
         ("qi_bottle", small(BOTTLE, b="linen_2", a="aura_2", c="crimson_2"), (6, 10)),
+        ("bandage", small(BANDAGE), (7, 10)),
         ("iron_sword", small(SWORD), (7, 14)),
     ]
     width, x, y, line = 256, 0, 0, 0

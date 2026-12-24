@@ -4,7 +4,7 @@ import { realmName, statsAt } from '../src/core/cultivation.ts';
 import { QuestLog } from '../src/core/QuestLog.ts';
 import { nextRoom, roomFor } from '../src/core/route.ts';
 import {
-  checkQuest, checkRoom, CULTIVATION, interactionsOf, isStory, PLAYER, QUEST_ROOMS, QUESTS, ROOMS, type CollectQuest, type QuestId, type Room,
+  checkQuest, checkRoom, CULTIVATION, interactionsOf, isCollect, isStory, PLAYER, QUEST_ROOMS, QUESTS, ROOMS, type CollectQuest, type QuestId, type Room,
 } from '../src/data/index.ts';
 
 const HUNT = 'C1-06';
@@ -76,6 +76,32 @@ test('mở đầu Chương 1: từ lúc tỉnh lại tới khi về làng', () =
   assert.equal(log.state(HUNT), 'available');
 });
 
+test('món nợ cũ: trả ngay, hoặc khất rồi trả sau', () => {
+  const DEBT = 'C1-05';
+  const rich = new QuestLog();
+  assert.equal(rich.payDebt(DEBT), null);
+  rich.skipTo(DEBT);
+  // Chưa đủ tiền thì chỉ khất được.
+  assert.equal(rich.payDebt(DEBT), null);
+  rich.linhThach = 35;
+  assert.deepEqual(rich.payDebt(DEBT)?.done, [DEBT]);
+  assert.deepEqual([rich.linhThach, rich.uyTin, rich.count('bang_vai'), rich.owed(DEBT)], [5, 1, 2, 0]);
+  assert.equal(rich.payDebt(DEBT), null);
+  assert.equal(rich.deferDebt(DEBT), null);
+
+  const poor = new QuestLog();
+  poor.skipTo(DEBT);
+  assert.deepEqual(poor.deferDebt(DEBT)?.done, [DEBT]);
+  assert.deepEqual([poor.linhThach, poor.uyTin, poor.count('bang_vai'), poor.owed(DEBT)], [0, 0, 2, 30]);
+  assert.equal(poor.deferDebt(DEBT), null);
+  // Khất không khóa việc khác; tiền công săn sói đủ trả, và không có lãi.
+  poor.accept(HUNT);
+  poor.addItem('thit_soi', 3);
+  poor.turnIn(HUNT);
+  assert.ok(poor.payDebt(DEBT));
+  assert.deepEqual([poor.linhThach, poor.uyTin, poor.count('bang_vai'), poor.owed(DEBT)], [10, 1, 2, 0]);
+});
+
 test('chỉ số theo tầng khớp bảng trong đặc tả', () => {
   assert.equal(realmName(0), 'Phàm nhân');
   assert.equal(realmName(1), 'Luyện Khí tầng 1');
@@ -113,6 +139,7 @@ test('mỗi nhiệm vụ hợp lệ, có người giao và đủ quái để là
     if (isStory(quest)) continue;
     const givers = Object.values(ROOMS).flatMap((room) => room.objects).flatMap(interactionsOf).filter((i) => i.action === 'quest' && i.quest === id);
     assert.equal(givers.length, 1, id);
+    if (!isCollect(quest)) continue;
     // Quái đã rơi đồ thì không xuất hiện lại nên phải có sẵn đủ số.
     const prey = Object.values(ROOMS).flatMap((room) => room.enemies ?? []).filter((e) => e.type === quest.collect.dropFrom);
     assert.ok(prey.length >= quest.collect.count, id);

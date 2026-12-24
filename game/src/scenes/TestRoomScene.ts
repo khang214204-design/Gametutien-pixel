@@ -9,6 +9,8 @@ import { onViewChanged } from '../core/viewEvents.ts';
 import {
   color,
   interactionsOf,
+  isCollect,
+  isDebt,
   isStory,
   ITEMS,
   OBJECT_TYPES,
@@ -47,6 +49,7 @@ import { Curtain } from '../ui/Curtain.ts';
 import { PixelText } from '../ui/PixelText.ts';
 import { SpeechBubble } from '../ui/SpeechBubble.ts';
 import type { HudSource } from './HudScene.ts';
+import type { Choice, ChoiceSource } from './ChoiceScene.ts';
 import type { SystemSource } from './SystemScene.ts';
 
 interface Prop {
@@ -745,6 +748,56 @@ export class TestRoomScene extends Phaser.Scene {
     } else this.announce(this.quests.turnIn(id));
   }
 
+  /** Nói chuyện với chủ nợ: trả, khất, hoặc để sau. */
+  private talkDebt(prop: Prop, id: QuestId): void {
+    const quest = QUESTS[id];
+    if (!isDebt(quest)) return;
+    const { quests } = this;
+    const { lines, debt, paidReward } = quest;
+    const state = quests.state(id);
+    const owing = quests.owed(id) > 0;
+    const first = state === 'available';
+    const enough = quests.linhThach >= debt;
+    const settle = (say: string[], act: () => Progress | null) => () =>
+      this.startTalk(prop, say, () => {
+        const before = quests.items;
+        const { uyTin } = quests;
+        const progress = act();
+        this.showNewItems(before);
+        this.announce(progress);
+        if (quests.uyTin > uyTin) this.events.emit('banner', 'Đã trả hết nợ', describeReward(paidReward));
+      });
+    const pay: Choice = { label: `Trả ${debt} linh thạch`, pick: settle(first ? lines.pay : lines.settle, () => quests.payDebt(id)) };
+    if (!enough) pay.blocked = `đang có ${quests.linhThach}`;
+    const defer: Choice = { label: 'Xin khất, không tính lãi', pick: settle(lines.defer, () => quests.deferDebt(id)) };
+    const later: Choice = { label: 'Để sau', pick: () => {} };
+    this.startTalk(prop, owing ? lines.owing : first ? lines.available : state === 'done' ? lines.done : lines.locked, () => {
+      if (first) this.choose(`Nợ ${quest.giver}`, [pay, defer]);
+      else if (owing && enough) this.choose(`Nợ ${quest.giver}`, [pay, later]);
+    });
+  }
+
+  private choose(title: string, choices: Choice[]): void {
+    const close = this.openOverlay();
+    const source: ChoiceSource = { title, choices, close };
+    this.scene.launch('Choice', { source });
+  }
+
+  /** Dừng phòng để mở một bảng lên trên; trả về hàm gọi khi bảng đóng. */
+  private openOverlay(): () => void {
+    this.controls.pad.reset();
+    this.controls.state.clear();
+    this.controls.pointers.enabled = false;
+    this.audio.play('ui_button');
+    this.scene.pause();
+    return () => {
+      this.audio.play('ui_button');
+      this.controls.state.clear();
+      this.controls.pointers.enabled = true;
+      this.scene.resume();
+    };
+  }
+
   /** Làm xong một việc của nhiệm vụ cốt truyện. */
   private finishStep(quest: QuestId, mark: string): void {
     const before = this.quests.items;
@@ -760,7 +813,7 @@ export class TestRoomScene extends Phaser.Scene {
     for (const { id, count } of this.quests.items) {
       if (count === (before.find((item) => item.id === id)?.count ?? 0)) continue;
       this.audio.play('pickup');
-      this.floatText(this.player.footX, this.player.footY - HERO_HEIGHT, `+1 ${ITEMS[id].name}`, 'sun_2', 1100);
+      this.floatText(this.player.footX, this.player.footY - HERO_HEIGHT, `+${count - (before.find((item) => item.id === id)?.count ?? 0)} ${ITEMS[id].name}`, 'sun_2', 1100);
     }
   }
 
@@ -870,30 +923,27 @@ export class TestRoomScene extends Phaser.Scene {
 
   private openSystem(): void {
     if (this.busy || this.talk || !this.player.alive) return;
-    this.controls.pad.reset();
-    this.controls.state.clear();
-    this.controls.pointers.enabled = false;
-    this.audio.play('ui_button');
     const { player, quests } = this;
+    const close = this.openOverlay();
     const source: SystemSource = {
       quests,
       stats: player.stats,
       read: () => ({ hp: player.hp, qi: player.qi }),
       use: (item) => {
-        const { restoreQi } = ITEMS[item];
-        if (!restoreQi || player.qi >= player.stats.maxQi || !quests.takeItem(item)) return false;
-        player.qi = Math.min(player.stats.maxQi, player.qi + restoreQi);
+        const { restoreQi = 0, restoreHp = 0 } = ITEMS[item];
+        const { maxQi, maxHp } = player.stats;
+        const useful = (restoreQi > 0 && player.qi < maxQi) || (restoreHp > 0 && player.hp < maxHp);
+        if (!useful || !quests.takeItem(item)) return false;
+        player.qi = Math.min(maxQi, player.qi + restoreQi);
+        player.hp = Math.min(maxHp, player.hp + restoreHp);
         this.audio.play('pickup');
         return true;
       },
       close: () => {
-        this.audio.play('ui_button');
-        this.controls.pointers.enabled = true;
-        this.scene.resume();
+        close();
         this.finishStep('C1-01', 'he_thong');
       },
     };
-    this.scene.pause();
     this.scene.launch('System', { source });
   }
 
@@ -942,7 +992,8 @@ export class TestRoomScene extends Phaser.Scene {
   private interact(prop: Prop, use: Interaction): void {
     switch (use.action) {
       case 'quest':
-        this.startTalk(prop, this.questLines(use.quest), () => this.finishQuestTalk(use.quest));
+        if (isDebt(QUESTS[use.quest])) this.talkDebt(prop, use.quest);
+        else this.startTalk(prop, this.questLines(use.quest), () => this.finishQuestTalk(use.quest));
         break;
       case 'step':
         this.startTalk(prop, use.lines, () => (use.cut ? this.cutStep(use.quest, use.mark, use.cut) : this.finishStep(use.quest, use.mark)));
@@ -967,7 +1018,7 @@ export class TestRoomScene extends Phaser.Scene {
 
   private questLines(id: QuestId): string[] {
     const quest = QUESTS[id];
-    if (isStory(quest)) return [];
+    if (!isCollect(quest)) return [];
     const state = this.quests.state(id);
     const hint = { locked: '', available: 'nhận việc', ready: 'giao đồ', active: '', done: '' }[state];
     return quest.lines[state].map((line, i, all) => (hint && i === all.length - 1 ? `${line}\n[Tương tác: ${hint}]` : line));
@@ -1085,6 +1136,6 @@ function topOf({ type, image, footY }: Prop): number {
   return footY - (type.frames ? type.height ?? NPC_HEIGHT : Math.min(TALK_TOP, image.height));
 }
 
-function describeReward({ linhThach, linhKhi, note }: Reward): string {
-  return [linhThach && `+${linhThach} linh thạch`, linhKhi && `+${linhKhi} linh khí`, note].filter(Boolean).join(' · ');
+function describeReward({ linhThach, linhKhi, uyTin, note }: Reward): string {
+  return [uyTin && `+${uyTin} uy tín`, linhThach && `+${linhThach} linh thạch`, linhKhi && `+${linhKhi} linh khí`, note].filter(Boolean).join(' · ');
 }

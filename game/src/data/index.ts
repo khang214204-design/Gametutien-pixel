@@ -73,6 +73,8 @@ export interface Reward {
   /** Phần tích lũy để đột phá, khác với linh lực dùng cho chiêu. */
   linhKhi?: number;
   items?: Partial<Record<ItemId, number>>;
+  /** Uy tín trong làng. */
+  uyTin?: number;
   learn?: SkillId;
   /** Phần thưởng không phải tiền và linh khí, viết thành chữ. */
   note?: string;
@@ -105,8 +107,22 @@ export interface StoryQuest extends QuestBase {
   tier?: number;
 }
 
-export type Quest = CollectQuest | StoryQuest;
+/** Món nợ: trả ngay hoặc khất đều xong nhiệm vụ; khất thì còn nợ, trả lúc nào cũng được. */
+export interface DebtQuest extends QuestBase {
+  giver: string;
+  /** Số linh thạch đang nợ, không tính lãi. */
+  debt: number;
+  /** Thưởng thêm khi trả hết nợ, dù trả ngay hay trả sau. */
+  paidReward: Reward;
+  lines: Record<'locked' | 'available' | 'pay' | 'defer' | 'owing' | 'settle' | 'done', string[]>;
+}
+/** Dấu ghi lại lựa chọn với món nợ, ví dụ "C1-05/khat". */
+export const DEBT_MARKS = { pay: 'tra', defer: 'khat' } as const;
+
+export type Quest = CollectQuest | StoryQuest | DebtQuest;
 export const isStory = (quest: Quest): quest is StoryQuest => 'steps' in quest;
+export const isCollect = (quest: Quest): quest is CollectQuest => 'collect' in quest;
+export const isDebt = (quest: Quest): quest is DebtQuest => 'debt' in quest;
 
 export interface ObjectType {
   texture: string;
@@ -185,6 +201,8 @@ export interface ItemData {
   about: string;
   /** Dùng thì hồi chừng này linh lực. */
   restoreQi?: number;
+  /** Dùng thì hồi chừng này máu. */
+  restoreHp?: number;
 }
 export const ITEMS: Record<ItemId, ItemData> = itemsJson;
 export type QuestId = keyof typeof questsJson;
@@ -224,6 +242,7 @@ export function isFlag(flag: Flag): boolean {
   const [id = '', mark] = flag.split('/');
   if (!(id in QUESTS)) return false;
   const quest = QUESTS[id as QuestId];
+  if (mark !== undefined && isDebt(quest)) return Object.values<string>(DEBT_MARKS).includes(mark);
   return mark === undefined || (isStory(quest) && quest.steps.some(({ marks }) => marks.includes(mark)));
 }
 
@@ -307,6 +326,10 @@ export function checkQuest(quest: Quest): string[] {
       if (!marks.includes(mark)) errors.push(`dấu lạ "${mark}"`);
       items.push(item!);
     }
+  } else if (isDebt(quest)) {
+    items.push(...Object.keys(quest.paidReward.items ?? {}));
+    if (!Number.isInteger(quest.debt) || quest.debt < 1) errors.push(`số nợ sai: ${quest.debt}`);
+    for (const [name, lines] of Object.entries(quest.lines)) if (lines.length === 0) errors.push(`thiếu lời thoại "${name}"`);
   } else {
     const { item, count, dropFrom } = quest.collect;
     items.push(item);
@@ -345,5 +368,6 @@ export const QUEST_ROOMS: Record<QuestId, string> = {
   'C1-02': 'hang_tan_tu',
   'C1-03': 'hang_tan_tu',
   'C1-04': 'hang_tan_tu',
+  'C1-05': 'bia_lang',
   'C1-06': 'bia_lang',
 };

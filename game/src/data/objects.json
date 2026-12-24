@@ -27,6 +27,7 @@
   "tieu_van": { "texture": "npc-tieu_van", "body": { "width": 16, "height": 10 }, "frames": 4 },
   "moc_sinh": { "texture": "npc-moc_sinh", "body": { "width": 16, "height": 10 }, "frames": 8, "foot": 61, "height": 56 },
   "ba_tu": { "texture": "npc-ba_tu", "body": { "width": 16, "height": 10 }, "frames": 4 },
+  "a_nghi": { "texture": "npc-a_nghi", "body": { "width": 16, "height": 10 }, "frames": 4 },
   "bien_chi_duong": { "texture": "prop-signpost", "body": { "width": 10, "height": 8 } },
   "bo_doan": { "texture": "prop-cushion", "body": { "width": 24, "height": 14 }, "flat": true },
   "cung_gay": { "texture": "prop-broken_bow", "body": { "width": 34, "height": 18 }, "flat": true, "glow": "aura", "glowHeight": 4 },
