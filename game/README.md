@@ -1,0 +1,49 @@
+# Tu Tiên Pixel: bản web
+
+Phaser 3.90.0 · Vite 8.4.6 · TypeScript 7.1.2 (ghim đúng phiên bản). Cần Node 22.12 trở lên.
+
+## Chạy thử
+
+```sh
+cd game
+npm install          # lần đầu
+npm run build        # kiểm tra kiểu rồi build ra dist/
+npm run preview      # giữ cửa sổ này mở
+```
+
+- **Trên chính điện thoại đang chạy server:** mở Chrome, vào <http://127.0.0.1:4173>, xoay ngang máy rồi chạm để bắt đầu.
+- **Từ máy khác cùng Wi-Fi:** chạy `npm run preview -- --host <IP Wi-Fi của máy này>`, rồi mở `http://<IP đó>:4173`. Đừng dùng `0.0.0.0` vì sẽ mở cả qua mạng di động.
+- Khi đang sửa mã: `npm run dev`, mở <http://127.0.0.1:5173>.
+- Nếu báo lỗi ghi vào `/tmp`: chạy `export TMPDIR=/data/user/0/ai.antigem/files/usr/tmp` trước.
+
+Không mở thẳng `dist/index.html` bằng trình quản lý file, vì trình duyệt sẽ chặn.
+
+## Điều khiển
+
+| | Cảm ứng | Bàn phím |
+|---|---|---|
+| Đi | cần ảo, nửa trái màn hình | WASD / mũi tên |
+| Đánh (giữ để đánh liên tục) | nút lớn | J / Space |
+| Né | Né | K / Shift |
+| Linh Chưởng, tốn 20 linh lực | Chiêu | L |
+| Tương tác (bia đá, gương đồng) | Tương tác | E |
+
+Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va chạm.
+
+## Cấu trúc
+
+- `src/data/`: JSON (chỉ số, vật thể, phòng, màu). Sửa số ở đây, không sửa trong mã.
+- `src/input/`: bàn phím, cần ảo, nút cảm ứng.
+- `src/scenes/`: nạp, tiêu đề, phòng thử, HUD.
+- `src/entities/`, `src/ui/`: nhân vật; chữ pixel và bong bóng thoại.
+- `src/gfx/placeholders.ts`: hình tạm vẽ bằng code, thay dần bằng PNG của hoạ sĩ.
+- Hình và font lấy từ `../assets`. Giấy phép OFL của font được chép kèm vào `dist/`.
+
+`src/data` và `src/input` không được import Phaser, để sau này chuyển sang Godot.
+`src/data/palette.json` xuất từ `tools/art/palette.py`; bảng màu đổi thì xuất lại.
+
+Chữ: VT323 dùng cỡ 25 hoặc 50, Tiny5 dùng cỡ 8 hoặc 16. Cỡ khác bị méo nét.
+
+## Kiểm tra
+
+`npm run typecheck`, `npm test`, `npm run build`. Thư mục `node_modules/` và `dist/` không đưa vào git.

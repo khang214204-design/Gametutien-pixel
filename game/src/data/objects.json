@@ -1,0 +1,6 @@
+{
+  "rock": { "texture": "obj-rock", "body": { "width": 26, "height": 14 } },
+  "dummy": { "texture": "obj-dummy", "body": { "width": 16, "height": 10 }, "hittable": true },
+  "stele": { "texture": "obj-stele", "body": { "width": 24, "height": 12 } },
+  "mirror": { "texture": "obj-mirror", "body": { "width": 20, "height": 10 } }
+}

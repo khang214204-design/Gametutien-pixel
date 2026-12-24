@@ -1,0 +1,213 @@
+/**
+ * Hình tạm vẽ bằng code cho phòng thử. Khi có tileset và hiệu ứng thật,
+ * nạp PNG với đúng tên texture ở đây rồi xóa phần vẽ tương ứng.
+ */
+import type * as Phaser from 'phaser';
+import { TILE } from '../core/layout.ts';
+import { FACINGS, type ColorName, type Facing } from '../data/index.ts';
+import { PAD_BUTTONS, STICK } from '../input/VirtualPad.ts';
+import { makeTexture, seeded, type PixelPen } from './canvas.ts';
+
+type Textures = Phaser.Textures.TextureManager;
+
+/** Thứ tự ô trong texture 'tiles'. */
+export const TILE_INDEX = { grass: [0, 1, 2, 3], dirt: [4, 5], wallTop: [6], wallFace: [7] };
+
+export const SLASH_FRAMES = 4;
+export const BURST_FRAMES = 5;
+export const FACING_ANGLE: Record<Facing, number> = {
+  right: 0,
+  down: Math.PI / 2,
+  left: Math.PI,
+  up: -Math.PI / 2,
+};
+
+export function createPlaceholders(textures: Textures): void {
+  createTiles(textures);
+  createObjects(textures);
+  createEffects(textures);
+  createButtons(textures);
+}
+
+function createTiles(textures: Textures): void {
+  const total = Object.values(TILE_INDEX).flat().length;
+  makeTexture(textures, 'tiles', TILE * total, TILE, (pen) => {
+    for (const i of TILE_INDEX.grass) drawGrass(pen, i * TILE, i);
+    for (const i of TILE_INDEX.dirt) drawDirt(pen, i * TILE, i);
+    drawWallTop(pen, TILE_INDEX.wallTop[0]! * TILE);
+    drawWallFace(pen, TILE_INDEX.wallFace[0]! * TILE);
+  });
+}
+
+function drawGrass(pen: PixelPen, x: number, seed: number): void {
+  const rnd = seeded(seed + 11);
+  const at = (max: number) => Math.floor(rnd() * max);
+  pen.rect(x, 0, TILE, TILE, 'grass_2');
+  for (let i = 0; i < 9; i++) pen.rect(x + at(31), at(32), 1 + at(2), 1, 'grass_1');
+  for (let i = 0; i < 1 + seed; i++) {
+    const gx = x + 2 + at(26);
+    const gy = 3 + at(26);
+    pen.dot(gx, gy, 'grass_3').dot(gx + 2, gy, 'grass_3').dot(gx + 1, gy + 1, 'grass_4').dot(gx + 1, gy + 2, 'grass_1');
+  }
+}
+
+function drawDirt(pen: PixelPen, x: number, seed: number): void {
+  const rnd = seeded(seed + 40);
+  const at = (max: number) => Math.floor(rnd() * max);
+  pen.rect(x, 0, TILE, TILE, 'earth_2');
+  for (let i = 0; i < 10; i++) pen.rect(x + at(30), at(32), 1 + at(3), 1, 'earth_1', 0.7);
+  for (let i = 0; i < 3; i++) {
+    const gx = x + 1 + at(28);
+    const gy = 1 + at(29);
+    pen.rect(gx, gy, 2, 1, 'earth_4').rect(gx, gy + 1, 2, 1, 'earth_3');
+  }
+}
+
+function drawWallTop(pen: PixelPen, x: number): void {
+  pen.rect(x, 0, TILE, TILE, 'stone_3');
+  const rnd = seeded(7);
+  for (let i = 0; i < 14; i++) {
+    pen.rect(x + Math.floor(rnd() * 29), Math.floor(rnd() * 32), 2 + Math.floor(rnd() * 2), 1, i % 3 ? 'stone_2' : 'stone_4');
+  }
+}
+
+function drawWallFace(pen: PixelPen, x: number): void {
+  pen.rect(x, 0, TILE, TILE, 'stone_1');
+  for (let row = 0; row < 3; row++) {
+    const y = 5 + row * 9;
+    for (let b = -1; b < 3; b++) {
+      const left = Math.max(0, b * 16 + (row % 2 ? 8 : 0));
+      const right = Math.min(TILE, b * 16 + (row % 2 ? 8 : 0) + 15);
+      if (right > left) pen.rect(x + left, y, right - left, 8, 'stone_2').rect(x + left, y, right - left, 1, 'stone_3');
+    }
+  }
+  pen.rect(x, 0, TILE, 3, 'stone_4').rect(x, 3, TILE, 2, 'stone_0');
+  pen.rect(x, TILE - 1, TILE, 1, 'stone_0');
+}
+
+/** Chân của mọi vật nằm ở giữa cạnh dưới, cách mép 3 px (giống sprite nhân vật). */
+export const OBJECT_FOOT = 3;
+
+function createObjects(textures: Textures): void {
+  makeTexture(textures, 'obj-rock', 34, 32, (pen) => {
+    pen.ellipse(17, 27, 16, 4, 'ink_1', 0.35);
+    pen.ellipse(17, 17, 15, 13, 'ink_1').ellipse(17, 17, 14, 12, 'stone_2');
+    pen.ellipse(14, 13, 10, 7, 'stone_3').ellipse(12, 10, 5, 3, 'stone_4');
+    pen.rect(20, 19, 6, 1, 'stone_1').rect(18, 20, 3, 1, 'stone_1').rect(8, 24, 8, 1, 'stone_1');
+    pen.rect(6, 22, 4, 2, 'grass_1').rect(23, 24, 4, 2, 'grass_1');
+  });
+  makeTexture(textures, 'obj-dummy', 34, 42, (pen) => {
+    pen.ellipse(17, 38, 10, 3, 'ink_1', 0.35);
+    pen.rect(13, 3, 8, 36, 'ink_1').rect(14, 4, 6, 34, 'wood_2').rect(14, 4, 2, 34, 'wood_3').rect(18, 4, 2, 34, 'wood_1');
+    pen.rect(4, 14, 26, 6, 'ink_1').rect(5, 15, 24, 4, 'wood_2').rect(5, 15, 24, 1, 'wood_3');
+    for (const y of [8, 23, 29]) pen.rect(13, y, 8, 3, 'cloth_2').rect(13, y + 2, 8, 1, 'cloth_0');
+  });
+  makeTexture(textures, 'obj-stele', 30, 42, (pen) => {
+    pen.ellipse(15, 38, 14, 3, 'ink_1', 0.35);
+    pen.rect(3, 33, 24, 6, 'ink_1').rect(4, 34, 22, 4, 'stone_2').rect(4, 34, 22, 1, 'stone_3');
+    pen.rect(6, 3, 18, 31, 'ink_1').rect(8, 2, 14, 1, 'ink_1');
+    pen.rect(7, 4, 16, 29, 'stone_3').rect(7, 4, 2, 29, 'stone_4').rect(21, 4, 2, 29, 'stone_2');
+    for (let y = 8; y < 29; y += 4) pen.rect(12, y, 2, 2, 'aura_1').rect(16, y, 2 + (y % 3 ? 0 : 1), 2, 'aura_1');
+  });
+  makeTexture(textures, 'obj-mirror', 28, 42, (pen) => {
+    pen.ellipse(14, 38, 11, 3, 'ink_1', 0.35);
+    pen.rect(12, 24, 4, 12, 'ink_1').rect(13, 24, 2, 12, 'wood_2').rect(6, 35, 16, 4, 'ink_1').rect(7, 36, 14, 2, 'wood_2');
+    pen.ellipse(14, 14, 12, 12, 'ink_1').ellipse(14, 14, 11, 11, 'brass_2').ellipse(14, 14, 9, 9, 'brass_0').ellipse(14, 14, 8, 8, 'water_3');
+    for (let i = 0; i < 6; i++) pen.rect(10 + i, 15 - i, 2, 1, 'linen_3');
+  });
+}
+
+function createEffects(textures: Textures): void {
+  // Vệt chém: cung sáng quét qua 140 độ, vẽ riêng cho từng hướng để pixel không bị xoay lệch.
+  for (const facing of FACINGS) {
+    for (let f = 0; f < SLASH_FRAMES; f++) {
+      const head = [0.45, 0.85, 1, 1][f]!;
+      const tail = [0, 0.1, 0.4, 0.75][f]!;
+      makeTexture(textures, `fx-slash-${facing}-${f}`, 96, 96, (pen) => {
+        pen.radial(48, 48, 48, (distance, angle) => {
+          const turn = wrapAngle(angle - FACING_ANGLE[facing]) / 2.44 + 0.5;
+          if (turn < tail || turn > head) return undefined;
+          const part = (turn - tail) / (head - tail);
+          const depth = 44 - distance;
+          const thickness = (f === 3 ? 5 : 15) * Math.sin(Math.PI * Math.min(part * 0.85 + 0.08, 1));
+          if (depth < 0 || depth > thickness) return undefined;
+          return depth < thickness * 0.35 ? 'linen_3' : depth < thickness * 0.7 ? 'aura_3' : 'aura_2';
+        });
+      });
+    }
+  }
+
+  makeTexture(textures, 'fx-orb', 24, 24, (pen) => {
+    pen.radial(12, 12, 12, (d) => (d < 4 ? 'linen_3' : d < 7 ? 'aura_3' : d < 9 ? 'aura_2' : undefined));
+    pen.radial(12, 12, 12, (d) => (d >= 9 && d < 11.5 ? 'aura_1' : undefined), 0.45);
+  });
+
+  // Vòng linh khí nở ra: dùng khi vận chiêu và khi chưởng nổ.
+  for (let f = 0; f < BURST_FRAMES; f++) {
+    const radius = 9 + f * 6;
+    const width = 6 - f;
+    makeTexture(textures, `fx-burst-${f}`, 72, 72, (pen) => {
+      pen.radial(36, 36, 36, (d, angle) => {
+        const broken = f >= 3 && Math.floor((angle + Math.PI) * 4) % 3 === 0;
+        if (d > radius || d < radius - width || broken) return undefined;
+        return d > radius - 1.5 ? 'aura_3' : f < 2 ? 'aura_2' : 'aura_1';
+      });
+      if (f < 2) pen.radial(36, 36, 8, (d) => (d < 6 - f * 2 ? 'linen_3' : undefined));
+    });
+  }
+
+  makeTexture(textures, 'fx-dust', 10, 10, (pen) => {
+    pen.ellipse(5, 5, 4, 4, 'earth_3').ellipse(4, 4, 2, 2, 'earth_4');
+  });
+  makeTexture(textures, 'fx-spark', 3, 3, (pen) => pen.rect(0, 0, 3, 3, 'linen_3'));
+  makeTexture(textures, 'ui-prompt', 13, 15, (pen) => {
+    pen.rect(1, 0, 11, 11, 'ink_1').rect(0, 1, 13, 9, 'ink_1').rect(5, 11, 3, 2, 'ink_1').rect(6, 13, 1, 1, 'ink_1');
+    pen.rect(1, 1, 11, 9, 'sun_2').rect(6, 10, 1, 2, 'sun_2');
+    for (const x of [3, 6, 9]) pen.rect(x, 5, 2, 2, 'ink_1');
+  });
+}
+
+const BUTTON_COLORS: Record<string, [ColorName, ColorName, ColorName]> = {
+  attack: ['crimson_1', 'crimson_2', 'sun_2'],
+  dodge: ['dye_1', 'dye_2', 'sun_1'],
+  skill: ['aura_0', 'aura_1', 'aura_3'],
+  interact: ['wood_1', 'wood_2', 'sun_2'],
+};
+
+function createButtons(textures: Textures): void {
+  for (const b of PAD_BUTTONS) {
+    const [dark, light, rim] = BUTTON_COLORS[b.action]!;
+    const r = b.radius;
+    for (const pressed of [false, true]) {
+      makeTexture(textures, buttonTexture(b.action, pressed), r * 2, r * 2, (pen) => {
+        pen.radial(r, r, r, (d, angle) => {
+          if (d > r) return undefined;
+          if (d > r - 1.5) return 'ink_1';
+          if (d > r - 3.5) return rim;
+          if (pressed) return light;
+          return d > r - 7 && angle > 0.2 && angle < 2.6 ? 'ink_2' : dark;
+        });
+      });
+    }
+    makeTexture(textures, `ui-cooldown-${b.action}`, r * 2, r * 2, (pen) => {
+      pen.radial(r, r, r, (d) => (d <= r - 3.5 ? 'ink_0' : undefined));
+    });
+  }
+  const R = STICK.radius;
+  makeTexture(textures, 'ui-stick-base', R * 2, R * 2, (pen) => {
+    pen.radial(R, R, R, (d) => (d < R - 3 ? 'ink_1' : undefined), 0.45);
+    pen.radial(R, R, R, (d) => (d <= R && d >= R - 3 ? 'linen_1' : undefined), 0.8);
+  });
+  makeTexture(textures, 'ui-stick-knob', 44, 44, (pen) => {
+    pen.radial(22, 22, 22, (d, a) =>
+      d > 22 ? undefined : d > 20.5 ? 'ink_1' : d > 17 && a < -0.3 && a > -2.8 ? 'linen_3' : d > 17 ? 'linen_0' : 'linen_1',
+    );
+  });
+}
+
+export const buttonTexture = (action: string, pressed: boolean): string =>
+  `ui-button-${action}${pressed ? '-pressed' : ''}`;
+
+function wrapAngle(a: number): number {
+  return Math.atan2(Math.sin(a), Math.cos(a));
+}

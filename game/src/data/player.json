@@ -1,0 +1,29 @@
+{
+  "name": "Lâm Thanh",
+  "realm": "Luyện Khí tầng 1",
+  "defaultLook": "male",
+  "maxHp": 100,
+  "maxQi": 60,
+  "qiRegenPerSec": 6,
+  "moveSpeed": 120,
+  "body": { "width": 16, "height": 10 },
+  "attack": {
+    "durationMs": 240,
+    "cooldownMs": 320,
+    "hitAtMs": 60,
+    "reach": 40,
+    "halfWidth": 26,
+    "damage": 8,
+    "moveFactor": 0.45
+  },
+  "dodge": { "durationMs": 190, "cooldownMs": 650, "speed": 330 },
+  "skill": {
+    "name": "Linh Chưởng",
+    "qiCost": 20,
+    "castMs": 180,
+    "cooldownMs": 900,
+    "speed": 270,
+    "range": 230,
+    "damage": 18
+  }
+}

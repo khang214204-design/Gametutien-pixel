@@ -1,0 +1,43 @@
+import * as Phaser from 'phaser';
+import { FONT_FILES } from '../assets.ts';
+import { VIEW_H, VIEW_W } from '../core/layout.ts';
+import { color } from '../data/index.ts';
+import { composeHeroes, loadHeroLayers } from '../gfx/hero.ts';
+import { createPlaceholders } from '../gfx/placeholders.ts';
+import { PixelText } from '../ui/PixelText.ts';
+
+/** Nạp font, hình rồi chuyển sang màn hình tiêu đề. */
+export class BootScene extends Phaser.Scene {
+  constructor() {
+    super('Boot');
+  }
+
+  preload(): void {
+    const width = 200;
+    const left = (VIEW_W - width) / 2;
+    const y = VIEW_H / 2;
+    this.add.rectangle(left - 2, y - 2, width + 4, 12, color('ink_2')).setOrigin(0);
+    const bar = this.add.rectangle(left, y, 1, 8, color('aura_2')).setOrigin(0);
+    this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
+      bar.setSize(Math.max(1, Math.round(width * value)), 8);
+    });
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: Phaser.Loader.File) => {
+      console.error(`Không nạp được ${file.key}: ${file.src}`);
+    });
+    for (const font of FONT_FILES) this.load.font(font.family, font.url, 'truetype');
+    loadHeroLayers(this.load);
+  }
+
+  create(): void {
+    if (this.load.totalFailed > 0) {
+      new PixelText(this, VIEW_W / 2, VIEW_H / 2 + 44, 'Không tải đủ hình. Hãy kiểm tra mạng rồi tải lại trang.', {
+        color: 'danger_3',
+        align: 'center',
+      });
+      return;
+    }
+    createPlaceholders(this.textures);
+    composeHeroes(this.textures);
+    this.scene.start('Title');
+  }
+}

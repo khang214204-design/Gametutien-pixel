@@ -1,0 +1,21 @@
+{
+  "name": "tu-tien-pixel",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Khung game web Tu Tiên Pixel RPG",
+  "scripts": {
+    "dev": "node node_modules/vite/bin/vite.js",
+    "typecheck": "node node_modules/typescript/bin/tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "build": "npm run typecheck && node node_modules/vite/bin/vite.js build",
+    "preview": "node node_modules/vite/bin/vite.js preview"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  },
+  "devDependencies": {
+    "typescript": "7.1.2",
+    "vite": "8.4.6"
+  }
+}
