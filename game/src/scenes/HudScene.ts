@@ -32,6 +32,17 @@ const BAR_WIDTH = 150;
 const BAR_HEIGHT = 16;
 /** Mỗi ô bản đồ chiếm mấy pixel trên bản đồ nhỏ. */
 const MAP_CELL = 3;
+const MAP_COLORS: Record<string, ColorName> = {
+  dirt: 'earth_2',
+  water: 'water_2',
+  forest: 'grass_0',
+  needles: 'earth_1',
+  plaza: 'stone_3',
+  bridge: 'wood_3',
+  meadow: 'grass_3',
+};
+/** Khung trong sheet biểu tượng của từng nút; nút không có thì chỉ ghi chữ. */
+const ICONS: Partial<Record<Action, number>> = { attack: 0, dodge: 1, skill: 2 };
 
 /** Lớp giao diện nằm trên phòng chơi: máu, linh lực, bản đồ nhỏ, cần ảo, nút. */
 export class HudScene extends Phaser.Scene {
@@ -139,7 +150,7 @@ export class HudScene extends Phaser.Scene {
       room.rows.forEach((row, y) => {
         [...row].forEach((ch, x) => {
           const tile = room.legend[ch]!.tile;
-          const name = this.source.isWall(x, y) ? 'stone_1' : tile === 'dirt' ? 'earth_2' : 'grass_2';
+          const name = this.source.isWall(x, y) && !(tile in MAP_COLORS) ? 'stone_1' : MAP_COLORS[tile] ?? 'grass_2';
           pen.rect(2 + x * MAP_CELL, 2 + y * MAP_CELL, MAP_CELL, MAP_CELL, name);
         });
       });
@@ -175,8 +186,13 @@ export class HudScene extends Phaser.Scene {
       const image = this.add.image(data.x, data.y, buttonTexture(data.action, false));
       const shade = this.add.image(data.x, data.y, `ui-cooldown-${data.action}`).setAlpha(0.6).setVisible(false);
       const words = data.radius > 30 ? [data.label] : data.label.split(' ');
+      const icon = ICONS[data.action];
+      if (icon !== undefined) {
+        const big = data.radius > 30;
+        this.add.image(data.x, data.y - (big ? 8 : 7), 'action-icons', icon).setScale(big ? 2 : 1);
+      }
       words.forEach((word, i) => {
-        const y = data.y + 6 + Math.round((i - (words.length - 1) / 2) * 15);
+        const y = data.y + (icon === undefined ? 6 : data.radius > 30 ? 26 : 18) + Math.round((i - (words.length - 1) / 2) * 15);
         new PixelText(this, data.x, y, word, { color: 'sun_3', align: 'center' });
       });
       return { data, image, shade };

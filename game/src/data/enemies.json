@@ -1,0 +1,17 @@
+{
+  "soi_hoang": {
+    "name": "Sói hoang",
+    "maxHp": 45,
+    "damage": 6,
+    "moveSpeed": 88,
+    "body": { "width": 22, "height": 12 },
+    "sightRange": 150,
+    "leashRange": 260,
+    "attackRange": 62,
+    "telegraphMs": 500,
+    "lunge": { "durationMs": 286, "speed": 250, "hitRadius": 26 },
+    "restMs": 700,
+    "knockback": { "distance": 12, "durationMs": 130 },
+    "respawnMs": 9000
+  }
+}

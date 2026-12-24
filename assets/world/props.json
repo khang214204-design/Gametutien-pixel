@@ -1,0 +1,194 @@
+{
+  "frames": {
+    "sect_pavilion_shrine": {
+      "x": 0,
+      "y": 0,
+      "width": 192,
+      "height": 184,
+      "pivot": {
+        "x": 96,
+        "y": 168
+      }
+    },
+    "village_house_small": {
+      "x": 192,
+      "y": 0,
+      "width": 168,
+      "height": 160,
+      "pivot": {
+        "x": 84,
+        "y": 148
+      }
+    },
+    "pine_large": {
+      "x": 360,
+      "y": 0,
+      "width": 64,
+      "height": 80,
+      "pivot": {
+        "x": 32,
+        "y": 74
+      }
+    },
+    "bamboo_large": {
+      "x": 424,
+      "y": 0,
+      "width": 48,
+      "height": 72,
+      "pivot": {
+        "x": 24,
+        "y": 66
+      }
+    },
+    "pine_medium": {
+      "x": 0,
+      "y": 184,
+      "width": 48,
+      "height": 64,
+      "pivot": {
+        "x": 24,
+        "y": 58
+      }
+    },
+    "bamboo_medium": {
+      "x": 48,
+      "y": 184,
+      "width": 32,
+      "height": 64,
+      "pivot": {
+        "x": 16,
+        "y": 58
+      }
+    },
+    "spirit_array_ground": {
+      "x": 80,
+      "y": 184,
+      "width": 64,
+      "height": 64,
+      "pivot": {
+        "x": 32,
+        "y": 32
+      }
+    },
+    "pine_small": {
+      "x": 144,
+      "y": 184,
+      "width": 32,
+      "height": 48,
+      "pivot": {
+        "x": 16,
+        "y": 43
+      }
+    },
+    "ancient_stele": {
+      "x": 176,
+      "y": 184,
+      "width": 28,
+      "height": 48,
+      "pivot": {
+        "x": 14,
+        "y": 43
+      }
+    },
+    "lantern_post_lit": {
+      "x": 204,
+      "y": 184,
+      "width": 24,
+      "height": 46,
+      "pivot": {
+        "x": 10,
+        "y": 41
+      }
+    },
+    "stone_well": {
+      "x": 228,
+      "y": 184,
+      "width": 36,
+      "height": 42,
+      "pivot": {
+        "x": 18,
+        "y": 36
+      }
+    },
+    "notice_board": {
+      "x": 264,
+      "y": 184,
+      "width": 36,
+      "height": 38,
+      "pivot": {
+        "x": 18,
+        "y": 34
+      }
+    },
+    "boulder_mossy": {
+      "x": 300,
+      "y": 184,
+      "width": 32,
+      "height": 28,
+      "pivot": {
+        "x": 16,
+        "y": 23
+      }
+    },
+    "herb_drying_rack": {
+      "x": 332,
+      "y": 184,
+      "width": 36,
+      "height": 28,
+      "pivot": {
+        "x": 18,
+        "y": 24
+      }
+    },
+    "wooden_table_tea": {
+      "x": 368,
+      "y": 184,
+      "width": 36,
+      "height": 28,
+      "pivot": {
+        "x": 18,
+        "y": 23
+      }
+    },
+    "stump_mossy": {
+      "x": 404,
+      "y": 184,
+      "width": 24,
+      "height": 20,
+      "pivot": {
+        "x": 12,
+        "y": 16
+      }
+    },
+    "bush_dark": {
+      "x": 428,
+      "y": 184,
+      "width": 24,
+      "height": 20,
+      "pivot": {
+        "x": 12,
+        "y": 16
+      }
+    },
+    "bush_berry": {
+      "x": 452,
+      "y": 184,
+      "width": 24,
+      "height": 20,
+      "pivot": {
+        "x": 12,
+        "y": 16
+      }
+    },
+    "bush_spirit": {
+      "x": 476,
+      "y": 184,
+      "width": 24,
+      "height": 20,
+      "pivot": {
+        "x": 12,
+        "y": 16
+      }
+    }
+  }
+}

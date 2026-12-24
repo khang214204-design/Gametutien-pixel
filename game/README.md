@@ -36,6 +36,9 @@ Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va 
 - `src/input/`: bàn phím, cần ảo, nút cảm ứng.
 - `src/scenes/`: nạp, tiêu đề, phòng thử, HUD.
 - `src/entities/`, `src/ui/`: nhân vật; chữ pixel và bong bóng thoại.
+- `src/data/rooms/bia_lang.json`: phòng mở đầu; `phong_thu.json` là phòng thử, đi qua bảng tin.
+- `src/data/enemies.json`: chỉ số quái.
+- `src/gfx/world.ts`: mặt đất tự nối mép, cây, nhà từ `assets/world`.
 - `src/gfx/placeholders.ts`: hình tạm vẽ bằng code, thay dần bằng PNG của hoạ sĩ.
 - `src/gfx/effects.ts`: phát hiệu ứng trong `../assets/fx`. `src/gfx/light.ts`: nắng chiều, bóng đổ, quầng đèn (bật bằng `"light": "sunset"` trong JSON của phòng).
 - Nguồn và giấy phép hình lấy từ bên ngoài: `../docs/NGUON_BEN_NGOAI.md`.

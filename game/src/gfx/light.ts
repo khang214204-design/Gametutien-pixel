@@ -20,11 +20,12 @@ export function makeShadow(
   source: string,
   target: string,
   pivot: { x: number; y: number },
+  keep: (frame: string) => boolean = () => true,
 ): void {
   if (textures.exists(target)) return;
   const texture = textures.get(source);
   const image = texture.getSourceImage() as HTMLCanvasElement;
-  const names = texture.getFrameNames();
+  const names = texture.getFrameNames().filter(keep);
   const frames = names.length > 0 ? names.map((name) => texture.get(name)) : [texture.get()];
   const first = frames[0]!;
   const reach = shadowReach(pivot.y);

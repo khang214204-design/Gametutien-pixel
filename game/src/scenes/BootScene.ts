@@ -5,6 +5,7 @@ import { color } from '../data/index.ts';
 import { createEffectAnims, loadEffects } from '../gfx/effects.ts';
 import { composeHeroes, loadHeroLayers } from '../gfx/hero.ts';
 import { createPlaceholders } from '../gfx/placeholders.ts';
+import { createProps, loadWorld } from '../gfx/world.ts';
 import { PixelText } from '../ui/PixelText.ts';
 
 /** Nạp font, hình rồi chuyển sang màn hình tiêu đề. */
@@ -28,6 +29,7 @@ export class BootScene extends Phaser.Scene {
     for (const font of FONT_FILES) this.load.font(font.family, font.url, 'truetype');
     loadHeroLayers(this.load);
     loadEffects(this.load);
+    loadWorld(this.load);
   }
 
   create(): void {
@@ -39,6 +41,7 @@ export class BootScene extends Phaser.Scene {
       return;
     }
     createPlaceholders(this.textures);
+    createProps(this.textures);
     composeHeroes(this.textures);
     createEffectAnims(this.anims);
     this.scene.start('Title');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { FACINGS } from '../src/data/index.ts';
+import { FACINGS, OBJECT_TYPES } from '../src/data/index.ts';
 
 const assets = new URL('../../assets/', import.meta.url);
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, assets), 'utf8'));
@@ -29,4 +29,20 @@ test('Kiếm Khách có đủ khung đi bộ cho bốn hướng', () => {
   assert.equal(height, walk.frameHeight * FACINGS.length);
   assert.deepEqual(FACINGS.map((f) => walk.rows[f]).sort(), [0, 1, 2, 3]);
   assert.ok(walk.standFrame < walk.framesPerRow);
+});
+
+test('đồ hoạ chuyển từ Du-an-1 đủ khung và nằm trong sheet', () => {
+  assert.deepEqual(pngSize('sprites/kiem_khach_actions.png'), { width: 29 * 64, height: 4 * 64 });
+  assert.deepEqual(pngSize('sprites/soi_hoang.png'), { width: 23 * 64, height: 4 * 64 });
+  const terrain = json('world/terrain.json');
+  const sheet = pngSize('world/terrain.png');
+  assert.ok((sheet.width / terrain.tileSize) * (sheet.height / terrain.tileSize) >= terrain.count);
+  const { frames } = json('world/props.json');
+  const props = pngSize('world/props.png');
+  for (const [name, f] of Object.entries<any>(frames)) {
+    assert.ok(f.x + f.width <= props.width && f.y + f.height <= props.height, name);
+  }
+  for (const [name, type] of Object.entries(OBJECT_TYPES)) {
+    if (type.texture.startsWith('prop-')) assert.ok(frames[type.texture.slice(5)], name);
+  }
 });

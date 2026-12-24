@@ -1,8 +1,11 @@
 import * as Phaser from 'phaser';
 import { enterFullscreen, isTouchDevice } from '../core/fullscreen.ts';
 import { VIEW_H, VIEW_W } from '../core/layout.ts';
-import { color, PLAYER } from '../data/index.ts';
+import { HERO, PROP_FRAMES, type PropName } from '../assets.ts';
+import { color, PLAYER, type ColorName } from '../data/index.ts';
+import { makeTexture } from '../gfx/canvas.ts';
 import { heroTexture } from '../gfx/hero.ts';
+import { propTexture } from '../gfx/world.ts';
 import { PixelText, type FontName } from '../ui/PixelText.ts';
 
 const SAMPLE = `${PLAYER.name} · HP 100/100 · Linh khí · Đột phá`;
@@ -14,7 +17,15 @@ const FONT_CHECK: [FontName, string, number][] = [
   ['tiny', 'Tiny5 cỡ 8', 36],
 ];
 
-/** Tiêu đề kiêm bảng thử độ nét của font trên máy thật. */
+/** Vật trang trí ở màn tiêu đề: tên, x, độ lệch chân so với đường chân trời; vẽ từ xa đến gần. */
+const SCENERY: [PropName, number, number][] = [
+  ['bamboo_large', 200, 2], ['bamboo_large', 440, 2], ['pine_large', 20, 4], ['pine_medium', 66, 2],
+  ['pine_large', 620, 4], ['pine_medium', 574, 2], ['pine_small', 236, 6], ['pine_small', 404, 6],
+  ['sect_pavilion_shrine', 320, 10], ['lantern_post_lit', 222, 22], ['lantern_post_lit', 412, 22],
+  ['bush_dark', 40, 24], ['bush_berry', 604, 26],
+];
+
+/** Màn hình tiêu đề. */
 export class TitleScene extends Phaser.Scene {
   constructor() {
     super('Title');
@@ -22,30 +33,17 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const center = VIEW_W / 2;
+    if (!this.registry.get('debug')) this.buildScenery();
     new PixelText(this, center, 68, 'Tu Tiên Pixel', { font: 'title', color: 'sun_2', align: 'center' });
-    this.add.image(center - 190, 94, heroTexture('male'), 'down').setDisplayOrigin(24, 45).setScale(2);
-    this.add.image(center + 190, 94, heroTexture('female'), 'down').setDisplayOrigin(24, 45).setScale(2);
+    if (this.registry.get('debug')) this.buildFontCheck();
 
-    this.add.rectangle(24, 100, VIEW_W - 48, 172, color('ink_1')).setOrigin(0).setStrokeStyle(1, color('ink_2'));
-    new PixelText(this, center, 122, 'Kiểm tra độ nét của chữ', { color: 'aura_2', align: 'center' });
-    let y = 150;
-    const sample = (font: FontName, name: string, text: string) => {
-      new PixelText(this, 36, y - 1, name, { font: 'tiny', color: 'linen_0', outline: null });
-      new PixelText(this, 104, y, text, { font, color: 'linen_3', outline: null });
-    };
-    for (const [font, name, gap] of FONT_CHECK) {
-      sample(font, name, SAMPLE);
-      y += gap;
-    }
-    sample('body', 'Dấu chồng', 'Ẫ Ộ Ữ Ỵ Ể ẵ ỡ ợ ỹ ngưỡng nghịch chuyển');
-
-    const start = new PixelText(this, center, 308, isTouchDevice() ? 'Chạm để bắt đầu' : 'Nhấn để bắt đầu', {
+    const start = new PixelText(this, center, 316, isTouchDevice() ? 'Chạm để bắt đầu' : 'Nhấn để bắt đầu', {
       font: 'body',
       color: 'sun_3',
       align: 'center',
     });
     this.tweens.add({ targets: start, alpha: 0.35, duration: 700, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [4] });
-    new PixelText(this, center, 336, 'Bàn phím: WASD đi · J đánh · K né · L chiêu · E tương tác', {
+    new PixelText(this, center, 340, 'Bàn phím: WASD đi · J đánh · K né · L chiêu · E tương tác', {
       font: 'tiny',
       color: 'linen_0',
       align: 'center',
@@ -70,5 +68,52 @@ export class TitleScene extends Phaser.Scene {
     };
     window.addEventListener('keydown', onKey);
     this.input.once('pointerup', begin);
+  }
+
+  /** Sân đền lúc chiều, hai nhân vật đứng hai bên. */
+  private buildScenery(): void {
+    const ground = VIEW_H - 94;
+    makeTexture(this.textures, 'title-sky', VIEW_W / 2, ground / 2, (pen) => {
+      const bands: ColorName[] = ['crimson_0', 'crimson_1', 'roof_1', 'roof_2', 'roof_3', 'sun_1', 'sun_2'];
+      const step = ground / 2 / bands.length;
+      for (let y = 0; y < ground / 2; y++) {
+        const band = Math.floor(y / step);
+        pen.rect(0, y, VIEW_W / 2, 1, bands[band]!);
+        // Chấm xen kẽ ở nửa dưới mỗi dải để chuyển màu mềm hơn.
+        const part = y / step - band;
+        const gap = part > 0.75 ? 2 : part > 0.45 ? 4 : 0;
+        const next = bands[band + 1];
+        if (gap && next) for (let x = (y % 2) * (gap / 2); x < VIEW_W / 2; x += gap) pen.dot(x, y, next);
+      }
+    });
+    this.add.image(0, 0, 'title-sky').setOrigin(0).setScale(2);
+    this.add.rectangle(0, ground, VIEW_W, VIEW_H - ground, color('grass_1')).setOrigin(0);
+    this.add.rectangle(0, ground, VIEW_W, 2, color('grass_3')).setOrigin(0);
+    for (const [name, x, y] of SCENERY) {
+      const { pivot } = PROP_FRAMES[name];
+      this.add.image(x, ground + y, propTexture(name)).setDisplayOrigin(pivot.x, pivot.y);
+    }
+    const { pivot } = HERO;
+    for (const [look, x] of [['male', 150], ['female', VIEW_W - 150]] as const) {
+      this.add.ellipse(x, ground + 32, 72, 14, color('ink_0'), 0.35);
+      this.add.image(x, ground + 32, heroTexture(look), 'down').setDisplayOrigin(pivot.x, pivot.y).setScale(2);
+    }
+  }
+
+  /** Bảng thử độ nét của font trên máy thật, chỉ hiện khi thêm ?debug. */
+  private buildFontCheck(): void {
+    const center = VIEW_W / 2;
+    this.add.rectangle(24, 100, VIEW_W - 48, 172, color('ink_1')).setOrigin(0).setStrokeStyle(1, color('ink_2'));
+    new PixelText(this, center, 122, 'Kiểm tra độ nét của chữ', { color: 'aura_2', align: 'center' });
+    let y = 150;
+    const sample = (font: FontName, name: string, text: string) => {
+      new PixelText(this, 36, y - 1, name, { font: 'tiny', color: 'linen_0', outline: null });
+      new PixelText(this, 104, y, text, { font, color: 'linen_3', outline: null });
+    };
+    for (const [font, name, gap] of FONT_CHECK) {
+      sample(font, name, SAMPLE);
+      y += gap;
+    }
+    sample('body', 'Dấu chồng', 'Ẫ Ộ Ữ Ỵ Ể ẵ ỡ ợ ỹ ngưỡng nghịch chuyển');
   }
 }

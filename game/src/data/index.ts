@@ -1,9 +1,11 @@
 /**
  * Dữ liệu game. Phần này KHÔNG được import Phaser: các file JSON sẽ mang thẳng sang Godot.
  */
+import enemiesJson from './enemies.json' with { type: 'json' };
 import objectsJson from './objects.json' with { type: 'json' };
 import paletteJson from './palette.json' with { type: 'json' };
 import playerJson from './player.json' with { type: 'json' };
+import biaLangJson from './rooms/bia_lang.json' with { type: 'json' };
 import phongThuJson from './rooms/phong_thu.json' with { type: 'json' };
 
 export type Facing = 'down' | 'up' | 'right' | 'left';
@@ -15,8 +17,10 @@ export interface Size {
 }
 
 export interface Interaction {
-  action: 'talk' | 'change_look';
+  action: 'talk' | 'change_look' | 'travel';
   lines: string[];
+  /** Phòng sẽ tới sau khi đọc hết lời, dùng với 'travel'. */
+  to?: string;
 }
 
 export interface ObjectType {
@@ -25,6 +29,12 @@ export interface ObjectType {
   hittable?: boolean;
   /** Phát quầng sáng, tính từ chân lên bao nhiêu pixel. */
   glowHeight?: number;
+  /** Quầng sáng lệch ngang so với chân. */
+  glowX?: number;
+  /** Nằm sát mặt đất: không cản đường, luôn ở dưới nhân vật. */
+  flat?: boolean;
+  /** Số khung hình chạy lặp, cho nhân vật phụ. */
+  frames?: number;
 }
 
 export interface RoomObject {
@@ -34,20 +44,31 @@ export interface RoomObject {
   interact?: Interaction;
 }
 
+export interface EnemySpawn {
+  type: string;
+  x: number;
+  y: number;
+}
+
 export interface Room {
   id: string;
   name: string;
   tileSize: number;
   light?: 'sunset';
+  /** Dùng bộ gạch tự nối mép trong assets/world thay cho gạch vẽ tạm. */
+  terrain?: boolean;
   legend: Record<string, { tile: string; solid: boolean }>;
   rows: string[];
   spawn: { x: number; y: number; facing: Facing };
   objects: RoomObject[];
+  enemies?: EnemySpawn[];
 }
 
 export const PLAYER = playerJson;
 export type PlayerData = typeof playerJson;
 export const OBJECT_TYPES: Record<string, ObjectType> = objectsJson;
+export const ENEMIES = enemiesJson;
+export type EnemyData = (typeof enemiesJson)['soi_hoang'];
 export const PALETTE = paletteJson;
 export type ColorName = keyof typeof paletteJson;
 
@@ -78,6 +99,13 @@ export function checkRoom(room: Room): string[] {
     if (o.interact && o.interact.lines.length === 0) errors.push(`${at}: thiếu lời thoại`);
     used.add(`${o.x},${o.y}`);
   }
+  for (const e of room.enemies ?? []) {
+    const at = `${e.type} (${e.x},${e.y})`;
+    if (!(e.type in ENEMIES)) errors.push(`${at}: loại quái chưa khai báo`);
+    if (solidAt(e.x, e.y) !== false) errors.push(`${at}: nằm trong tường hoặc ngoài bản đồ`);
+    if (used.has(`${e.x},${e.y}`)) errors.push(`${at}: trùng ô`);
+    used.add(`${e.x},${e.y}`);
+  }
   return errors;
 }
 
@@ -88,4 +116,8 @@ function loadRoom(raw: unknown): Room {
   return room;
 }
 
-export const ROOMS: Record<string, Room> = { phong_thu: loadRoom(phongThuJson) };
+export const ROOMS: Record<string, Room> = {
+  bia_lang: loadRoom(biaLangJson),
+  phong_thu: loadRoom(phongThuJson),
+};
+export const START_ROOM = 'bia_lang';
