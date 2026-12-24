@@ -168,6 +168,17 @@ function createObjects(textures: Textures): void {
   });
 }
 
+/** Vệt sáng từ cửa hang hắt lên nền, loe dần vào trong. */
+function drawDoorLight(pen: PixelPen, tones: readonly [ColorName, ColorName], alpha: number): void {
+  for (let y = 0; y < 84; y++) {
+    const near = y / 84;
+    const half = Math.round(52 - near * 14);
+    const step = Math.ceil(near * 4) / 4;
+    pen.rect(56 - half, y, half * 2, 1, tones[0], alpha * step * 0.7);
+    pen.rect(56 - Math.round(half * 0.6), y, Math.round(half * 1.2), 1, tones[1], alpha * step * 0.6);
+  }
+}
+
 /** Tảng thịt còn xương. */
 const MEAT = [
   '....######........',
@@ -189,6 +200,14 @@ const MEAT_COLORS: Record<string, ColorName> = {
 };
 
 function createEffects(textures: Textures): void {
+  makeTexture(textures, 'obj-moonlight', 112, 86, (pen) => drawDoorLight(pen, ['water_2', 'water_3'], 0.4));
+  makeTexture(textures, 'obj-daylight', 112, 86, (pen) => drawDoorLight(pen, ['sun_1', 'sun_3'], 0.75));
+  makeTexture(textures, 'fx-mote', 4, 4, (pen) => {
+    pen.rect(1, 0, 2, 4, 'aura_2', 0.6).rect(0, 1, 4, 2, 'aura_2', 0.6).rect(1, 1, 2, 2, 'aura_3');
+  });
+  makeTexture(textures, 'fx-firefly', 4, 4, (pen) => {
+    pen.rect(1, 0, 2, 4, 'sun_1', 0.6).rect(0, 1, 4, 2, 'sun_1', 0.6).rect(1, 1, 2, 2, 'sun_3');
+  });
   makeTexture(textures, 'fx-dust', 10, 10, (pen) => {
     pen.ellipse(5, 5, 4, 4, 'earth_3').ellipse(4, 4, 2, 2, 'earth_4');
   });

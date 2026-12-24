@@ -13,12 +13,15 @@
     "wolf_warn": { "file": "boss_warn", "volume": 0.55, "rate": 1.35, "gapMs": 150 },
     "boss_warn": { "file": "boss_warn", "volume": 1 },
     "breakthrough": { "file": "breakthrough", "volume": 1 },
+    "truck": { "file": "truck", "volume": 0.9 },
+    "dig": { "file": "impact_1", "volume": 0.45, "rate": 0.6, "jitter": 0.12 },
     "pickup": { "file": "pickup", "volume": 0.8 },
     "dialogue": { "file": "dialogue", "volume": 0.7 },
     "ui_button": { "file": "ui_button", "volume": 0.7 }
   },
   "music": {
     "village": { "file": "village", "volume": 0.6 },
+    "night": { "file": "night", "volume": 0.6 },
     "boss": { "file": "boss", "volume": 0.6 }
   }
 }

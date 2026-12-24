@@ -1,10 +1,12 @@
 /** Mặt đất, cây, nhà và đạo cụ lấy từ assets/world (sinh bằng tools/art/nhap_du_an_1.py). */
 import type * as Phaser from 'phaser';
 import {
-  ACTION_ICONS_URL, ENEMY_URLS, ITEM_ICONS_URL, NPC_URLS, PROP_FRAMES, PROPS_URL, TERRAIN, TERRAIN_URL, type PropName,
+  ACTION_ICONS_URL, CAVE, CAVE_URL, ENEMY_URLS, ITEM_ICONS_URL, NPC_URLS, PROP_FRAMES, PROP_SHEETS, TERRAIN, TERRAIN_URL,
+  type PropName,
 } from '../assets.ts';
 import { TILE } from '../core/layout.ts';
 import type { Room } from '../data/index.ts';
+import { edgeAt } from '../data/terrain.ts';
 import { seeded } from './canvas.ts';
 import { ENEMY_SHEET } from './enemy.ts';
 import { paintGround } from './ground.ts';
@@ -14,7 +16,8 @@ const PROP_NAMES = Object.keys(PROP_FRAMES) as PropName[];
 
 export function loadWorld(load: Phaser.Loader.LoaderPlugin): void {
   load.image('terrain', TERRAIN_URL);
-  load.image('props-sheet', PROPS_URL);
+  load.image('cave', CAVE_URL);
+  for (const { key, url } of PROP_SHEETS) load.image(key, url);
   for (const [name, url] of Object.entries(ENEMY_URLS)) load.spritesheet(`enemy-${name}`, url, ENEMY_SHEET);
   for (const [name, url] of Object.entries(NPC_URLS)) load.spritesheet(`npc-${name}`, url, { frameWidth: 64, frameHeight: 64 });
   load.spritesheet('action-icons', ACTION_ICONS_URL, { frameWidth: 20, frameHeight: 20 });
@@ -23,14 +26,16 @@ export function loadWorld(load: Phaser.Loader.LoaderPlugin): void {
 
 /** Cắt sheet đạo cụ thành từng texture riêng, để dùng chung cách dựng bóng đổ với vật vẽ bằng code. */
 export function createProps(textures: Phaser.Textures.TextureManager): void {
-  const sheet = textures.get('props-sheet').getSourceImage() as HTMLImageElement;
-  for (const name of PROP_NAMES) {
-    if (textures.exists(propTexture(name))) continue;
-    const { x, y, width, height } = PROP_FRAMES[name];
-    const texture = textures.createCanvas(propTexture(name), width, height);
-    if (!texture) throw new Error(`Không tạo được texture ${propTexture(name)}`);
-    texture.getContext().drawImage(sheet, x, y, width, height, 0, 0, width, height);
-    texture.refresh();
+  for (const { key, frames } of PROP_SHEETS) {
+    const sheet = textures.get(key).getSourceImage() as HTMLImageElement;
+    for (const [name, { x, y, width, height }] of Object.entries(frames)) {
+      const target = propTexture(name as PropName);
+      if (textures.exists(target)) continue;
+      const texture = textures.createCanvas(target, width, height);
+      if (!texture) throw new Error(`Không tạo được texture ${target}`);
+      texture.getContext().drawImage(sheet, x, y, width, height, 0, 0, width, height);
+      texture.refresh();
+    }
   }
 }
 
@@ -40,27 +45,73 @@ export function propPivot(texture: string): { x: number; y: number } | undefined
   return name && PROP_FRAMES[name].pivot;
 }
 
+/** Mặt đá của hang lặp theo mảng 4x4 ô gạch. */
+const PATCH = 4;
+
+/** Ô gạch của hang (-1 là trống): hai ô tường ngay trên nền là vách dựng đứng, phần còn lại là đỉnh vách. */
+export function caveLayers(room: Room): { ground: number[][]; decals: number[][] } {
+  const { tiles } = CAVE;
+  const raw = (x: number, y: number) => room.legend[room.rows[y]?.[x] ?? '']?.tile;
+  const at = (x: number, y: number) => {
+    const kind = raw(x, y);
+    if (kind !== 'cave_wall') return kind;
+    return raw(x, y + 1) === 'cave_floor' || raw(x, y + 2) === 'cave_floor' ? 'cave_face' : kind;
+  };
+  const random = seeded(17);
+  const ground: number[][] = [];
+  const decals: number[][] = [];
+  for (let sy = 0; sy < room.rows.length * 2; sy++) {
+    ground.push([]);
+    decals.push([]);
+    for (let sx = 0; sx < room.rows[0]!.length * 2; sx++) {
+      const x = sx >> 1;
+      const y = sy >> 1;
+      const kind = at(x, y)!;
+      if (kind === 'cave_wall') ground[sy]!.push(tiles.cave_wall[edgeAt(at, x, y, (sx & 1) as 0 | 1, (sy & 1) as 0 | 1)]);
+      else if (kind === 'cave_face') {
+        const lower = raw(x, y + 1) === 'cave_floor' ? 2 : 0;
+        ground[sy]!.push(tiles.cave_face[(lower + (sy & 1)) * PATCH + (sx % PATCH)]!);
+      } else ground[sy]!.push(tiles.cave_floor[(sy % PATCH) * PATCH + (sx % PATCH)]!);
+      const roll = random();
+      decals[sy]!.push(kind === 'cave_floor' && roll < 0.1 ? tiles.decal_cave[Math.floor(roll * 10 * tiles.decal_cave.length)]! : -1);
+    }
+  }
+  return { ground, decals };
+}
+
 /**
- * Dựng mặt đất của phòng: một tấm vẽ liền có mép tự nhiên, trên đó là cầu và cỏ lá vụn.
- * Lớp gạch trả về không hiện hình, chỉ dùng cho va chạm.
+ * Dựng mặt đất của phòng, trả về lớp gạch có va chạm. Hang ghép từ gạch; ngoài trời là một tấm vẽ liền
+ * có mép tự nhiên, trên đó là cầu và cỏ lá vụn, còn lớp gạch va chạm thì không hiện hình.
  */
 export function buildTerrain(scene: Phaser.Scene, room: Room): Phaser.Tilemaps.TilemapLayer {
+  const cave = room.terrain === 'cave';
+  const sheet = cave ? 'cave' : 'terrain';
+  const size = cave ? CAVE.tileSize : TERRAIN.tileSize;
+  const half = TILE / size;
+  const add = (data: number[][], depth: number) => {
+    const map = scene.make.tilemap({ data, tileWidth: size, tileHeight: size });
+    const tiles = map.addTilesetImage(sheet, sheet, size, size, 0, 0);
+    const layer = tiles && map.createLayer(0, tiles, 0, 0);
+    if (!layer) throw new Error(`Không dựng được mặt đất của ${room.id}`);
+    return layer.setDepth(depth);
+  };
+  if (cave) {
+    const { ground, decals } = caveLayers(room);
+    add(decals, -9.5);
+    const layer = add(ground, -10);
+    layer.forEachTile((tile) => {
+      const cell = room.legend[room.rows[Math.floor(tile.y / half)]![Math.floor(tile.x / half)]!]!;
+      if (cell.solid) tile.setCollision(true, true, true, true, false);
+    });
+    layer.calculateFacesWithin();
+    return layer;
+  }
   const key = `ground-${room.id}`;
   paintGround(scene.textures, key, room);
   scene.add.image(0, 0, key).setOrigin(0).setDepth(-10);
-
-  const add = (data: number[][]) => {
-    const size = TERRAIN.tileSize;
-    const map = scene.make.tilemap({ data, tileWidth: size, tileHeight: size });
-    const tiles = map.addTilesetImage('terrain', 'terrain', size, size, 0, 0);
-    const layer = tiles && map.createLayer(0, tiles, 0, 0);
-    if (!layer) throw new Error(`Không dựng được mặt đất của ${room.id}`);
-    return layer.setDepth(-9.5);
-  };
-  add(terrainDetails(room));
-  const half = TILE / TERRAIN.tileSize;
+  add(terrainDetails(room), -9.5);
   const cells = room.rows.flatMap((row) => Array.from({ length: half }, () => [...row].flatMap((ch) => Array<number>(half).fill(room.legend[ch]!.solid ? 1 : 0))));
-  const layer = add(cells).setVisible(false);
+  const layer = add(cells, -9.5).setVisible(false);
   layer.setCollision(1);
   return layer;
 }

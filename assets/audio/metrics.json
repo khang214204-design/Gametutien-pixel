@@ -150,6 +150,21 @@
     "bytes": 27386
   },
   {
+    "name": "truck",
+    "group": "combat",
+    "label": "Xe tải (mở đầu)",
+    "desc": "Còi dồn, lốp rít trên đường ướt, va chạm rồi ù tai.",
+    "seconds": 2.9,
+    "sample_rate": 22050,
+    "channels": 1,
+    "bit_depth": 16,
+    "peak_dbfs": -1.8,
+    "rms_dbfs": -20.56,
+    "dc": -0.0,
+    "clipped": false,
+    "bytes": 127934
+  },
+  {
     "name": "breakthrough",
     "group": "cultivation_ui",
     "label": "Đột phá cảnh giới",
@@ -225,6 +240,23 @@
     "bytes": 1058444,
     "loop_seam_delta": 0.00592,
     "loop_seam_ratio": 0.27
+  },
+  {
+    "name": "night",
+    "group": "music",
+    "label": "Rừng chạng vạng, hang tán tu",
+    "desc": "Ngũ cung A thứ (24s): gió trầm, giọt nước vang, cổ tranh thưa, sáo xa.",
+    "seconds": 24.0,
+    "sample_rate": 22050,
+    "channels": 1,
+    "bit_depth": 16,
+    "peak_dbfs": -3.0,
+    "rms_dbfs": -17.73,
+    "dc": 0.0,
+    "clipped": false,
+    "bytes": 1058444,
+    "loop_seam_delta": 0.00592,
+    "loop_seam_ratio": 0.73
   },
   {
     "name": "boss",

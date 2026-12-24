@@ -1,0 +1,154 @@
+{
+  "frames": {
+    "cave_mouth": {
+      "x": 0,
+      "y": 0,
+      "width": 150,
+      "height": 116,
+      "pivot": {
+        "x": 75,
+        "y": 106
+      }
+    },
+    "stalagmite_large": {
+      "x": 150,
+      "y": 0,
+      "width": 34,
+      "height": 50,
+      "pivot": {
+        "x": 17,
+        "y": 46
+      }
+    },
+    "grave": {
+      "x": 184,
+      "y": 0,
+      "width": 44,
+      "height": 46,
+      "pivot": {
+        "x": 22,
+        "y": 39
+      }
+    },
+    "spirit_spot": {
+      "x": 0,
+      "y": 116,
+      "width": 64,
+      "height": 44,
+      "pivot": {
+        "x": 32,
+        "y": 28
+      }
+    },
+    "signpost": {
+      "x": 64,
+      "y": 116,
+      "width": 34,
+      "height": 38,
+      "pivot": {
+        "x": 17,
+        "y": 34
+      }
+    },
+    "skeleton": {
+      "x": 98,
+      "y": 116,
+      "width": 30,
+      "height": 28,
+      "pivot": {
+        "x": 14,
+        "y": 24
+      }
+    },
+    "stalagmite_small": {
+      "x": 128,
+      "y": 116,
+      "width": 24,
+      "height": 28,
+      "pivot": {
+        "x": 12,
+        "y": 25
+      }
+    },
+    "broken_bow": {
+      "x": 152,
+      "y": 116,
+      "width": 42,
+      "height": 26,
+      "pivot": {
+        "x": 21,
+        "y": 16
+      }
+    },
+    "footprints": {
+      "x": 194,
+      "y": 116,
+      "width": 40,
+      "height": 26,
+      "pivot": {
+        "x": 20,
+        "y": 13
+      }
+    },
+    "mushrooms": {
+      "x": 0,
+      "y": 160,
+      "width": 28,
+      "height": 24,
+      "pivot": {
+        "x": 12,
+        "y": 20
+      }
+    },
+    "cushion": {
+      "x": 28,
+      "y": 160,
+      "width": 36,
+      "height": 24,
+      "pivot": {
+        "x": 18,
+        "y": 13
+      }
+    },
+    "iron_sword": {
+      "x": 64,
+      "y": 160,
+      "width": 15,
+      "height": 16,
+      "pivot": {
+        "x": 7,
+        "y": 14
+      }
+    },
+    "qi_bottle": {
+      "x": 79,
+      "y": 160,
+      "width": 12,
+      "height": 13,
+      "pivot": {
+        "x": 6,
+        "y": 10
+      }
+    },
+    "book": {
+      "x": 91,
+      "y": 160,
+      "width": 16,
+      "height": 12,
+      "pivot": {
+        "x": 8,
+        "y": 9
+      }
+    },
+    "ring": {
+      "x": 107,
+      "y": 160,
+      "width": 12,
+      "height": 12,
+      "pivot": {
+        "x": 6,
+        "y": 9
+      }
+    }
+  }
+}

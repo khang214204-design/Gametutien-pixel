@@ -1,6 +1,7 @@
 /**
  * Dữ liệu game. Phần này KHÔNG được import Phaser: các file JSON sẽ mang thẳng sang Godot.
  */
+import cultivationJson from './cultivation.json' with { type: 'json' };
 import enemiesJson from './enemies.json' with { type: 'json' };
 import itemsJson from './items.json' with { type: 'json' };
 import objectsJson from './objects.json' with { type: 'json' };
@@ -8,7 +9,9 @@ import paletteJson from './palette.json' with { type: 'json' };
 import playerJson from './player.json' with { type: 'json' };
 import questsJson from './quests.json' with { type: 'json' };
 import biaLangJson from './rooms/bia_lang.json' with { type: 'json' };
+import hangTanTuJson from './rooms/hang_tan_tu.json' with { type: 'json' };
 import phongThuJson from './rooms/phong_thu.json' with { type: 'json' };
+import rungNgoaiJson from './rooms/rung_ngoai.json' with { type: 'json' };
 import soundsJson from './sounds.json' with { type: 'json' };
 
 export type Facing = 'down' | 'up' | 'right' | 'left';
@@ -19,32 +22,101 @@ export interface Size {
   height: number;
 }
 
-export type Interaction =
-  /** `after`: lời thoại thay thế khi nhiệm vụ đã trả xong. */
-  | { action: 'talk' | 'change_look'; lines: string[]; after?: { quest: QuestId; lines: string[] } }
+/** Dấu mốc đã đạt: mã nhiệm vụ đã xong ("C1-02") hoặc một việc trong đó ("C1-02/an_tang"). */
+export type Flag = string;
+
+export interface Spot {
+  x: number;
+  y: number;
+  facing: Facing;
+}
+
+export type Interaction = {
+  /** Chữ trên nút Tương tác khi đứng gần; bỏ trống thì tự chọn theo loại. */
+  label?: string;
+} & (
+  | {
+      action: 'talk' | 'change_look';
+      lines: string[];
+      /** Lời thoại thay thế khi nhiệm vụ đã trả xong. */
+      after?: { quest: QuestId; lines: string[] };
+    }
   /** Người giao nhiệm vụ; lời thoại lấy từ quests.json. */
-  | { action: 'quest'; quest: QuestId };
+  | { action: 'quest'; quest: QuestId }
+  /** Một việc của nhiệm vụ cốt truyện, chỉ dùng được khi tới lượt. `cut`: màn hình tối đi kèm dòng chữ này. */
+  | { action: 'step'; quest: QuestId; mark: string; lines: string[]; cut?: string }
+  /** Sang phòng khác. Chưa có dấu `needs` thì chỉ hiện `blocked`. */
+  | {
+      action: 'travel';
+      to: string;
+      at: Spot;
+      needs?: Flag;
+      blocked?: string[];
+      /** Việc coi như xong khi đi qua. */
+      quest?: QuestId;
+      mark?: string;
+      /** Dòng chữ lúc chuyển cảnh, chỉ hiện lần đầu. */
+      cut?: string;
+    }
+  /** Giữ nút để thiền: mỗi giây nhận `perSec` linh khí, cả điểm có `pool`. */
+  | { action: 'meditate'; spot: string; perSec: number; pool: number }
+);
 
-/** Chưa nhận, đang làm, đủ đồ để trả, đã trả. */
-export type QuestState = 'available' | 'active' | 'ready' | 'done';
-export const QUEST_STATES: readonly QuestState[] = ['available', 'active', 'ready', 'done'];
+/** Chưa mở, chưa nhận, đang làm, đủ đồ để trả, đã trả. */
+export type QuestState = 'locked' | 'available' | 'active' | 'ready' | 'done';
+export const QUEST_STATES: readonly QuestState[] = ['locked', 'available', 'active', 'ready', 'done'];
 
-export interface Quest {
+export type SkillId = 'linh_chuong';
+
+export interface Reward {
+  linhThach?: number;
+  /** Phần tích lũy để đột phá, khác với linh lực dùng cho chiêu. */
+  linhKhi?: number;
+  items?: Partial<Record<ItemId, number>>;
+  learn?: SkillId;
+  /** Phần thưởng không phải tiền và linh khí, viết thành chữ. */
+  note?: string;
+}
+
+interface QuestBase {
   name: string;
+  /** Nhiệm vụ phải xong trước. */
+  requires?: QuestId;
+  reward: Reward;
+}
+
+/** Việc có người giao: đem về đủ `count` món `item`; mỗi quái `dropFrom` bị hạ rơi một món. */
+export interface CollectQuest extends QuestBase {
   /** Tên người giao, dùng trong dòng nhắc việc. */
   giver: string;
-  /** Đem về đủ `count` món `item`; mỗi quái `dropFrom` bị hạ rơi một món. */
   collect: { item: ItemId; count: number; dropFrom: EnemyId };
-  /** Linh khí là phần tích lũy để đột phá, khác với linh lực dùng cho chiêu. */
-  reward: { linhThach: number; linhKhi: number };
+  /** Món người giao cho mượn lúc nhận việc. */
+  lend?: ItemId;
   lines: Record<QuestState, string[]>;
 }
+
+/** Nhiệm vụ cốt truyện: tự nhận, làm lần lượt từng bước, xong bước cuối thì tự trả. */
+export interface StoryQuest extends QuestBase {
+  /** Các dấu trong cùng một bước làm theo thứ tự nào cũng được. */
+  steps: { goal: string; marks: string[] }[];
+  /** Món nhận được khi xong một dấu. */
+  finds?: Partial<Record<string, ItemId>>;
+  /** Tầng phải đạt; đột phá tới đó thì bước hiện tại tự xong. */
+  tier?: number;
+}
+
+export type Quest = CollectQuest | StoryQuest;
+export const isStory = (quest: Quest): quest is StoryQuest => 'steps' in quest;
 
 export interface ObjectType {
   texture: string;
   body: Size;
   hittable?: boolean;
-  /** Phát quầng sáng, tính từ chân lên bao nhiêu pixel. */
+  /** Nằm sát đất: không cản đường, không đổ bóng, luôn ở dưới chân nhân vật. */
+  flat?: boolean;
+  /** Quầng sáng: nắng ấm hoặc linh khí. */
+  glow?: 'sun' | 'aura';
+  /** Tâm quầng sáng cao hơn chân bao nhiêu pixel. */
   glowHeight?: number;
   /** Quầng sáng lệch ngang so với chân. */
   glowX?: number;
@@ -63,41 +135,62 @@ export interface RoomObject {
   type: string;
   x: number;
   y: number;
-  interact?: Interaction;
+  /** Có nhiều mục thì dùng mục đầu tiên đang hợp lúc. */
+  interact?: Interaction | Interaction[];
+  /** Chỉ xuất hiện sau khi có dấu này. */
+  after?: Flag;
+  /** Biến mất khi có dấu này. */
+  until?: Flag;
 }
 
 export interface EnemySpawn {
   type: string;
   x: number;
   y: number;
+  /** Hạ một lần là thôi, không xuất hiện lại. */
+  once?: boolean;
 }
+
+/** Sáng sớm, chiều nắng, đêm trăng ngoài trời, trong hang. */
+export type Light = 'morning' | 'sunset' | 'dusk' | 'cave';
 
 export interface Room {
   id: string;
   name: string;
   tileSize: number;
-  light?: 'sunset';
+  light?: Light;
   /** Nhạc nền, là tên bài trong sounds.json. */
   music?: MusicName;
-  /** Dùng bộ gạch tự nối mép trong assets/world thay cho gạch vẽ tạm. */
-  terrain?: boolean;
+  /** Ánh sáng và nhạc đổi khi có dấu này. */
+  later?: { after: Flag; light: Light; music: MusicName };
+  /** Bộ gạch tự nối mép trong assets/world; bỏ trống thì dùng gạch vẽ tạm. */
+  terrain?: 'forest' | 'cave';
   legend: Record<string, { tile: string; solid: boolean }>;
   rows: string[];
-  spawn: { x: number; y: number; facing: Facing };
+  spawn: Spot;
   objects: RoomObject[];
   enemies?: EnemySpawn[];
 }
 
 export const PLAYER = playerJson;
 export type PlayerData = typeof playerJson;
-export const OBJECT_TYPES: Record<string, ObjectType> = objectsJson;
+export const OBJECT_TYPES = objectsJson as Record<string, ObjectType>;
 export const ENEMIES = enemiesJson;
 export type EnemyId = keyof typeof enemiesJson;
 export type EnemyData = (typeof enemiesJson)['soi_hoang'];
 export type ItemId = keyof typeof itemsJson;
-export const ITEMS: Record<ItemId, { name: string; texture: string }> = itemsJson;
+export interface ItemData {
+  name: string;
+  texture: string;
+  about: string;
+  /** Dùng thì hồi chừng này linh lực. */
+  restoreQi?: number;
+}
+export const ITEMS: Record<ItemId, ItemData> = itemsJson;
 export type QuestId = keyof typeof questsJson;
 export const QUESTS = questsJson as Record<QuestId, Quest>;
+/** Linh khí cần cho tầng 1 đến 10 và chỉ số tăng mỗi tầng (docs/DAC_TA_CHUONG_1.md, mục 4 và 5). */
+export const CULTIVATION = cultivationJson;
 
 export interface SfxData {
   /** Tên file trong assets/audio, không kèm đuôi. */
@@ -122,6 +215,18 @@ export type ColorName = keyof typeof paletteJson;
 /** Màu dạng số 0xRRGGBB cho engine. */
 export const color = (name: ColorName): number => Number.parseInt(PALETTE[name].slice(1), 16);
 
+export function interactionsOf(object: RoomObject): Interaction[] {
+  return object.interact === undefined ? [] : Array.isArray(object.interact) ? object.interact : [object.interact];
+}
+
+/** Dấu có tồn tại trong quests.json không. */
+export function isFlag(flag: Flag): boolean {
+  const [id = '', mark] = flag.split('/');
+  if (!(id in QUESTS)) return false;
+  const quest = QUESTS[id as QuestId];
+  return mark === undefined || (isStory(quest) && quest.steps.some(({ marks }) => marks.includes(mark)));
+}
+
 /** Trả về danh sách lỗi của một phòng; rỗng nghĩa là hợp lệ. */
 export function checkRoom(room: Room): string[] {
   const errors: string[] = [];
@@ -138,13 +243,18 @@ export function checkRoom(room: Room): string[] {
   if (!FACINGS.includes(room.spawn.facing)) errors.push(`hướng xuất phát lạ "${room.spawn.facing}"`);
   if (solidAt(room.spawn.x, room.spawn.y) !== false) errors.push('điểm xuất phát nằm trong tường');
 
+  if (room.later && !isFlag(room.later.after)) errors.push(`dấu lạ "${room.later.after}"`);
+
   const used = new Set([`${room.spawn.x},${room.spawn.y}`]);
   for (const o of room.objects) {
     const at = `${o.type} (${o.x},${o.y})`;
     if (!OBJECT_TYPES[o.type]) errors.push(`${at}: loại vật chưa khai báo`);
     if (solidAt(o.x, o.y) !== false) errors.push(`${at}: nằm trong tường hoặc ngoài bản đồ`);
-    if (used.has(`${o.x},${o.y}`)) errors.push(`${at}: trùng ô`);
-    if (o.interact) errors.push(...checkInteraction(o.interact).map((error) => `${at}: ${error}`));
+    // Vật thay chỗ nhau theo cốt truyện thì được chung ô.
+    const swaps = room.objects.some((p) => p !== o && p.x === o.x && p.y === o.y && p.until !== undefined && p.until === o.after);
+    if (used.has(`${o.x},${o.y}`) && !swaps) errors.push(`${at}: trùng ô`);
+    for (const flag of [o.after, o.until]) if (flag !== undefined && !isFlag(flag)) errors.push(`${at}: dấu lạ "${flag}"`);
+    for (const interact of interactionsOf(o)) errors.push(...checkInteraction(interact).map((error) => `${at}: ${error}`));
     used.add(`${o.x},${o.y}`);
   }
   for (const e of room.enemies ?? []) {
@@ -158,20 +268,54 @@ export function checkRoom(room: Room): string[] {
 }
 
 function checkInteraction(interact: Interaction): string[] {
-  const quest = interact.action === 'quest' ? interact.quest : interact.after?.quest;
-  if (quest !== undefined && !(quest in QUESTS)) return [`nhiệm vụ lạ "${quest}"`];
-  if (interact.action === 'quest') return [];
-  return interact.lines.length === 0 || interact.after?.lines.length === 0 ? ['thiếu lời thoại'] : [];
+  const errors: string[] = [];
+  const known = (quest: string | undefined) => {
+    if (quest !== undefined && !(quest in QUESTS)) errors.push(`nhiệm vụ lạ "${quest}"`);
+  };
+  switch (interact.action) {
+    case 'quest':
+      known(interact.quest);
+      break;
+    case 'step':
+      if (!isFlag(`${interact.quest}/${interact.mark}`)) errors.push(`việc lạ "${interact.quest}/${interact.mark}"`);
+      break;
+    case 'travel':
+      if (interact.quest && !isFlag(`${interact.quest}/${interact.mark}`)) errors.push(`việc lạ "${interact.quest}/${interact.mark}"`);
+      if (interact.needs !== undefined && !isFlag(interact.needs)) errors.push(`dấu lạ "${interact.needs}"`);
+      if (interact.needs !== undefined && !interact.blocked?.length) errors.push('thiếu lời báo chưa đi được');
+      break;
+    case 'meditate':
+      if (interact.perSec <= 0 || interact.pool < 0) errors.push('lượng linh khí sai');
+      break;
+    default:
+      known(interact.after?.quest);
+      if (interact.lines.length === 0 || interact.after?.lines.length === 0) errors.push('thiếu lời thoại');
+  }
+  return errors;
 }
 
 /** Trả về danh sách lỗi của một nhiệm vụ; rỗng nghĩa là hợp lệ. */
 export function checkQuest(quest: Quest): string[] {
   const errors: string[] = [];
-  const { item, count, dropFrom } = quest.collect;
-  if (!(item in ITEMS)) errors.push(`vật phẩm lạ "${item}"`);
-  if (!(dropFrom in ENEMIES)) errors.push(`quái lạ "${dropFrom}"`);
-  if (!Number.isInteger(count) || count < 1) errors.push(`số lượng sai: ${count}`);
-  for (const state of QUEST_STATES) if (!quest.lines[state]?.length) errors.push(`thiếu lời thoại "${state}"`);
+  if (quest.requires !== undefined && !(quest.requires in QUESTS)) errors.push(`nhiệm vụ lạ "${quest.requires}"`);
+  const items = [...Object.keys(quest.reward.items ?? {})];
+  if (isStory(quest)) {
+    const marks = quest.steps.flatMap((step) => step.marks);
+    if (marks.length === 0 || quest.steps.some((step) => step.marks.length === 0)) errors.push('có bước trống');
+    if (new Set(marks).size !== marks.length) errors.push('trùng dấu');
+    for (const [mark, item] of Object.entries(quest.finds ?? {})) {
+      if (!marks.includes(mark)) errors.push(`dấu lạ "${mark}"`);
+      items.push(item!);
+    }
+  } else {
+    const { item, count, dropFrom } = quest.collect;
+    items.push(item);
+    if (quest.lend !== undefined) items.push(quest.lend);
+    if (!(dropFrom in ENEMIES)) errors.push(`quái lạ "${dropFrom}"`);
+    if (!Number.isInteger(count) || count < 1) errors.push(`số lượng sai: ${count}`);
+    for (const state of QUEST_STATES) if (!quest.lines[state]?.length) errors.push(`thiếu lời thoại "${state}"`);
+  }
+  for (const item of items) if (!(item in ITEMS)) errors.push(`vật phẩm lạ "${item}"`);
   return errors;
 }
 
@@ -188,7 +332,18 @@ function loadRoom(raw: unknown): Room {
 }
 
 export const ROOMS: Record<string, Room> = {
+  rung_ngoai: loadRoom(rungNgoaiJson),
+  hang_tan_tu: loadRoom(hangTanTuJson),
   bia_lang: loadRoom(biaLangJson),
   phong_thu: loadRoom(phongThuJson),
 };
-export const START_ROOM = 'bia_lang';
+/** Phòng tỉnh lại sau cảnh mở đầu. */
+export const START_ROOM = 'rung_ngoai';
+/** Phòng bắt đầu từng đoạn khi chơi thử bằng ?quest=<mã>. */
+export const QUEST_ROOMS: Record<QuestId, string> = {
+  'C1-01': 'rung_ngoai',
+  'C1-02': 'hang_tan_tu',
+  'C1-03': 'hang_tan_tu',
+  'C1-04': 'hang_tan_tu',
+  'C1-06': 'bia_lang',
+};

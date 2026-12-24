@@ -1,7 +1,7 @@
-/** Làm cảnh có nắng sống động: cỏ cây lay, lá rơi, bướm, chim, nước lấp lánh, khói bếp, viền nắng, tia nắng. */
+/** Làm cảnh sống động theo ánh sáng của phòng: cỏ cây lay, lá rơi, bướm, chim, nước lấp lánh, khói bếp, viền nắng, tia nắng. */
 import * as Phaser from 'phaser';
 import { TILE } from '../core/layout.ts';
-import type { Room } from '../data/index.ts';
+import type { Light, Room } from '../data/index.ts';
 import { seeded } from './canvas.ts';
 import { Lens } from './lens.ts';
 import {
@@ -16,7 +16,24 @@ const SWAY_TURNS = 3;
 const AIR_DEPTH = 7900;
 /** Trên mặt nước, dưới cầu và nhân vật. */
 const WATER_DEPTH = -8.8;
-const COUNTS = { leaves: 12, motes: 16, butterflies: 5, birds: 3 };
+
+interface Mood {
+  leaves: number;
+  motes: number;
+  butterflies: number;
+  birds: number;
+  /** Viền nắng trên nhân vật. */
+  rim: boolean;
+  /** Tia nắng hoặc trăng: đỏ, lục, lam đã nhân độ mạnh. */
+  ray: readonly [number, number, number];
+}
+const MOODS: Record<Light, Mood> = {
+  morning: { leaves: 8, motes: 16, butterflies: 6, birds: 3, rim: true, ray: [0.24, 0.215, 0.15] },
+  sunset: { leaves: 12, motes: 16, butterflies: 5, birds: 3, rim: true, ray: [0.26, 0.19, 0.1] },
+  // Đom đóm trong rừng đêm và bụi linh khí trong hang do motes.ts lo.
+  dusk: { leaves: 8, motes: 0, butterflies: 0, birds: 0, rim: false, ray: [0.06, 0.09, 0.12] },
+  cave: { leaves: 0, motes: 0, butterflies: 0, birds: 0, rim: false, ray: [0, 0, 0] },
+};
 /** Đàn chim bay ngang mỗi chừng này giây. */
 const BIRDS_EVERY = 26;
 /** Máy chạy dưới mức này liền mấy giây thì bỏ lớp hậu kỳ cho mượt. */
@@ -36,26 +53,29 @@ export class Ambience {
   private readonly falls: Phaser.GameObjects.TileSprite[] = [];
   private readonly ripples: { image: Image; age: number }[] = [];
   private readonly rims: { image: Image; of: Image }[] = [];
+  private readonly mood: Mood;
   private lens: Lens | null;
   private seconds = 0;
   private slow = 0;
   private turn = 0;
 
-  constructor(scene: Phaser.Scene) {
+  constructor(scene: Phaser.Scene, light: Light) {
     this.scene = scene;
+    this.mood = MOODS[light];
     this.lens = scene.registry.get(LENS_OFF) ? null : Lens.attach(scene.cameras.main);
+    if (this.lens) this.lens.ray = this.mood.ray;
     const sprite = (name: string, depth: number) => scene.add.image(0, 0, NATURE, `${name}-0`).setDepth(depth);
     const { random } = this;
-    for (let i = 0; i < COUNTS.leaves; i++) {
+    for (let i = 0; i < this.mood.leaves; i++) {
       const name = LEAVES[i % LEAVES.length]!;
       const image = sprite(name, AIR_DEPTH).setPosition(random() * 900, random() * 900);
       this.drifting.push({ image, kind: 'leaf', name, speed: 14 + random() * 16, phase: random() * 6 });
     }
-    for (let i = 0; i < COUNTS.motes; i++) {
+    for (let i = 0; i < this.mood.motes; i++) {
       const image = sprite('mote', AIR_DEPTH).setPosition(random() * 900, random() * 900).setBlendMode(Phaser.BlendModes.ADD);
       this.drifting.push({ image, kind: 'mote', name: 'mote', speed: -3 - random() * 5, phase: random() * 6 });
     }
-    for (let i = 0; i < COUNTS.birds; i++) this.birds.push(sprite('bird', AIR_DEPTH + 1).setVisible(false));
+    for (let i = 0; i < this.mood.birds; i++) this.birds.push(sprite('bird', AIR_DEPTH + 1).setVisible(false));
   }
 
   /** Trồng cỏ hoa trên các ô đất trống, thả bướm, rải ánh nước. `blocked`: chỗ có đồ vật thì chừa ra. */
@@ -89,7 +109,7 @@ export class Ambience {
         }
       }
     });
-    for (let i = 0; i < Math.min(COUNTS.butterflies, meadows.length); i++) {
+    for (let i = 0; i < Math.min(this.mood.butterflies, meadows.length); i++) {
       const name = BUTTERFLIES[i % BUTTERFLIES.length]!;
       const image = this.scene.add.image(0, 0, NATURE, `${name}-0`).setDepth(AIR_DEPTH);
       this.butterflies.push({ image, name, ...pick(meadows), phase: random() * 6 });
@@ -115,6 +135,7 @@ export class Ambience {
 
   /** Viền nắng đi theo một nhân vật. */
   addRim(of: Image): void {
+    if (!this.mood.rim) return;
     makeRim(this.scene.textures, of.texture.key);
     const image = this.scene.add.image(of.x, of.y, rimTexture(of.texture.key), of.frame.name);
     this.rims.push({ image, of });
@@ -132,6 +153,11 @@ export class Ambience {
     this.turn = (this.turn + 1) % SWAY_TURNS;
     for (let i = this.turn; i < this.swaying.length; i += SWAY_TURNS) {
       const { image, prefix } = this.swaying[i]!;
+      if (!image.active) {
+        // Vật đã biến mất theo cốt truyện.
+        this.swaying.splice(i, 1);
+        continue;
+      }
       const visible = seen(image.x, image.y, 90);
       image.setVisible(visible);
       if (!visible) continue;
@@ -154,7 +180,13 @@ export class Ambience {
 
   /** Gọi sau khi nhân vật đã vào đúng chỗ, để viền không trễ một khung. */
   syncRims(): void {
-    for (const { image, of } of this.rims) {
+    for (let i = this.rims.length - 1; i >= 0; i--) {
+      const { image, of } = this.rims[i]!;
+      if (!of.active) {
+        image.destroy();
+        this.rims.splice(i, 1);
+        continue;
+      }
       // Đang chớp trắng hay đổi màu vì trúng đòn thì bỏ viền.
       const shown = of.visible && !of.isTinted && !of.tintFill;
       image.setVisible(shown);

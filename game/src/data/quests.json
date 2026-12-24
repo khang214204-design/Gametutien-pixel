@@ -1,19 +1,64 @@
 {
+  "C1-01": {
+    "name": "Tỉnh lại",
+    "steps": [
+      { "goal": "Đọc bảng hệ thống", "marks": ["he_thong"] },
+      { "goal": "Xem cây cung gãy gần đó", "marks": ["ky_uc"] },
+      { "goal": "Lần theo dấu chân, tìm chỗ trú", "marks": ["hang"] }
+    ],
+    "reward": { "linhKhi": 10 }
+  },
+  "C1-02": {
+    "name": "Người nằm trong hang",
+    "requires": "C1-01",
+    "steps": [
+      { "goal": "Xem bộ hài cốt", "marks": ["soi"] },
+      { "goal": "An táng hài cốt", "marks": ["an_tang"] },
+      { "goal": "Nhặt di vật", "marks": ["sach", "nhan"] }
+    ],
+    "finds": { "sach": "sach_tho_nap", "nhan": "nhan_khoa" },
+    "reward": { "note": "Đã biết cách ngồi thiền" }
+  },
+  "C1-03": {
+    "name": "Thổ nạp đầu tiên",
+    "requires": "C1-02",
+    "tier": 1,
+    "steps": [
+      { "goal": "Giữ nút Thiền ở điểm sáng", "marks": ["tang_1"] }
+    ],
+    "reward": {
+      "items": { "thuoc_hoi_khi": 1 },
+      "learn": "linh_chuong",
+      "note": "Học được Linh Chưởng · +1 Thuốc hồi khí"
+    }
+  },
+  "C1-04": {
+    "name": "Trở về làng",
+    "requires": "C1-03",
+    "steps": [
+      { "goal": "Về làng, gặp Bà Từ", "marks": ["ba_tu"] }
+    ],
+    "reward": { "note": "Bảng tin đã có việc làng" }
+  },
   "C1-06": {
     "name": "Việc của người săn",
+    "requires": "C1-04",
     "giver": "Mộc Sinh",
     "collect": { "item": "thit_soi", "count": 3, "dropFrom": "soi_hoang" },
+    "lend": "kiem_sat",
     "reward": { "linhThach": 40, "linhKhi": 25 },
     "lines": {
+      "locked": ["Mộc Sinh: Hừm. Qua chào Bà Từ trước đã, bà thức cả đêm chờ ngươi."],
       "available": [
         "Mộc Sinh: Còn sống à, Thanh? Tốt. Ta đỡ mất công đi tìm.",
         "Mộc Sinh: Ba con sói hoang mò tới bìa rừng, bên kia cầu. Dọn chúng, đem thịt về đây.",
+        "Mộc Sinh: Tay không mà đòi đánh sói à? Cầm thanh kiếm sắt này, ta cho mượn.",
         "Mộc Sinh: Đủ ba phần thịt, ta trả bốn mươi linh thạch."
       ],
       "active": ["Mộc Sinh: Chưa đủ thịt. Sói gồng mình là sắp lao, né sang bên rồi chém."],
       "ready": [
         "Mộc Sinh: Ba phần, đủ cả. Công ta dạy ngươi săn bắn không uổng.",
-        "Mộc Sinh: Bốn mươi linh thạch đây, cầm lấy. Nợ nần trong làng thì lo mà trả."
+        "Mộc Sinh: Bốn mươi linh thạch đây, cầm lấy. Kiếm cứ giữ mà phòng thân, khi nào có thanh khác hẵng trả ta."
       ],
       "done": ["Mộc Sinh: Bìa rừng yên rồi. Rừng sâu thì chưa, đừng vội."]
     }

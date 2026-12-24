@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { FONT_FILES, TITLE_URL } from '../assets.ts';
+import { FONT_FILES, INTRO_URLS, TITLE_URL, WALKER_FRAME } from '../assets.ts';
 import { GameAudio } from '../audio/GameAudio.ts';
 import { view } from '../core/layout.ts';
 import { color } from '../data/index.ts';
@@ -33,6 +33,9 @@ export class BootScene extends Phaser.Scene {
     loadHeroLayers(this.load);
     loadEffects(this.load);
     loadWorld(this.load);
+    this.load.image('intro-street', INTRO_URLS.street);
+    this.load.image('intro-truck', INTRO_URLS.truck);
+    this.load.spritesheet('intro-walker', INTRO_URLS.walker, WALKER_FRAME);
     this.load.image(TITLE_TEXTURE, TITLE_URL);
     const audio = new GameAudio(this.game);
     audio.loadSfx();

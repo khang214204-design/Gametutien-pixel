@@ -1,0 +1,6 @@
+{
+  "mortal": "Phàm nhân",
+  "realm": "Luyện Khí",
+  "costs": [20, 30, 45, 60, 80, 105, 135, 170, 210, 255],
+  "perTier": { "maxHp": 8, "maxQi": 5, "damage": 2, "skillDamage": 3 }
+}

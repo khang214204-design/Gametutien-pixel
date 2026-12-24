@@ -1,5 +1,6 @@
 import type * as Phaser from 'phaser';
 import type { HeroLook } from '../assets.ts';
+import type { Stats } from '../core/cultivation.ts';
 import type { Facing, PlayerData } from '../data/index.ts';
 import { COMBO, hasSwordArt, heroActionFrame, heroFrame, heroPivot, heroShadow, heroTexture } from '../gfx/hero.ts';
 import { SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
@@ -23,6 +24,8 @@ export interface PlayerHooks {
   onDodge(): void;
   onCast(): void;
   onNotEnoughQi(): void;
+  /** Bấm Chiêu khi chưa học chiêu nào. */
+  onNoSkill(): void;
   /** Hết máu và đã nằm xuống xong. */
   onDefeated(): void;
 }
@@ -42,6 +45,12 @@ export class Player {
   look: HeroLook;
   hp: number;
   qi: number;
+  stats: Stats;
+  hasSkill = false;
+  /** Đang cầm kiếm; chưa có kiếm thì đánh tay không, không có vệt chém. */
+  armed = false;
+  /** Đang ngồi thiền: đứng yên, người khẽ nhấc khỏi mặt đất. */
+  meditating = false;
 
   private state: State = 'free';
   private stateMs = 0;
@@ -51,6 +60,7 @@ export class Player {
   private graceMs = 0;
   private pushDir: Vec = { x: 0, y: 0 };
   private walkMs = 0;
+  private floatMs = 0;
   private dodgeDir: Vec = { x: 0, y: 1 };
   private readonly cooldowns: Record<Timed, number> = { attack: 0, dodge: 0, skill: 0 };
   private readonly data: PlayerData;
@@ -62,14 +72,16 @@ export class Player {
     footY: number,
     facing: Facing,
     data: PlayerData,
+    stats: Stats,
     hooks: PlayerHooks,
   ) {
     this.data = data;
     this.hooks = hooks;
     this.facing = facing;
     this.look = data.defaultLook as HeroLook;
-    this.hp = data.maxHp;
-    this.qi = data.maxQi;
+    this.stats = stats;
+    this.hp = stats.maxHp;
+    this.qi = stats.maxQi;
     this.feet = scene.add.zone(footX, footY - FOOT_BELOW_CENTER, data.body.width, data.body.height);
     scene.physics.add.existing(this.feet);
     this.body = this.feet.body as Phaser.Physics.Arcade.Body;
@@ -125,12 +137,22 @@ export class Player {
 
   /** Đứng dậy ở điểm xuất phát, đầy máu và linh lực. */
   revive(footX: number, footY: number, facing: Facing): void {
-    this.hp = this.data.maxHp;
-    this.qi = this.data.maxQi;
+    this.refill();
     this.facing = facing;
     this.graceMs = this.data.hurt.graceMs;
     this.body.reset(footX, footY - FOOT_BELOW_CENTER);
     this.enter('free');
+  }
+
+  /** Hồi đầy máu và linh lực. */
+  refill(): void {
+    this.hp = this.stats.maxHp;
+    this.qi = this.stats.maxQi;
+  }
+
+  /** Đang rảnh tay và đứng yên. */
+  get still(): boolean {
+    return this.state === 'free' && this.walkMs === 0;
   }
 
   update(dt: number, input: InputState): void {
@@ -139,7 +161,7 @@ export class Player {
     for (const key of ['attack', 'dodge', 'skill'] as const) {
       this.cooldowns[key] = Math.max(0, this.cooldowns[key] - dt);
     }
-    this.qi = Math.min(this.data.maxQi, this.qi + (this.data.qiRegenPerSec * dt) / 1000);
+    this.qi = Math.min(this.stats.maxQi, this.qi + (this.data.qiRegenPerSec * dt) / 1000);
 
     this.advanceState(dt);
     this.startActions(input);
@@ -150,6 +172,7 @@ export class Player {
 
     const walking = this.state === 'free' && (move.x !== 0 || move.y !== 0);
     this.walkMs = walking ? this.walkMs + dt : 0;
+    this.floatMs = this.meditating ? this.floatMs + dt : 0;
   }
 
   /** Gọi sau bước vật lý để hình khớp đúng vị trí thân. */
@@ -157,7 +180,8 @@ export class Player {
     // Ra đòn thì nhích theo hướng đánh.
     const lunge = this.state === 'attack' && this.stateMs < this.data.attack.durationMs * 0.6 ? 3 : 0;
     const dir = FACING_VECTOR[this.facing];
-    this.sprite.setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge);
+    const lift = Math.round(Math.min(1, this.floatMs / 400) * (5 + Math.sin(this.floatMs / 420) * 1.5));
+    this.sprite.setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge - lift);
     const frame = heroFrame(this.look, this.facing, this.walkMs);
     this.sprite.setFrame(this.actionFrame() ?? frame, false, false);
     // Dáng chưa có hình trúng đòn, gục ngã thì báo bằng màu và độ mờ.
@@ -221,6 +245,10 @@ export class Player {
     if (this.state !== 'free') return;
 
     if (this.cooldowns.skill === 0 && input.consume('skill')) {
+      if (!this.hasSkill) {
+        this.hooks.onNoSkill();
+        return;
+      }
       if (this.qi < this.data.skill.qiCost) {
         this.hooks.onNotEnoughQi();
         return;

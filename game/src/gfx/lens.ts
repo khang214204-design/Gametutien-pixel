@@ -13,6 +13,7 @@ uniform vec2 uSize;
 uniform vec2 uScroll;
 uniform float uTime;
 uniform float uBlur;
+uniform vec3 uRay;
 varying vec2 outTexCoord;
 
 vec3 at(vec2 offset) { return texture2D(uMainSampler, outTexCoord + offset / uSize).rgb; }
@@ -35,7 +36,7 @@ void main() {
   float angle = atan(-ray.x, ray.y) + uScroll.x * 0.0007;
   float beams = sin(angle * 21.0 + uTime * 0.13) * 0.6 + sin(angle * 47.0 - uTime * 0.21) * 0.4;
   float fade = 1.0 - smoothstep(0.15, 1.0, length(ray) / (uSize.y * 1.25));
-  color += vec3(1.0, 0.74, 0.4) * smoothstep(0.05, 0.95, beams) * fade * (0.06 + 0.2 * uBlur);
+  color += uRay * smoothstep(0.05, 0.95, beams) * fade * (0.25 + 0.75 * uBlur);
 
   float corner = smoothstep(0.42, 0.86, length((p - vec2(0.5, 0.48)) * vec2(1.0, 0.94)));
   color *= mix(vec3(1.0), vec3(0.58, 0.48, 0.56), corner);
@@ -46,6 +47,8 @@ export class Lens extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
   /** 0 là nét hoàn toàn và nắng dịu đi, dùng khi đang đọc thoại. */
   blur = 1;
   seconds = 0;
+  /** Màu và độ mạnh của tia nắng. */
+  ray: readonly [number, number, number] = [0, 0, 0];
   private camera!: Phaser.Cameras.Scene2D.Camera;
 
   constructor(game: Phaser.Game) {
@@ -67,5 +70,6 @@ export class Lens extends Phaser.Renderer.WebGL.Pipelines.PostFXPipeline {
     this.set2f('uScroll', this.camera.scrollX, this.camera.scrollY);
     this.set1f('uTime', this.seconds);
     this.set1f('uBlur', this.blur);
+    this.set3f('uRay', ...this.ray);
   }
 }

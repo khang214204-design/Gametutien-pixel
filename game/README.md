@@ -26,30 +26,37 @@ Không mở thẳng `dist/index.html` bằng trình quản lý file, vì trình 
 | Đánh (giữ để đánh liên tục) | nút lớn | J / Space |
 | Né | Né | K / Shift |
 | Linh Chưởng, tốn 20 linh lực | Chiêu | L |
-| Tương tác, nói chuyện, nhận và trả nhiệm vụ | Tương tác | E |
+| Tương tác, nói chuyện, nhận và trả nhiệm vụ; giữ để thiền | Tương tác (chữ trên nút đổi theo vật ở gần) | E |
+| Bảng hệ thống: chỉ số, nhiệm vụ, túi đồ | nút ngọc cạnh loa | I |
 
 Nút loa cạnh bản đồ nhỏ bật/tắt toàn bộ tiếng, game nhớ lựa chọn cho lần sau.
 
-Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va chạm.
+Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va chạm. Thêm `?quest=C1-04` để vào thẳng một nhiệm vụ, coi như đã xong các nhiệm vụ trước; `?room=phong_thu` để mở một phòng.
 
 ## Cấu trúc
 
 - `src/data/`: JSON (chỉ số, vật thể, phòng, màu). Sửa số ở đây, không sửa trong mã.
 - `src/core/layout.ts`: khung hình logic. Cầm ngang là 640×360; cầm dọc rộng 360 đến 440, cao theo máy. Các màn đọc kích thước từ `view` và sắp xếp lại qua `onViewChanged()`.
 - `src/input/`: bàn phím, cần ảo, nút cảm ứng.
-- `src/scenes/`: nạp, tiêu đề, phòng thử, HUD.
+- `src/scenes/`: nạp, tiêu đề, cảnh mở đầu, phòng chơi (`TestRoomScene.ts`), HUD, bảng hệ thống.
 - `src/entities/`, `src/ui/`: nhân vật; chữ pixel và bong bóng thoại.
-- `src/data/rooms/bia_lang.json`: phòng mở đầu; `phong_thu.json` là phòng thử, mở bằng `?room=phong_thu`.
+- `src/data/rooms/`: `rung_ngoai` (nơi tỉnh lại), `hang_tan_tu`, `bia_lang`, và `phong_thu` để thử. Vật có `after`/`until` thì xuất hiện hoặc biến mất theo dấu mốc; `later` đổi ánh sáng và nhạc của cả phòng.
+- `src/data/cultivation.json`, `src/core/cultivation.ts`: linh khí cần cho mỗi tầng và chỉ số tăng thêm. `player.json` là chỉ số ở tầng 1.
+- `src/core/route.ts`: tìm phòng kế tiếp để chỉ đường tới nhiệm vụ.
 - `src/data/enemies.json`: chỉ số quái.
-- `src/data/quests.json`: nhiệm vụ, gồm lời thoại, đồ cần nhặt và phần thưởng. Người giao đặt trong JSON của phòng bằng `"interact": {"action": "quest", "quest": "<mã>"}`. `src/data/items.json`: vật phẩm.
+- `src/data/quests.json`: nhiệm vụ, có hai loại. `src/data/items.json`: vật phẩm.
+  - Có người giao (`giver`, `collect`, `lines`): đem về đủ số món. Người giao đặt trong JSON của phòng bằng `"interact": {"action": "quest", "quest": "<mã>"}`.
+  - Cốt truyện (`steps`): tự bắt đầu khi xong nhiệm vụ trong `requires`. Mỗi bước có các dấu `marks`, làm xong bằng `"interact": {"action": "step", "quest": "<mã>", "mark": "<dấu>", ...}`.
+  - Dấu mốc viết là `C1-02` (đã xong) hoặc `C1-02/an_tang` (xong một việc trong đó).
+- Các kiểu `interact` khác: `talk`, `travel` (sang phòng khác), `meditate` (điểm thiền).
 - `src/core/QuestLog.ts`: nhiệm vụ đang làm, đồ và tiền của người chơi. Chưa lưu lại: tải lại trang là chơi từ đầu.
 - `src/audio/GameAudio.ts`: phát tiếng và nhạc. `src/data/sounds.json`: tiếng nào dùng file nào, to nhỏ ra sao; nhạc của phòng là `"music"` trong JSON của phòng.
 - `src/gfx/world.ts`: cây, nhà, cầu từ `assets/world`; ô va chạm của mặt đất.
 - `src/gfx/ground.ts`: vẽ mặt đất của phòng có `"terrain"` thành một tấm liền, mép đường và bờ nước uốn tự nhiên. Loại ô dùng trong `legend`: `grass`, `meadow`, `needles`, `forest`, `dirt`, `water`, `bridge`, `cliff` (vách đá, nên cao 2 ô), `stairs` (bậc đá đi qua vách), `fall` (thác nước chảy trên vách).
-- `src/gfx/ambience.ts`: cảnh sống động, tự bật ở phòng có `"light": "sunset"`: cỏ hoa và cây lay theo gió, lá rơi, bướm, chim, nước lấp lánh, thác, khói bếp, viền nắng trên nhân vật. Hình nhỏ vẽ ở `nature.ts`. Cửa sổ sáng và khói bếp của nhà khai báo bằng `windows`, `smoke` trong `objects.json`.
+- `src/gfx/ambience.ts`: cảnh sống động, tự bật ở phòng có `"light"`, nhiều ít theo từng loại (`MOODS`): cỏ hoa và cây lay theo gió, lá rơi, bướm, chim, nước lấp lánh, thác, khói bếp, viền nắng trên nhân vật. Hình nhỏ vẽ ở `nature.ts`. Cửa sổ sáng và khói bếp của nhà khai báo bằng `windows`, `smoke` trong `objects.json`.
 - `src/gfx/lens.ts`: tia nắng, mờ hai mép trên dưới, tối góc (WebGL). Máy chạy dưới 42 FPS liền 4 giây thì tự tắt lớp này.
 - `src/gfx/placeholders.ts`: hình tạm vẽ bằng code, thay dần bằng PNG của hoạ sĩ.
-- `src/gfx/effects.ts`: phát hiệu ứng trong `../assets/fx`. `src/gfx/light.ts`: nắng chiều, bóng đổ, quầng đèn (bật bằng `"light": "sunset"` trong JSON của phòng).
+- `src/gfx/effects.ts`: phát hiệu ứng trong `../assets/fx`. `src/gfx/light.ts`: mảng nắng, bóng đổ, quầng đèn, theo `"light"` trong JSON của phòng: `morning` (nắng sớm, đèn lồng tắt), `sunset`, `dusk` (đêm trong rừng), `cave`.
 - Nguồn và giấy phép hình lấy từ bên ngoài: `../docs/NGUON_BEN_NGOAI.md`.
 - Hình và font lấy từ `../assets`. Giấy phép OFL của font được chép kèm vào `dist/`.
 

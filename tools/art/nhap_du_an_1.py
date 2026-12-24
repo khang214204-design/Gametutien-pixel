@@ -69,6 +69,9 @@ SHOP_ROOF = {"stone_0": "roof_0", "stone_1": "roof_1", "stone_2": "roof_2", "sto
 WOLF_RAMP = ("ink_0", "stone_1", "leather_0", "cloth_0", "cloth_1", "linen_0", "linen_2")
 #: Tiểu Vân là cô gái hái thuốc: thay áo lụa xanh trắng bằng vải mộc xanh lá.
 HERBALIST_RAMP = ("grass_0", "grass_1", "grass_2", "cloth_2", "cloth_3", "linen_2")
+#: Bà Từ là trưởng làng lớn tuổi (hình tạm): tóc bạc, áo vải nâu đỏ.
+ELDER_HAIR = ("stone_2", "stone_3", "stone_4", "linen_2")
+ELDER_ROBE = ("crimson_0", "leather_1", "leather_2", "cloth_1", "cloth_2", "linen_1")
 #: Biểu tượng vật phẩm 16x16 lấy từ item_icons, theo thứ tự trong assets/ui/item_icons.png.
 ITEM_ICONS = {"linh_thach": 0, "linh_khi": 3}
 
@@ -226,6 +229,26 @@ def build_sprites(source: Path, out: Path) -> None:
     # Hàng đầu của sheet người hái thuốc: 4 khung trò chuyện, mặt quay về phía người chơi.
     talk = Image.open(source / "sprites/npc_herbalist_chat.png").convert("RGBA").crop((0, 0, 256, 64))
     dye(talk, HERBALIST_RAMP, (130, 230), floor=60).save(out / "tieu_van.png")
+    build_elder(talk).save(out / "ba_tu.png")
+
+
+def build_elder(talk: Image.Image) -> Image.Image:
+    """Đổi dáng cô hái thuốc thành Bà Từ: tóc đen thành bạc, váy lụa thành áo vải."""
+    src = talk.load()
+    out = dye(talk, ELDER_ROBE, (130, 230), floor=60)
+    px = out.load()
+    for y in range(1, out.height - 1):
+        for x in range(1, out.width - 1):
+            r, g, b, a = src[x, y]
+            light = (r * 3 + g * 6 + b) // 10
+            edge = any(src[x + i, y + j][3] == 0 for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if not a or edge:
+                continue
+            if y < 40 and light < 90 and max(r, g, b) - min(r, g, b) < 70:
+                px[x, y] = (*rgb(ELDER_HAIR[min(3, light // 18)]), 255)
+            elif y > 25 and light > 215:
+                px[x, y] = (*rgb("cloth_2" if light < 245 else "cloth_3"), 255)
+    return out
 
 
 def build_icons(source: Path, out: Path) -> None:

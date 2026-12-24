@@ -8,7 +8,7 @@ Trạng thái: bản gửi A1 duyệt. Phạm vi: xuyên không đến kết ch�
 |---|---|---|---|
 | 1 | Đường hiện đại → rừng ngoại vi (cắt cảnh) | xe tải, màn hình tỉnh lại | không |
 | 2 | Rừng ngoại vi → cửa hang | xác chủ cũ (quan sát), dấu chân, lối hang | chó sói hoang đơn lẻ (chỉ sau tỉnh) |
-| 3 | Hang tán tu → cửa hang / ngách bí mật | hài cốt, mộ, tàn quyển, nhẫn khóa, vách đá/đèn soi | dơi hang; ngách có 2 dơi |
+| 3 | Hang tán tu → cửa hang / ngách bí mật | hài cốt, mộ, sách thổ nạp luyện khí, nhẫn khóa, vách đá/đèn soi | dơi hang; ngách có 2 dơi |
 | 4 | Làng, bốn trạng thái dùng chung bản đồ: ngày đầu; hỏi thăm; chuẩn bị; sẵn sàng rời làng. Lối rừng mở ở trạng thái 4 | nhà nhân vật, quán, giếng, bảng tin, NPC, cửa hàng | không |
 | 5 | Đường biên giới → bìa rừng → khu rừng sâu → bãi đấu Hắc Ngao; có lối quay làng | dấu chân, rương, điểm thiền linh khí, linh dược hộ mạch, dấu tàn quyển | sói rừng, linh khuyển non, Hắc Ngao |
 | 6 | Bãi đấu → màn hình kết chương; quay lại rừng trước khi kết thúc | nhẫn mở, tàn quyển, điểm lưu | không |
@@ -33,15 +33,15 @@ Kình địch cài gọn: ở làng thách thi săn dấu chân (không đấu P
 | Mã / nhiệm vụ | Bắt đầu | Mục tiêu / bước | Xong khi | Thưởng | Bắt buộc |
 |---|---|---|---|---|---|
 | C1-01 Tỉnh lại | cắt cảnh xuyên không | đọc bảng hệ thống; kiểm tra ký ức; đi tới hang | chạm cửa hang | mở giao diện nhiệm vụ, 10 linh khí | Có |
-| C1-02 Người nằm trong hang | vào hang | soi hài cốt; an táng; nhặt tàn quyển và nhẫn | hoàn tất an táng, nhặt đủ 2 vật | tàn quyển (chưa học), nhẫn khóa; mở thiền | Có |
-| C1-03 Thổ nạp đầu tiên | xong C1-02 | thiền tại điểm sáng đến tầng 1 | đạt Luyện Khí 1 | chiêu Linh Chưởng, 1 bình hồi khí | Có |
+| C1-02 Người nằm trong hang | vào hang | soi hài cốt; an táng; nhặt sách thổ nạp và nhẫn | hoàn tất an táng, nhặt đủ 2 vật | sách thổ nạp luyện khí, nhẫn khóa; mở thiền | Có |
+| C1-03 Thổ nạp đầu tiên | xong C1-02 | theo sách thổ nạp, thiền tại điểm sáng đến tầng 1 | đạt Luyện Khí 1 | chiêu Linh Chưởng, 1 bình hồi khí | Có |
 | C1-04 Trở về làng | đạt tầng 1 | đi làng, gặp Bà Từ, nhận việc | đối thoại Bà Từ xong | mở hàng, danh sách việc làng | Có |
 | C1-05 Món nợ cũ | gặp A Nghi | trả 30 linh thạch hoặc xin khất; nếu khất, nhận cờ nợ | chọn một phương án | băng vải 2; trả đủ thì uy tín +1, khất thì giữ nợ | Có |
-| C1-06 Việc của người săn | gặp Mộc Sinh | dọn 3 sói ở rìa, đem thịt về | giao 3 thịt | 40 linh thạch, 25 linh khí | Có |
+| C1-06 Việc của người săn | gặp Mộc Sinh | mượn kiếm sắt ngắn; dọn 3 sói ở rìa, đem thịt về | giao 3 thịt | 40 linh thạch, 25 linh khí | Có |
 | C1-07 Thuốc cho người | gặp Tiểu Vân | tìm 2 lá thuốc thường gần giếng/rìa làng | giao đủ | thuốc hồi 1, 20 linh khí | Có |
 | C1-08 Thi đấu dấu chân (đề xuất mới) | nói với Trác Dã | tìm 3 dấu chân trước trong khu an toàn | báo kết quả | 30 linh thạch, 30 linh khí; thua vẫn thưởng 20 | Không |
 | C1-09 Chuẩn bị lên rừng | xong C1-06, C1-07 | mua/nhận băng vải; nói Bà Từ và Mộc Sinh | cổng rừng mở | 50 linh khí, bản đồ thô | Có |
-| C1-10 Dấu vết tàn quyển | vào rừng | kiểm tra 3 dấu vết và rương; chạm điểm linh khí | hệ thống xác nhận mảnh khớp | mở nhẫn (tầng 10+), 1 vật hộ mạch, tài nguyên | Có |
+| C1-10 Dấu vết tàn quyển | vào rừng | kiểm tra 3 dấu vết và rương; chạm điểm linh khí | mở nhẫn ở tầng 10, hệ thống xác nhận dấu vết khớp với tàn quyển trong nhẫn | tàn quyển Thập Nhị Chu Thiên, 60 linh thạch, 1 vật hộ mạch, tài nguyên | Có |
 | C1-11 Ngách hang (bí ẩn) | có đèn/ánh sáng và tương tác vách đá ở hang | tìm lối nhỏ; hạ 2 dơi; đọc khắc văn | đọc xong | 80 linh khí, 40 linh thạch, 1 thuốc hồi | Không |
 | C1-12 Hộ mạch | hái linh dược hàn tính trong rừng | hái 1 cây; dùng khi đột phá tầng 11 | đạt tầng 11 | tầng 11, kỹ năng ổn định nội tức | Không |
 | C1-13 Chạm tầng mười hai | đạt tầng 11, đủ linh khí | thiền và đột phá; thất bại vẫn giữ thuốc đã dùng? Không: thuốc chỉ tiêu khi thành công | đạt tầng 12 | chỉ số tầng 12 | Không |
@@ -51,7 +51,7 @@ Kình địch cài gọn: ở làng thách thi săn dấu chân (không đấu P
 
 Thiền giữ nút 3 giây ở điểm an toàn; nhận linh khí mỗi giây theo cảnh. Kẻ địch không tự cho kinh nghiệm; nhiệm vụ/khám phá cho linh khí để tránh farm. Tầng 1–10 lần lượt cần 20, 30, 45, 60, 80, 105, 135, 170, 210, 255 linh khí (tổng 1110). Mỗi đột phá hồi đầy sinh lực. Tầng 11 cần 300, tầng 12 cần 1110; tổng tầng 11–12 tương đương tầng 1–10. Vì vậy điểm linh khí đậm đặc, thưởng nhiệm vụ và khám phá rừng cung cấp gói 1110 linh khí đủ cho tầng 12 mà không cày quái; tầng 12 là đường tùy chọn.
 
-Đột phá tầng 1–10: thiền đủ ngưỡng, tỷ lệ thành công 100%. Tầng 11: bắt buộc linh dược hộ mạch, thành công 100%; không có thuốc thì không hiện nút thử. Tầng 12: không cần thuốc, thành công 100% khi đủ ngưỡng. Phản phệ chỉ là hiệu ứng hình/âm khi thiếu điều kiện và xác nhận đột phá: mất 15% sinh lực, không tụt tầng, không mất linh khí; nút cảnh báo rõ. Nhẫn mở sau khi đạt tầng 10 và quay lại tương tác; nội dung trong nhẫn là 60 linh thạch và ghi chú nối tàn quyển. Không khóa boss sau tầng 10.
+Đột phá tầng 1–10: thiền đủ ngưỡng, tỷ lệ thành công 100%. Tầng 11: bắt buộc linh dược hộ mạch, thành công 100%; không có thuốc thì không hiện nút thử. Tầng 12: không cần thuốc, thành công 100% khi đủ ngưỡng. Phản phệ chỉ là hiệu ứng hình/âm khi thiếu điều kiện và xác nhận đột phá: mất 15% sinh lực, không tụt tầng, không mất linh khí; nút cảnh báo rõ. Nhẫn mở sau khi đạt tầng 10 và quay lại tương tác; trong nhẫn có 60 linh thạch và tàn quyển Thập Nhị Chu Thiên (ghi đường vận khí tầng 11 và 12). Trước đó không ai nhắc tên tàn quyển. Không khóa boss sau tầng 10.
 
 Nhịp mục tiêu: hang tầng 1; làng sau việc chính tầng 4; rời làng tầng 6; vào rừng tầng 8; nhiệm vụ rừng đưa lên tầng 10; quay lại thiền thêm để đạt tầng 12 nếu muốn. Không bắt buộc chờ thời gian thực.
 
@@ -82,7 +82,9 @@ Boss có tổng HP 900, không cộng HP giữa pha. Tầng 10: HP 172, ATK 30, 
 | Lá thuốc thường | bán 5 | giao C1-07 |
 | Linh dược hộ mạch | không bán | điều kiện tầng 11 |
 | Nanh Hắc Ngao | bán 60 | chứng cứ chiến thắng, không chế tạo |
-| Tàn quyển | không bán | cốt truyện, chưa dạy công pháp mới |
+| Sách thổ nạp luyện khí | không bán | nhặt ở hang, mở thiền (C1-02) |
+| Kiếm sắt ngắn | không bán | Mộc Sinh cho mượn ở C1-06; trước đó đánh tay không |
+| Tàn quyển Thập Nhị Chu Thiên | không bán | trong nhẫn trữ vật, có khi nhẫn mở ở tầng 10 |
 
 Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc khất; khất ghi nợ cố định, không phạt lãi và không khóa kết chương. Tiền thưởng nhiệm vụ chính đủ cho lựa chọn trả nợ và mua tối thiểu 2 băng vải.
 
@@ -110,7 +112,8 @@ Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc kh
 | Cấp linh khí, chỉ số, giá và thưởng | số liệu mới | baseline cần chỉnh sau kiểm thử |
 | Tầng 11 cần thuốc hộ mạch, tầng 12 ngưỡng 1110 | theo đề xuất kế hoạch | giải vấn đề tổng chi phí và đưa nhặt thuốc vào rừng |
 | Boss 900 HP, 3 pha; ngưỡng vào tầng 10 | giản lược số hóa từ Mục 9 | boss đo được, hai lối đều khả thi |
-| Tàn quyển chưa học, nhẫn chứa linh thạch/ghi chú | triển khai cụ thể từ GDD | mồi cốt truyện, không mở hệ thống ngoài phạm vi |
+| Hang có sách thổ nạp và nhẫn khóa; tàn quyển nằm trong nhẫn, mở ở tầng 10 | theo đúng GDD mục 2 và 8 | người dùng chốt 24/12/2026 |
+| Kiếm sắt ngắn do Mộc Sinh cho mượn | GDD không nói kiếm từ đâu ra | người dùng chốt 24/12/2026 |
 | Phản phệ không tụt tầng, đột phá chắc chắn khi đủ điều kiện | bổ sung mới | tránh softlock/độ ngẫu nhiên gây cày; cần người dùng chốt |
 | Nợ khất không lãi, thưởng đủ trả nợ | bổ sung mới | nhánh lựa chọn không gây kẹt tiến trình |
 
@@ -118,6 +121,6 @@ Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc kh
 
 1. Duyệt tên kình địch **Trác Dã** và cách thi đấu dấu chân, hay muốn tên/cách xuất hiện khác?
 2. Phản phệ có nên chỉ gây mất HP như trên, hay muốn có hình phạt linh khí/tầng? Mặc định hiện tại không tụt tầng.
-3. Xác nhận nợ A Nghi 30 linh thạch và khất nợ không lãi?
-4. Nhẫn mở ra có 60 linh thạch và ghi chú; có muốn vật phẩm cốt truyện khác?
+3. ~~Xác nhận nợ A Nghi 30 linh thạch và khất nợ không lãi?~~ Đã chốt 24/12/2026: nợ 30, được khất, không lãi.
+4. Nhẫn mở ra có 60 linh thạch và tàn quyển; có muốn vật phẩm cốt truyện khác?
 
