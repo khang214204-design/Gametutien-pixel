@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { InputState } from '../src/input/InputState.ts';
 import { KeyboardInput } from '../src/input/KeyboardInput.ts';
-import { PAD_BUTTONS, STICK, VirtualPad } from '../src/input/VirtualPad.ts';
+import { LANDSCAPE } from '../src/core/layout.ts';
+import { padLayout, STICK, VirtualPad } from '../src/input/VirtualPad.ts';
 
-const button = (action: string) => PAD_BUTTONS.find((b) => b.action === action)!;
+const PORTRAIT = { w: 360, h: 640, portrait: true };
+const button = (action: string) => padLayout(LANDSCAPE).buttons.find((b) => b.action === action)!;
 function setup() {
   let time = 1000;
   const state = new InputState(() => time);
@@ -84,13 +86,35 @@ test('reset nhả mọi thứ', () => {
 });
 
 test('nút không chồng nhau và nằm trọn trong màn hình', () => {
-  for (const a of PAD_BUTTONS) {
-    assert.ok(a.x - a.radius >= 0 && a.x + a.radius <= 640, a.label);
-    assert.ok(a.y - a.radius >= 0 && a.y + a.radius <= 360, a.label);
-    for (const b of PAD_BUTTONS) {
-      if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.radius + b.radius, `${a.label}/${b.label}`);
+  for (const view of [LANDSCAPE, PORTRAIT]) {
+    const { buttons, home } = padLayout(view);
+    for (const a of buttons) {
+      assert.ok(a.x - a.radius >= 0 && a.x + a.radius <= view.w, a.label);
+      assert.ok(a.y - a.radius >= 0 && a.y + a.radius <= view.h, a.label);
+      assert.ok(Math.hypot(a.x - home.x, a.y - home.y) > a.radius + STICK.radius, `${a.label}/cần ảo`);
+      for (const b of buttons) {
+        if (a !== b) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > a.radius + b.radius, `${a.label}/${b.label}`);
+      }
     }
   }
+});
+
+test('xoay máy khi đang giữ cần và nút: nhả hết, rồi nút ở chỗ mới bấm được', () => {
+  const { state, pad } = setup();
+  pad.down(1, 90, 270);
+  pad.move(1, 140, 270);
+  pad.down(2, button('attack').x, button('attack').y);
+  pad.layout = padLayout(PORTRAIT);
+  assert.deepEqual(state.move, { x: 0, y: 0 });
+  assert.ok(!state.isHeld('attack'));
+  assert.deepEqual({ x: pad.stick.x, y: pad.stick.y }, pad.layout.home);
+
+  const atk = pad.layout.buttons.find((b) => b.action === 'attack')!;
+  pad.down(3, atk.x, atk.y);
+  assert.ok(state.isHeld('attack'));
+  pad.down(4, 80, 540);
+  pad.move(4, 80, 480);
+  assert.ok(state.move.y < -0.99);
 });
 
 test('lệnh bấm sớm hết hạn sau thời gian đệm', () => {

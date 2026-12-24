@@ -31,6 +31,21 @@ test('khung hiển thị: phóng số nguyên khi vừa, luôn nằm gọn trong
   }
 });
 
+test('cầm dọc: lấp kín màn hình, pixel phóng đều', () => {
+  // Các máy phổ biến: rộng x cao (CSS px), tỉ lệ điểm ảnh, độ phóng mong đợi.
+  for (const [w, h, dpr, scale] of [
+    [360, 800, 3, 3], [393, 760, 2.75, 3], [411, 914, 2.625, 3], [390, 844, 3, 3], [360, 640, 2, 2], [768, 1024, 2, 4],
+  ] as const) {
+    const l = computeLayout(w, h, dpr);
+    assert.ok(l.view.portrait, `${w}x${h}`);
+    assert.equal(l.deviceScale, scale, `${w}x${h}`);
+    assert.ok(l.view.w >= 360 && l.view.w <= 440, `${w}x${h}: rộng ${l.view.w}`);
+    assert.ok(w - l.width < 4 && h - l.height < 4, `${w}x${h}: còn viền`);
+  }
+  // Màn gần vuông vẫn dùng khung ngang.
+  assert.ok(!computeLayout(600, 640, 2).view.portrait);
+});
+
 test('đường và nước tự nối mép đúng hướng', () => {
   const map = ['...', '.,,', '.,,'];
   const names: Record<string, string> = { '.': 'grass', ',': 'dirt' };
