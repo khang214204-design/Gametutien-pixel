@@ -44,7 +44,8 @@ export class QuestLog {
   /** Nhiệm vụ đã xong ("C1-02"), bước đã xong ("C1-02/an_tang") và quái đã dọn hẳn. */
   private readonly flags = new Set<Flag>();
   private readonly learned = new Set<SkillId>();
-  private readonly bag = new Map<ItemId, number>();
+  /** Con dao săn của chủ cũ có sẵn từ lúc tỉnh lại (docs/GDD.md, mục 23). */
+  private readonly bag = new Map<ItemId, number>([['dao_san', 1]]);
   /** Linh khí đã hút ở từng điểm thiền. */
   private readonly drained = new Map<string, number>();
 
@@ -64,11 +65,6 @@ export class QuestLog {
 
   knows(skill: SkillId): boolean {
     return this.learned.has(skill);
-  }
-
-  /** Có kiếm trong tay chưa; trước đó phải đánh tay không. */
-  get armed(): boolean {
-    return this.count('kiem_sat') > 0;
   }
 
   // --- Đồ ---
@@ -106,8 +102,6 @@ export class QuestLog {
     // Món nợ không cần nhận: nói chuyện xong là chọn luôn.
     if (this.state(id) !== 'available' || isDebt(QUESTS[id])) return false;
     this.accepted.add(id);
-    const quest = QUESTS[id];
-    if (isCollect(quest) && quest.lend) this.addItem(quest.lend);
     return true;
   }
 

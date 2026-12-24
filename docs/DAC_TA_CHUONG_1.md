@@ -37,15 +37,15 @@ Kình địch cài gọn: ở làng thách thi săn dấu chân (không đấu P
 | C1-03 Thổ nạp đầu tiên | xong C1-02 | theo sách thổ nạp, thiền tại điểm sáng đến tầng 1 | đạt Luyện Khí 1 | chiêu Linh Chưởng, 1 bình hồi khí | Có |
 | C1-04 Trở về làng | đạt tầng 1 | đi làng, gặp Bà Từ, nhận việc | đối thoại Bà Từ xong | mở hàng, danh sách việc làng | Có |
 | C1-05 Món nợ cũ | gặp A Nghi | trả 30 linh thạch hoặc xin khất; nếu khất, nhận cờ nợ | chọn một phương án | băng vải 2; trả đủ thì uy tín +1, khất thì giữ nợ | Có |
-| C1-06 Việc của người săn | gặp Mộc Sinh | mượn kiếm sắt ngắn; dọn 3 sói ở rìa, đem thịt về | giao 3 thịt | 40 linh thạch, 25 linh khí | Có |
+| C1-06 Việc của người săn | gặp Mộc Sinh | dọn 3 sói ở rìa, đem thịt về | giao 3 thịt | 40 linh thạch, 25 linh khí | Có |
 | C1-07 Thuốc cho người | gặp Tiểu Vân | tìm 2 lá thuốc thường gần giếng/rìa làng | giao đủ | thuốc hồi 1, 20 linh khí | Có |
 | C1-08 Thi đấu dấu chân (đề xuất mới) | nói với Trác Dã | tìm 3 dấu chân trước trong khu an toàn | báo kết quả | 30 linh thạch, 30 linh khí; thua vẫn thưởng 20 | Không |
 | C1-09 Chuẩn bị lên rừng | xong C1-06, C1-07 | mua/nhận băng vải; nói Bà Từ và Mộc Sinh | cổng rừng mở | 50 linh khí, bản đồ thô | Có |
 | C1-10 Dấu vết tàn quyển | vào rừng | kiểm tra 3 dấu vết và rương; chạm điểm linh khí | mở nhẫn ở tầng 10, hệ thống xác nhận dấu vết khớp với tàn quyển trong nhẫn | tàn quyển Thập Nhị Chu Thiên, 60 linh thạch, mảnh ngọc hộ mạch, tài nguyên | Có |
 | C1-11 Ngách hang (bí ẩn) | có đèn/ánh sáng và tương tác vách đá ở hang | tìm lối nhỏ; hạ 2 dơi; đọc khắc văn | đọc xong | 80 linh khí, 40 linh thạch, 1 thuốc hồi | Không |
-| C1-12 Hộ mạch | hái linh dược hàn tính trong rừng | hái 1 cây; dùng khi đột phá tầng 11 | đạt tầng 11 | tầng 11, kỹ năng ổn định nội tức | Không |
+| C1-12 Hộ mạch | hái linh dược hàn tính trong rừng | hái 1 cây; dùng cùng mảnh ngọc hộ mạch trong nhẫn khi đột phá tầng 11 | đạt tầng 11 | tầng 11, kỹ năng ổn định nội tức | Không |
 | C1-13 Chạm tầng mười hai | đạt tầng 11, đủ linh khí | thiền và đột phá; thất bại vẫn giữ thuốc đã dùng? Không: thuốc chỉ tiêu khi thành công | đạt tầng 12 | chỉ số tầng 12 | Không |
-| C1-14 Hắc Ngao | tới bãi đấu, tầng 10 trở lên | né ba kiểu báo đòn; đánh boss 3 pha | Hắc Ngao chịu thua/bỏ chạy | vật liệu nanh, 120 linh thạch, kết chương | Có |
+| C1-14 Hắc Ngao | tới bãi đấu, tầng 10 trở lên | né ba kiểu báo đòn; đánh boss 3 pha | Hắc Ngao bị hạ | Yêu Đan, da yêu thú, nanh, 120 linh thạch, kết chương | Có |
 
 ## 4. Tu luyện và nhịp tiến độ
 
@@ -70,7 +70,7 @@ HP và sát thương cơ bản. Sát thương nhận/gây sau phòng thủ: `max
 | Hắc Ngao P2 | 900 | 22 | 7 | gọi bóng xám (chỉ 1), quét ngang; 60–25% |
 | Hắc Ngao P3 | 900 | 26 | 8 | 2 đòn liên tiếp, hở sườn sau lao hụt; dưới 25% |
 
-Boss có tổng HP 900, không cộng HP giữa pha. Tầng 10: HP 172, ATK 30, DEF 7; tầng 12: HP 188, ATK 34, DEF 8. Tầng 12 giảm số lượt cần đánh, nhưng boss gây sát thương đủ để vẫn phải né. Điểm yếu sau lao hụt cho cửa sổ 1,2 giây. Hắc Ngao bỏ chạy khi bị hạ, không chết.
+Boss có tổng HP 900, không cộng HP giữa pha. Tầng 10: HP 172, ATK 30, DEF 7; tầng 12: HP 188, ATK 34, DEF 8. Tầng 12 giảm số lượt cần đánh, nhưng boss gây sát thương đủ để vẫn phải né. Điểm yếu sau lao hụt cho cửa sổ 1,2 giây. Hắc Ngao chết khi hết HP, rơi Yêu Đan và da yêu thú (GDD Mục 9).
 
 ## 6. Vật phẩm và kinh tế
 
@@ -79,11 +79,13 @@ Boss có tổng HP 900, không cộng HP giữa pha. Tầng 10: HP 172, ATK 30, 
 | Linh thạch hạ phẩm | tiền chung | nhiệm vụ, mua đồ |
 | Băng vải | mua 20; bán 8 | hồi 35 HP, 1 lần dùng |
 | Thuốc hồi khí | mua 25; bán 10 | +30 linh khí |
+| Yêu Đan | chưa định giá | Hắc Ngao rơi; để dành đổi trang bị ở Thương Nguyên Thành (GDD Mục 10, 23) |
+| Da yêu thú | chưa định giá | Hắc Ngao rơi; để dành rèn đao săn cường hóa (GDD Mục 23) |
 | Lá thuốc thường | bán 5 | giao C1-07 |
-| Linh dược hộ mạch | không bán | điều kiện tầng 11 |
+| Linh dược hộ mạch | không bán | hái trong rừng; điều kiện tầng 11, dùng cùng mảnh ngọc hộ mạch |
 | Nanh Hắc Ngao | bán 60 | chứng cứ chiến thắng, không chế tạo |
 | Sách thổ nạp luyện khí | không bán | nhặt ở hang, mở thiền (C1-02) |
-| Kiếm sắt ngắn | không bán | Mộc Sinh cho mượn ở C1-06; trước đó đánh tay không |
+| Dao săn cũ (phẩm xám) | không bán | di vật của chủ cũ, có từ lúc tỉnh lại (GDD mục 23) |
 | Tàn quyển Thập Nhị Chu Thiên | không bán | trong nhẫn trữ vật, có khi nhẫn mở ở tầng 10 |
 
 Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc khất; khất ghi nợ cố định, không phạt lãi và không khóa kết chương. Đã khất thì lúc nào đủ tiền cũng quay lại trả được, và cũng được +1 uy tín. Tiền thưởng nhiệm vụ chính đủ cho lựa chọn trả nợ và mua tối thiểu 2 băng vải.
@@ -109,11 +111,12 @@ Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc kh
 | Nhìn top-down, điều khiển mobile, ngưỡng tương tác | Đã chốt trong kế hoạch, GDD chưa đặc tả | đủ làm bản đầu |
 | Tên NPC, nợ 30, tuyến việc làng | chi tiết mới | biến quan hệ chủ cũ thành nhiệm vụ ngắn |
 | Kình địch Trác Dã và thi đấu dấu chân | đề xuất mới | cài điểm nhấn không chết với chi phí nội dung thấp |
+| Hắc Ngao bị hạ, rơi Yêu Đan và da yêu thú | sửa cho đúng GDD Mục 9; bản trước cho bỏ chạy và chỉ để lại nanh | GDD Mục 10 và 23 dùng hai món này để đổi trang bị ở chương sau |
 | Cấp linh khí, chỉ số, giá và thưởng | số liệu mới | baseline cần chỉnh sau kiểm thử |
-| Tầng 11 cần thuốc hộ mạch, tầng 12 ngưỡng 1110 | theo đề xuất kế hoạch | giải vấn đề tổng chi phí và đưa nhặt thuốc vào rừng |
+| Tầng 11 cần linh dược hộ mạch và mảnh ngọc hộ mạch, tầng 12 ngưỡng 1110 | linh dược theo GDD Mục 8, mảnh ngọc theo GDD Mục 23 | giải vấn đề tổng chi phí và đưa nhặt thuốc vào rừng |
 | Boss 900 HP, 3 pha; ngưỡng vào tầng 10 | giản lược số hóa từ Mục 9 | boss đo được, hai lối đều khả thi |
 | Hang có sách thổ nạp và nhẫn khóa; tàn quyển nằm trong nhẫn, mở ở tầng 10 | theo đúng GDD mục 2 và 8 | người dùng chốt 24/12/2026 |
-| Kiếm sắt ngắn do Mộc Sinh cho mượn | GDD không nói kiếm từ đâu ra | người dùng chốt 24/12/2026 |
+| Lâm Thanh có dao săn cũ ngay từ đầu | theo đúng GDD mục 23 | người dùng chốt 25/12/2026 |
 | Phản phệ không tụt tầng, đột phá chắc chắn khi đủ điều kiện | bổ sung mới | tránh softlock/độ ngẫu nhiên gây cày; cần người dùng chốt |
 | Nợ khất không lãi, thưởng đủ trả nợ | bổ sung mới | nhánh lựa chọn không gây kẹt tiến trình |
 

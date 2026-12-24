@@ -230,7 +230,6 @@ export class TestRoomScene extends Phaser.Scene {
       onDefeated: () => this.restart(),
     });
     this.player.hasSkill = this.quests.knows('linh_chuong');
-    this.player.armed = this.quests.armed;
     this.player.hp = arrival.hp ?? this.player.hp;
     this.player.qi = arrival.qi ?? this.player.qi;
     this.physics.add.collider(this.player.feet, this.walls);
@@ -475,8 +474,8 @@ export class TestRoomScene extends Phaser.Scene {
   // --- Đánh, né, chiêu ---
 
   private playSlash(): void {
-    const { footX, footY, facing, look, armed } = this.player;
-    if (!armed || hasSwordArt(look)) return;
+    const { footX, footY, facing, look } = this.player;
+    if (hasSwordArt(look)) return;
     const dir = FACING_VECTOR[facing];
     const depth = facing === 'up' ? footY - 1 : footY + 1;
     playEffect(this, `slash_${facing}`, footX + dir.x * 6, footY - CHEST + dir.y * 6, depth);
@@ -740,12 +739,8 @@ export class TestRoomScene extends Phaser.Scene {
 
   /** Nghe hết lời của người giao việc thì nhận hoặc trả nhiệm vụ. */
   private finishQuestTalk(id: QuestId): void {
-    const before = this.quests.items;
-    if (this.quests.accept(id)) {
-      this.showNewItems(before);
-      this.player.armed = this.quests.armed;
-      this.announce({ done: [], started: [id] });
-    } else this.announce(this.quests.turnIn(id));
+    if (this.quests.accept(id)) this.announce({ done: [], started: [id] });
+    else this.announce(this.quests.turnIn(id));
   }
 
   /** Nói chuyện với chủ nợ: trả, khất, hoặc để sau. */
@@ -896,7 +891,6 @@ export class TestRoomScene extends Phaser.Scene {
     if (!progress) return;
     player.stats = statsAt(quests.tier);
     player.hasSkill = quests.knows('linh_chuong');
-    player.armed = quests.armed;
     player.refill();
     // Bắt nhả nút rồi giữ lại, để không vô tình thiền tiếp.
     player.meditating = false;
