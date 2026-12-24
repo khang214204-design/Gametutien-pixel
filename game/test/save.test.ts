@@ -41,7 +41,7 @@ test('lưu rồi mở lại: giữ nguyên nhân vật, đồ, tiền và nhiệ
   assert.deepEqual(saved.hero, HERO);
   assert.deepEqual(saved.quests.save(), log.save());
   assert.deepEqual(saved.quests.tracker, { title: 'Việc của người săn', goal: 'Thịt sói 2/3', ready: false });
-  assert.ok(saved.quests.armed && saved.quests.knows('linh_chuong') && saved.quests.has('bia_lang#1'));
+  assert.ok(saved.quests.knows('linh_chuong') && saved.quests.has('bia_lang#1'));
   assert.equal(saved.quests.owed('C1-05'), 30);
   // Điểm thiền đã hút thì tải lại cũng không đầy lại.
   assert.equal(saved.quests.absorb('hang', 12, 12), 7);
@@ -78,11 +78,26 @@ test('bản lưu từ phiên bản game khác vẫn mở được', () => {
   });
   assert.equal(log.state('C1-01'), 'done');
   assert.equal(log.current?.id, 'C1-02');
-  assert.deepEqual(log.items, [{ id: 'bang_vai', count: 1 }]);
+  // Dao săn là đồ có sẵn từ đầu nên bản lưu cũ cũng được có.
+  assert.deepEqual(log.items, [{ id: 'dao_san', count: 1 }, { id: 'bang_vai', count: 1 }]);
 
   const { slot } = fakeStore();
   slot().write({ ...HERO, room: 'phong_da_bo' }, old);
   assert.equal(slot().read()?.hero.room, START_ROOM);
+});
+
+test('bản lưu từ lúc còn mượn kiếm: bỏ kiếm, có dao săn, việc đang làm giữ nguyên', () => {
+  const log = new QuestLog();
+  log.skipTo('C1-06');
+  log.accept('C1-06');
+  log.addItem('thit_soi', 2);
+  const old = log.save();
+  delete old.bag.dao_san;
+  old.bag.kiem_sat = 1;
+  const again = QuestLog.restore(old);
+  assert.equal(again.count('dao_san'), 1);
+  assert.deepEqual(again.items, log.items);
+  assert.equal(again.tracker?.goal, 'Thịt sói 2/3');
 });
 
 test('bản lưu hỏng thì chơi từ đầu nhưng vẫn được cất lại', () => {

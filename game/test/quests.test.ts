@@ -19,10 +19,7 @@ test('việc của Mộc Sinh: nhận, nhặt đủ ba phần thịt, trả mộ
   assert.equal(log.tracker, null);
   assert.ok(!log.turnIn(HUNT));
 
-  assert.ok(!log.armed);
   assert.ok(log.accept(HUNT));
-  // Mộc Sinh cho mượn kiếm, giữ lại sau khi trả việc.
-  assert.ok(log.armed);
   assert.ok(!log.accept(HUNT));
   assert.equal(log.tracker?.goal, 'Thịt sói 0/3');
   log.addItem('thit_soi');
@@ -34,7 +31,6 @@ test('việc của Mộc Sinh: nhận, nhặt đủ ba phần thịt, trả mộ
   assert.ok(log.turnIn(HUNT));
   assert.equal(log.state(HUNT), 'done');
   assert.equal(log.count('thit_soi'), 0);
-  assert.ok(log.armed);
   // Thưởng theo docs/DAC_TA_CHUONG_1.md, mục 3.
   assert.deepEqual([log.linhThach, log.linhKhi - linhKhi], [40, 25]);
   assert.ok(!log.turnIn(HUNT) && !log.accept(HUNT));
@@ -46,6 +42,7 @@ test('mở đầu Chương 1: từ lúc tỉnh lại tới khi về làng', () =
   const log = new QuestLog();
   assert.equal(log.current?.id, 'C1-01');
   assert.equal(log.tier, 0);
+  assert.equal(log.count('dao_san'), 1);
   // Chưa tới lượt thì không làm được.
   assert.equal(log.mark('C1-01', 'hang'), null);
   assert.ok(log.mark('C1-01', 'he_thong'));

@@ -47,8 +47,6 @@ export class Player {
   qi: number;
   stats: Stats;
   hasSkill = false;
-  /** Đang cầm kiếm; chưa có kiếm thì đánh tay không, không có vệt chém. */
-  armed = false;
   /** Đang ngồi thiền: đứng yên, người khẽ nhấc khỏi mặt đất. */
   meditating = false;
 

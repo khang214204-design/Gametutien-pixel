@@ -44,4 +44,6 @@
 ## 24/12/2026 · Cốt truyện mở đầu Chương 1 (người dùng chốt)
 - Lâm Thanh nợ A Nghi 30 linh thạch; được khất, không tính lãi.
 - Trong hang chỉ có sách thổ nạp luyện khí và nhẫn khóa. Tàn quyển Thập Nhị Chu Thiên nằm trong nhẫn, có được khi nhẫn mở ở tầng 10.
-- Lâm Thanh đánh bằng kiếm sắt ngắn do Mộc Sinh cho mượn khi nhận việc săn sói (C1-06). Trước đó đánh tay không.
+
+## 25/12/2026 · Vũ khí mở đầu (người dùng chốt)
+- Lâm Thanh có con dao săn cũ (phẩm xám, di vật của chủ cũ) ngay từ lúc tỉnh lại, theo GDD mục 23. Quyết định này thay cho đoạn đánh tay không rồi mượn kiếm của Mộc Sinh.
