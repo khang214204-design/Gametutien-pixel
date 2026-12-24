@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { HERO_LOOKS } from '../assets.ts';
-import { TILE } from '../core/layout.ts';
+import { TILE, view } from '../core/layout.ts';
+import { onViewChanged } from '../core/viewEvents.ts';
 import {
   color,
   ENEMIES,
@@ -53,6 +54,12 @@ const HIT_STOP_MS = 50;
 /** Vật cao hơn mức này sẽ mờ đi khi nhân vật đứng khuất phía sau. */
 const TALL = 56;
 const NPC_FRAME_MS = 420;
+
+/** Khi cầm dọc: chiều cao phần trên và phần dưới màn hình bị giao diện che. */
+const HUD_TOP = 100;
+const PAD_BOTTOM = 210;
+/** Vẽ thêm chừng này hàng dưới mép phòng, đủ lấp phần nằm sau cụm nút khi cầm dọc. */
+const EXTRA_ROWS = 10;
 
 /** Điểm đặt chân trong ô, theo quy ước của assets/sprites/hero_idle.json. */
 const footOf = (x: number, y: number) => ({ x: x * TILE + TILE / 2, y: y * TILE + 28 });
@@ -119,12 +126,10 @@ export class TestRoomScene extends Phaser.Scene {
     this.prompt = this.add.image(0, 0, 'ui-prompt').setDepth(FX_DEPTH + 10).setVisible(false);
     this.bubble = new SpeechBubble(this);
 
-    const width = this.room.rows[0]!.length * TILE;
-    const height = this.room.rows.length * TILE;
-    const camera = this.cameras.main;
-    camera.setBounds(0, 0, width, height);
     this.player.syncSprite();
-    camera.startFollow(this.player.sprite, true, 1, 1, 0, CHEST);
+    this.cameras.main.startFollow(this.player.sprite, true);
+    this.frameCamera();
+    onViewChanged(this, () => this.frameCamera());
 
     // Chạy sau bước vật lý của Phaser nên hình không bị trễ một khung so với thân.
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics, this);
@@ -157,6 +162,19 @@ export class TestRoomScene extends Phaser.Scene {
     this.bubble.place();
   }
 
+  /**
+   * Cầm dọc thì cho camera xuống quá mép dưới phòng, để cụm nút không che nhân vật,
+   * và đặt nhân vật ở giữa phần màn hình còn trống.
+   */
+  private frameCamera(): void {
+    const camera = this.cameras.main;
+    const width = this.room.rows[0]!.length * TILE;
+    const height = this.room.rows.length * TILE;
+    const below = view.portrait ? Math.max(PAD_BOTTOM, view.h - height) : 0;
+    camera.setBounds(0, 0, width, height + Math.min(below, EXTRA_ROWS * TILE));
+    camera.setFollowOffset(0, CHEST - (view.portrait ? (PAD_BOTTOM - HUD_TOP) / 2 : 0));
+  }
+
   // --- Dựng phòng ---
 
   private isWall(x: number, y: number): boolean {
@@ -170,13 +188,16 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private buildTiles(): void {
+    // Hàng cuối luôn là rừng hoặc tường nên lặp lại là liền cảnh.
+    const rows = [...this.room.rows, ...Array<string>(EXTRA_ROWS).fill(this.room.rows.at(-1)!)];
     if (this.room.terrain) {
-      this.walls = buildTerrain(this, this.room);
-      plantForest(this, this.room);
-      this.addSunset();
+      const shown = { ...this.room, rows };
+      this.walls = buildTerrain(this, shown);
+      plantForest(this, shown);
+      this.addSunset(rows.length);
       return;
     }
-    const data = this.room.rows.map((row, y) =>
+    const data = rows.map((row, y) =>
       [...row].map((ch, x) => {
         const tile = this.room.legend[ch]!.tile;
         if (tile === 'wall') return (this.isWall(x, y + 1) ? TILE_INDEX.wallTop : TILE_INDEX.wallFace)[0]!;
@@ -191,7 +212,7 @@ export class TestRoomScene extends Phaser.Scene {
     layer.setCollision([...TILE_INDEX.wallTop, ...TILE_INDEX.wallFace]);
     this.walls = layer.setDepth(-10);
 
-    this.addSunset();
+    this.addSunset(rows.length);
 
     // Bóng đổ ngay dưới chân tường cho thấy tường cao hơn mặt đất.
     const shade = this.add.graphics().setDepth(-9).fillStyle(color('ink_1'), 0.35);
@@ -202,10 +223,10 @@ export class TestRoomScene extends Phaser.Scene {
     });
   }
 
-  private addSunset(): void {
+  private addSunset(rows: number): void {
     if (this.room.light !== 'sunset') return;
     const key = `light-${this.room.id}`;
-    makeSunset(this.textures, key, this.room.rows[0]!.length, this.room.rows.length);
+    makeSunset(this.textures, key, this.room.rows[0]!.length, rows);
     this.add.image(0, 0, key).setOrigin(0).setScale(LIGHT_SCALE).setDepth(-9);
   }
 

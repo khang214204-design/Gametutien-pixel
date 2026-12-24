@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { enterFullscreen, isTouchDevice } from '../core/fullscreen.ts';
-import { VIEW_H, VIEW_W } from '../core/layout.ts';
+import { view } from '../core/layout.ts';
+import { onViewChanged } from '../core/viewEvents.ts';
 import { HERO, PROP_FRAMES, type PropName } from '../assets.ts';
 import { color, PLAYER, type ColorName } from '../data/index.ts';
 import { makeTexture } from '../gfx/canvas.ts';
@@ -25,6 +26,13 @@ const SCENERY: [PropName, number, number][] = [
   ['bush_dark', 40, 24], ['bush_berry', 604, 26],
 ];
 
+/** Bản cho khung dọc; x tính từ giữa màn hình. */
+const SCENERY_PORTRAIT: [PropName, number, number][] = [
+  ['pine_large', -150, 0], ['pine_large', 152, 0], ['bamboo_large', -112, 2], ['bamboo_large', 112, 2],
+  ['village_house_small', 0, 10], ['pine_small', -160, 70], ['bush_berry', 150, 66], ['bush_dark', 118, 84],
+  ['bush_dark', -120, 92],
+];
+
 /** Màn hình tiêu đề. */
 export class TitleScene extends Phaser.Scene {
   constructor() {
@@ -32,23 +40,25 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
-    const center = VIEW_W / 2;
-    if (!this.registry.get('debug')) this.buildScenery();
-    new PixelText(this, center, 68, 'Tu Tiên Pixel', { font: 'title', color: 'sun_2', align: 'center' });
-    if (this.registry.get('debug')) this.buildFontCheck();
+    const center = Math.round(view.w / 2);
+    // Bảng thử font chỉ vừa khung ngang.
+    const fontCheck = this.registry.get('debug') && !view.portrait;
+    if (!fontCheck) this.buildScenery();
+    new PixelText(this, center, view.portrait ? Math.round(view.h * 0.24) : 68, 'Tu Tiên Pixel', { font: 'title', color: 'sun_2', align: 'center' });
+    if (fontCheck) this.buildFontCheck();
 
-    const start = new PixelText(this, center, 316, isTouchDevice() ? 'Chạm để bắt đầu' : 'Nhấn để bắt đầu', {
+    const start = new PixelText(this, center, view.h - (view.portrait ? 110 : 44), isTouchDevice() ? 'Chạm để bắt đầu' : 'Nhấn để bắt đầu', {
       font: 'body',
       color: 'sun_3',
       align: 'center',
     });
     this.tweens.add({ targets: start, alpha: 0.35, duration: 700, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [4] });
-    new PixelText(this, center, 340, 'Bàn phím: WASD đi · J đánh · K né · L chiêu · E tương tác', {
+    new PixelText(this, center, view.h - 20, 'Bàn phím: WASD đi · J đánh · K né · L chiêu · E tương tác', {
       font: 'tiny',
       color: 'linen_0',
       align: 'center',
     });
-    new PixelText(this, VIEW_W - 8, VIEW_H - 8, `v${__APP_VERSION__} · bản thử`, {
+    new PixelText(this, view.w - 8, view.h - 8, `v${__APP_VERSION__} · bản thử`, {
       font: 'tiny',
       color: 'ink_3',
       align: 'right',
@@ -58,7 +68,6 @@ export class TitleScene extends Phaser.Scene {
     const begin = () => {
       if (started) return;
       started = true;
-      window.removeEventListener('keydown', onKey);
       // Yêu cầu toàn màn hình phải nằm ngay trong lần chạm này.
       if (isTouchDevice()) void enterFullscreen();
       this.scene.start('TestRoom');
@@ -68,33 +77,41 @@ export class TitleScene extends Phaser.Scene {
     };
     window.addEventListener('keydown', onKey);
     this.input.once('pointerup', begin);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', onKey));
+    onViewChanged(this, () => {
+      if (!started) this.scene.restart();
+    });
   }
 
   /** Trước nhà ở làng lúc chiều, hai nhân vật đứng hai bên. */
   private buildScenery(): void {
-    const ground = VIEW_H - 94;
-    makeTexture(this.textures, 'title-sky', VIEW_W / 2, ground / 2, (pen) => {
+    const ground = view.h - (view.portrait ? 230 : 94);
+    const sky = { key: `title-sky-${view.w}x${view.h}`, w: Math.ceil(view.w / 2), h: Math.ceil(ground / 2) };
+    makeTexture(this.textures, sky.key, sky.w, sky.h, (pen) => {
       const bands: ColorName[] = ['crimson_0', 'crimson_1', 'roof_1', 'roof_2', 'roof_3', 'sun_1', 'sun_2'];
-      const step = ground / 2 / bands.length;
-      for (let y = 0; y < ground / 2; y++) {
+      const step = sky.h / bands.length;
+      for (let y = 0; y < sky.h; y++) {
         const band = Math.floor(y / step);
-        pen.rect(0, y, VIEW_W / 2, 1, bands[band]!);
+        pen.rect(0, y, sky.w, 1, bands[band]!);
         // Chấm xen kẽ ở nửa dưới mỗi dải để chuyển màu mềm hơn.
         const part = y / step - band;
         const gap = part > 0.75 ? 2 : part > 0.45 ? 4 : 0;
         const next = bands[band + 1];
-        if (gap && next) for (let x = (y % 2) * (gap / 2); x < VIEW_W / 2; x += gap) pen.dot(x, y, next);
+        if (gap && next) for (let x = (y % 2) * (gap / 2); x < sky.w; x += gap) pen.dot(x, y, next);
       }
     });
-    this.add.image(0, 0, 'title-sky').setOrigin(0).setScale(2);
-    this.add.rectangle(0, ground, VIEW_W, VIEW_H - ground, color('grass_1')).setOrigin(0);
-    this.add.rectangle(0, ground, VIEW_W, 2, color('grass_3')).setOrigin(0);
-    for (const [name, x, y] of SCENERY) {
+    this.add.image(0, 0, sky.key).setOrigin(0).setScale(2);
+    this.add.rectangle(0, ground, view.w, view.h - ground, color('grass_1')).setOrigin(0);
+    this.add.rectangle(0, ground, view.w, 2, color('grass_3')).setOrigin(0);
+    const scenery = view.portrait ? SCENERY_PORTRAIT : SCENERY;
+    const left = view.portrait ? Math.round(view.w / 2) : 0;
+    for (const [name, x, y] of scenery) {
       const { pivot } = PROP_FRAMES[name];
-      this.add.image(x, ground + y, propTexture(name)).setDisplayOrigin(pivot.x, pivot.y);
+      this.add.image(left + x, ground + y, propTexture(name)).setDisplayOrigin(pivot.x, pivot.y);
     }
     const { pivot } = HERO;
-    for (const [look, x] of [['male', 150], ['female', VIEW_W - 150]] as const) {
+    const side = view.portrait ? 74 : 150;
+    for (const [look, x] of [['male', side], ['female', view.w - side]] as const) {
       this.add.ellipse(x, ground + 32, 72, 14, color('ink_0'), 0.35);
       this.add.image(x, ground + 32, heroTexture(look), 'down').setDisplayOrigin(pivot.x, pivot.y).setScale(2);
     }
@@ -102,8 +119,8 @@ export class TitleScene extends Phaser.Scene {
 
   /** Bảng thử độ nét của font trên máy thật, chỉ hiện khi thêm ?debug. */
   private buildFontCheck(): void {
-    const center = VIEW_W / 2;
-    this.add.rectangle(24, 100, VIEW_W - 48, 172, color('ink_1')).setOrigin(0).setStrokeStyle(1, color('ink_2'));
+    const center = view.w / 2;
+    this.add.rectangle(24, 100, view.w - 48, 172, color('ink_1')).setOrigin(0).setStrokeStyle(1, color('ink_2'));
     new PixelText(this, center, 122, 'Kiểm tra độ nét của chữ', { color: 'aura_2', align: 'center' });
     let y = 150;
     const sample = (font: FontName, name: string, text: string) => {
