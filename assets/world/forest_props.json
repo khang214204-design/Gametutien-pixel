@@ -1,0 +1,114 @@
+{
+  "frames": {
+    "fallen_tree": {
+      "x": 0,
+      "y": 0,
+      "width": 104,
+      "height": 46,
+      "pivot": {
+        "x": 52,
+        "y": 38
+      }
+    },
+    "carved_stone": {
+      "x": 104,
+      "y": 0,
+      "width": 48,
+      "height": 44,
+      "pivot": {
+        "x": 24,
+        "y": 39
+      }
+    },
+    "slashed_stone": {
+      "x": 152,
+      "y": 0,
+      "width": 46,
+      "height": 38,
+      "pivot": {
+        "x": 23,
+        "y": 33
+      }
+    },
+    "chest": {
+      "x": 198,
+      "y": 0,
+      "width": 36,
+      "height": 32,
+      "pivot": {
+        "x": 18,
+        "y": 28
+      }
+    },
+    "chest_open": {
+      "x": 0,
+      "y": 46,
+      "width": 36,
+      "height": 32,
+      "pivot": {
+        "x": 18,
+        "y": 28
+      }
+    },
+    "old_camp": {
+      "x": 36,
+      "y": 46,
+      "width": 48,
+      "height": 28,
+      "pivot": {
+        "x": 22,
+        "y": 18
+      }
+    },
+    "herb": {
+      "x": 84,
+      "y": 46,
+      "width": 18,
+      "height": 15,
+      "pivot": {
+        "x": 8,
+        "y": 13
+      }
+    },
+    "burnt_scroll": {
+      "x": 102,
+      "y": 46,
+      "width": 14,
+      "height": 12,
+      "pivot": {
+        "x": 6,
+        "y": 10
+      }
+    },
+    "jade_shard": {
+      "x": 116,
+      "y": 46,
+      "width": 10,
+      "height": 12,
+      "pivot": {
+        "x": 5,
+        "y": 10
+      }
+    },
+    "herb_leaf": {
+      "x": 126,
+      "y": 46,
+      "width": 11,
+      "height": 11,
+      "pivot": {
+        "x": 5,
+        "y": 9
+      }
+    },
+    "rough_map": {
+      "x": 137,
+      "y": 46,
+      "width": 14,
+      "height": 11,
+      "pivot": {
+        "x": 7,
+        "y": 9
+      }
+    }
+  }
+}

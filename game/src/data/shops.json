@@ -1,0 +1,15 @@
+{
+  "a_nghi": {
+    "name": "Hàng của A Nghi",
+    "sells": [
+      {
+        "item": "bang_vai",
+        "price": 20
+      },
+      {
+        "item": "thuoc_hoi_khi",
+        "price": 25
+      }
+    ]
+  }
+}

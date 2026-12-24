@@ -67,6 +67,23 @@ test('mở lại ở nhiệm vụ nào cũng làm tiếp được', () => {
   assert.deepEqual(again.mark('C1-02', 'sach')?.started, ['C1-03']);
 });
 
+test('đang tìm dấu vết trong rừng mà tải lại: lá đã hái, dấu đã xem, điểm thiền giữ nguyên', () => {
+  const log = new QuestLog();
+  log.skipTo('C1-07');
+  log.accept('C1-07');
+  log.gather('C1-07', 'la_thuoc_gieng');
+  let again = reload(log);
+  assert.ok(!again.gather('C1-07', 'la_thuoc_gieng') && again.gather('C1-07', 'la_thuoc_ria'));
+
+  log.skipTo('C1-10');
+  for (const mark of ['vao_rung', 'dau_2']) log.mark('C1-10', mark);
+  log.absorb('rung_da_khac', 100, 330);
+  again = reload(log);
+  assert.deepEqual(again.save(), log.save());
+  assert.equal(again.tracker?.goal, 'Tìm dấu vết trong rừng 1/4');
+  assert.equal(again.count('ban_do'), 1);
+});
+
 test('bản lưu từ phiên bản game khác vẫn mở được', () => {
   const old = new QuestLog().save();
   // Lúc lưu chưa có C1-02, và C1-01 còn thêm việc nay đã bỏ.

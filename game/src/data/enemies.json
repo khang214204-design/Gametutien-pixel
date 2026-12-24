@@ -13,5 +13,20 @@
     "restMs": 700,
     "knockback": { "distance": 12, "durationMs": 130 },
     "respawnMs": 9000
+  },
+  "linh_khuyen_non": {
+    "name": "Linh khuyển non",
+    "maxHp": 90,
+    "damage": 12,
+    "moveSpeed": 96,
+    "body": { "width": 22, "height": 12 },
+    "sightRange": 150,
+    "leashRange": 240,
+    "attackRange": 74,
+    "telegraphMs": 700,
+    "lunge": { "durationMs": 320, "speed": 270, "hitRadius": 26 },
+    "restMs": 900,
+    "knockback": { "distance": 8, "durationMs": 130 },
+    "respawnMs": 9000
   }
 }

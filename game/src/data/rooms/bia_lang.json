@@ -62,14 +62,33 @@
         "Bà Từ: Người về được là tốt rồi. Nhớ được tới đâu hay tới đó.",
         "Bà Từ: Khi nào khỏe thì phụ làng một tay. Mộc Sinh đang cần người dọn sói, con xem trên bảng tin."
       ]},
+      {"action": "step", "quest": "C1-09", "mark": "ba_tu", "lines": [
+        "Bà Từ: Con muốn vào rừng sâu? Vừa mới suýt mất mạng trong đó xong.",
+        "Lâm Thanh: Con phải biết rõ vài chuyện, bà ạ. Con sẽ cẩn thận.",
+        "Bà Từ: Lớn rồi, bà giữ sao được. Để bà bảo người rút then cổng.",
+        "Bà Từ: Trời tối là phải về. Cơm bà vẫn để phần."
+      ]},
       {"action": "talk", "lines": ["Bà Từ: Ăn uống đàng hoàng rồi hẵng đi săn, nghe con."]}
     ]},
     {"type": "bien_chi_duong", "x": 2, "y": 11, "interact": {"action": "travel", "label": "Vào rừng", "to": "rung_ngoai", "at": {"x": 27, "y": 14, "facing": "left"}}},
-    {"type": "bo_doan", "x": 3, "y": 9, "interact": {"action": "meditate", "spot": "lang", "perSec": 2, "pool": 10}},
-    {"type": "a_nghi", "x": 14, "y": 10, "interact": {"action": "quest", "quest": "C1-05"}},
-    {"type": "tieu_van", "x": 9, "y": 15, "interact": {"action": "talk", "lines": ["Tiểu Vân: Lâm Thanh! Ngươi về rồi, cả đêm ta lo quá.", "Tiểu Vân: Ngươi từng cứu ta khỏi thú rừng. Vào rừng nhớ cẩn thận nhé."]}},
+    {"type": "bo_doan", "x": 3, "y": 9, "interact": {"action": "meditate", "spot": "lang", "perSec": 6, "pool": 90}},
+    {"type": "a_nghi", "x": 14, "y": 10, "interact": [
+      {"action": "step", "quest": "C1-09", "mark": "a_nghi", "lines": [
+        "A Nghi: Nghe nói ngươi định lên rừng sâu. Băng vải có đủ chưa đấy?",
+        "A Nghi: Cầm thêm cuộn này, tính vào tình làng nghĩa xóm. Từ cuộn sau là tính tiền nhé."
+      ]},
+      {"action": "quest", "quest": "C1-05"}
+    ]},
+    {"type": "tieu_van", "x": 9, "y": 15, "interact": {"action": "quest", "quest": "C1-07"}},
     {"type": "bang_tin", "x": 19, "y": 11, "interact": {"action": "talk", "lines": ["Bảng tin: Sói hoang về sát bìa rừng, ba con. Ai dọn được thì tới gặp Mộc Sinh."], "after": {"quest": "C1-06", "lines": ["Bảng tin: Bìa rừng đã yên. Việc săn sói đã xong."]}}},
-    {"type": "moc_sinh", "x": 19, "y": 14, "interact": {"action": "quest", "quest": "C1-06"}},
+    {"type": "moc_sinh", "x": 19, "y": 14, "interact": [
+      {"action": "step", "quest": "C1-09", "mark": "moc_sinh", "lines": [
+        "Mộc Sinh: Rừng sâu à. Ta biết sớm muộn ngươi cũng hỏi.",
+        "Mộc Sinh: Bản đồ ta tự vẽ đây. Nét xấu nhưng đường đúng. Gặp con thú lông xanh thì né cho xa, nó lao dài hơn sói.",
+        "Mộc Sinh: Thanh ngày trước không cầm dao kiểu đó. Thôi, ta không hỏi."
+      ]},
+      {"action": "quest", "quest": "C1-06"}
+    ]},
     {"type": "tung_lon", "x": 1, "y": 5},
     {"type": "tung_lon", "x": 18, "y": 5},
     {"type": "tung_vua", "x": 2, "y": 4},
@@ -120,7 +139,8 @@
     {"type": "bui", "x": 26, "y": 16},
     {"type": "tang_da", "x": 18, "y": 20},
     {"type": "tang_da", "x": 26, "y": 9},
-    {"type": "cong_rung", "x": 33, "y": 4, "interact": {"action": "talk", "lines": ["Cổng rừng đã cài then.", "Phải hỏi trưởng làng đã."]}},
+    {"type": "cong_rung", "x": 33, "y": 4, "until": "C1-09", "interact": {"action": "talk", "lines": ["Cổng rừng đã cài then.", "Phải hỏi trưởng làng đã."]}},
+    {"type": "cong_rung_mo", "x": 33, "y": 4, "after": "C1-09", "interact": {"action": "travel", "label": "Lên rừng", "to": "rung_bien_gioi", "at": {"x": 12, "y": 29, "facing": "up"}, "quest": "C1-10", "mark": "vao_rung"}},
     {"type": "den_long", "x": 31, "y": 8},
     {"type": "den_long", "x": 35, "y": 8},
     {"type": "tung_lon", "x": 30, "y": 5},
@@ -149,7 +169,10 @@
     {"type": "bui_qua", "x": 38, "y": 15},
     {"type": "bui_qua", "x": 28, "y": 14},
     {"type": "tang_da", "x": 34, "y": 14},
-    {"type": "tang_da", "x": 33, "y": 21}
+    {"type": "tang_da", "x": 33, "y": 21},
+    {"type": "cay_thuoc", "x": 15, "y": 9, "interact": {"action": "gather", "quest": "C1-07", "id": "la_thuoc_gieng", "label": "Hái"}},
+    {"type": "cay_thuoc", "x": 4, "y": 18, "interact": {"action": "gather", "quest": "C1-07", "id": "la_thuoc_ruong", "label": "Hái"}},
+    {"type": "cay_thuoc", "x": 14, "y": 19, "interact": {"action": "gather", "quest": "C1-07", "id": "la_thuoc_ria", "label": "Hái"}}
   ],
   "enemies": [
     {"type": "soi_hoang", "x": 33, "y": 12},

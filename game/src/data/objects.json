@@ -42,5 +42,13 @@
   "mang_da_lon": { "texture": "prop-stalagmite_large", "body": { "width": 26, "height": 12 } },
   "mang_da_nho": { "texture": "prop-stalagmite_small", "body": { "width": 18, "height": 10 } },
   "loi_ra_dem": { "texture": "obj-moonlight", "body": { "width": 60, "height": 24 }, "flat": true },
-  "loi_ra_sang": { "texture": "obj-daylight", "body": { "width": 60, "height": 24 }, "flat": true, "glow": "sun", "glowHeight": 6 }
+  "loi_ra_sang": { "texture": "obj-daylight", "body": { "width": 60, "height": 24 }, "flat": true, "glow": "sun", "glowHeight": 6 },
+  "cay_thuoc": { "texture": "prop-herb", "body": { "width": 14, "height": 10 }, "flat": true },
+  "cong_rung_mo": { "texture": "obj-gate-open", "body": { "width": 100, "height": 12 } },
+  "trai_cu": { "texture": "prop-old_camp", "body": { "width": 36, "height": 18 }, "flat": true },
+  "da_khac": { "texture": "prop-carved_stone", "body": { "width": 38, "height": 14 } },
+  "da_chem": { "texture": "prop-slashed_stone", "body": { "width": 36, "height": 14 } },
+  "ruong": { "texture": "prop-chest", "body": { "width": 28, "height": 12 } },
+  "ruong_mo": { "texture": "prop-chest_open", "body": { "width": 28, "height": 12 } },
+  "cay_do": { "texture": "prop-fallen_tree", "body": { "width": 96, "height": 14 } }
 }

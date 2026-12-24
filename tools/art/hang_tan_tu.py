@@ -471,6 +471,11 @@ def build_props() -> None:
         ("bandage", small(BANDAGE), (7, 10)),
         ("hunting_knife", small(KNIFE), (6, 12)),
     ]
+    write_atlas("quest_props", items)
+
+
+def write_atlas(sheet: str, items: list[tuple[str, np.ndarray, tuple[int, int]]]) -> None:
+    """Xếp các đạo cụ vào một tấm hình kèm bảng khung."""
     width, x, y, line = 256, 0, 0, 0
     placed, frames = [], {}
     for name, art, pivot in sorted(items, key=lambda item: -item[1].shape[0]):
@@ -483,8 +488,8 @@ def build_props() -> None:
     atlas = np.zeros((y + line, width, 4), np.uint8)
     for art, px, py in placed:
         atlas[py : py + art.shape[0], px : px + art.shape[1]] = art
-    Image.fromarray(atlas).save(OUT / "quest_props.png")
-    write_json(OUT / "quest_props.json", {"frames": frames})
+    Image.fromarray(atlas).save(OUT / f"{sheet}.png")
+    write_json(OUT / f"{sheet}.json", {"frames": frames})
 
 
 def write_json(path: Path, data: object) -> None:

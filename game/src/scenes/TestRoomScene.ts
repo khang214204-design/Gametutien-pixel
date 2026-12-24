@@ -4,7 +4,7 @@ import type { GameAudio } from '../audio/GameAudio.ts';
 import { TILE, view } from '../core/layout.ts';
 import { realmName, statsAt } from '../core/cultivation.ts';
 import type { Progress, QuestLog } from '../core/QuestLog.ts';
-import { nextRoom, reachable, roomFor } from '../core/route.ts';
+import { nextRoom, reachable, roomFor, roomWithQi } from '../core/route.ts';
 import type { SavedHero, SaveSlot } from '../core/save.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
 import {
@@ -18,7 +18,9 @@ import {
   PLAYER,
   QUESTS,
   ROOMS,
+  SHOPS,
   START_ROOM,
+  tierMark,
   type ColorName,
   type EnemyId,
   type EnemySpawn,
@@ -31,6 +33,7 @@ import {
   type Room,
   type RoomObject,
   type SfxName,
+  type ShopId,
   type Spot,
 } from '../data/index.ts';
 import { Enemy } from '../entities/Enemy.ts';
@@ -133,6 +136,12 @@ const FIRST_TIER_LINES = [
   'Hệ thống: Đã học Linh Chưởng. Bấm nút Chiêu để tung chưởng.',
   `${PLAYER.name}: Ngủ một giấc đã. Sáng mai tìm đường về làng.`,
 ];
+/** Lúc nhẫn sẵn sàng mở, chỉ nói một lần. */
+const RING_LINES = [
+  'Chiếc nhẫn trên tay bỗng nóng lên, lóe sáng một cái.',
+  'Hệ thống: Cảnh giới đã đủ. Mở nhẫn trong túi đồ của Bảng hệ thống.',
+];
+const RING_SEEN = 'cut:nhan_nong';
 /** Tiếng của từng thế trong chuỗi ba thế đánh. */
 const SWING_SFX: readonly SfxName[] = ['swing_1', 'swing_2', 'swing_3'];
 const IMPACT_SFX: readonly SfxName[] = ['impact_1', 'impact_2', 'impact_3'];
@@ -461,7 +470,11 @@ export class TestRoomScene extends Phaser.Scene {
 
   /** Dựng vật vừa xuất hiện, xóa vật đã hết phần theo cốt truyện. */
   private refreshProps(): void {
-    const shown = (o: RoomObject) => (!o.after || this.quests.has(o.after)) && (!o.until || !this.quests.has(o.until));
+    const { quests } = this;
+    const shown = (o: RoomObject) =>
+      (!o.after || quests.has(o.after)) &&
+      (!o.until || !quests.has(o.until)) &&
+      !interactionsOf(o).some((use) => use.action === 'gather' && quests.has(use.id));
     this.props = this.props.filter((prop) => {
       if (shown(prop.object)) return true;
       for (const part of prop.parts) part.destroy();
@@ -695,8 +708,8 @@ export class TestRoomScene extends Phaser.Scene {
 
   /** Quái thuộc nhiệm vụ đang làm thì rơi một món và không xuất hiện lại. */
   private dropFor(enemy: Enemy): void {
-    const { hunt } = this.quests;
-    if (hunt?.dropFrom !== enemy.type) return;
+    const hunt = this.quests.wanted.find(({ dropFrom }) => dropFrom === enemy.type);
+    if (!hunt) return;
     const { item, count } = hunt;
     const lying = this.drops.filter((drop) => drop.item === item).length;
     if (this.quests.count(item) + lying >= count) return;
@@ -714,18 +727,39 @@ export class TestRoomScene extends Phaser.Scene {
       if (drop.ageMs < DROP_MS) return true;
       if (!player.alive || Math.hypot(player.footX - drop.x, player.footY - drop.y) > PICKUP_RANGE) return true;
       this.quests.addItem(drop.item);
-      this.audio.play('pickup');
-      this.floatText(drop.x, drop.y - 20, `+1 ${ITEMS[drop.item].name}`, 'sun_2', 900);
+      this.reportItem(drop.item, drop.x, drop.y - 20);
       drop.image.destroy();
-      const { tracker } = this.quests;
-      if (tracker?.ready) this.events.emit('banner', tracker.title, `Đã đủ. ${tracker.goal}`);
       return false;
     });
   }
 
+  /** Báo vừa gom được một món, và báo thêm khi đã đủ để đem trả. */
+  private reportItem(item: ItemId, x: number, y: number): void {
+    const { quests } = this;
+    this.audio.play('pickup');
+    this.floatText(x, y, `+1 ${ITEMS[item].name}`, 'sun_2', 900);
+    for (const id of quests.open) {
+      const quest = QUESTS[id];
+      const tracker = quests.trackerOf(id);
+      if (isCollect(quest) && quest.collect.item === item && tracker?.ready) this.events.emit('banner', tracker.title, `Đã đủ. ${tracker.goal}`);
+    }
+  }
+
+  private gather(use: Extract<Interaction, { action: 'gather' }>, prop: Prop): void {
+    const quest = QUESTS[use.quest];
+    if (!isCollect(quest) || !this.quests.gather(use.quest, use.id)) return;
+    this.reportItem(quest.collect.item, prop.homeX, prop.footY - 20);
+    this.refreshProps();
+  }
+
   /** Việc dùng được ngay lúc này của một vật; null nếu chỉ để ngắm. */
   private usable(prop: Prop): Interaction | null {
-    return interactionsOf(prop.object).find((i) => i.action !== 'step' || this.quests.pending(i.quest).includes(i.mark)) ?? null;
+    const { quests } = this;
+    const ready = (i: Interaction) => {
+      if (i.action === 'step') return quests.pending(i.quest).includes(i.mark);
+      return i.action !== 'gather' || quests.state(i.quest) === 'active';
+    };
+    return interactionsOf(prop.object).find(ready) ?? null;
   }
 
   /** Các vật và người cần tới, để treo dấu trên đầu và chấm trên bản đồ nhỏ. */
@@ -736,18 +770,21 @@ export class TestRoomScene extends Phaser.Scene {
     let goalRoom: string | null = null;
     if (current && isStory(current.quest)) {
       const [next] = quests.pending(current.id);
+      const { tier } = current.quest;
+      const toMeditate = tier !== undefined && next === tierMark(tier);
       for (const prop of this.props) {
         const use = this.usable(prop);
         const here =
           use?.action === 'meditate'
-            ? current.quest.tier !== undefined
+            ? toMeditate && quests.hasQiAt(use.spot, use.pool)
             : (use?.action === 'step' || use?.action === 'travel') && use.quest === current.id && quests.pending(current.id).includes(use.mark!);
         if (here) found.push({ prop, mark: 'available' });
       }
-      goalRoom = roomFor(`${current.id}/${next}`);
+      goalRoom = toMeditate ? roomWithQi(room.id, (spot, pool) => quests.hasQiAt(spot, pool)) : roomFor(`${current.id}/${next}`);
     } else {
       for (const prop of this.props) {
         const use = this.usable(prop);
+        if (use?.action === 'gather') found.push({ prop, mark: 'available' });
         if (use?.action !== 'quest') continue;
         const state = quests.state(use.quest);
         if (state === 'available' || state === 'ready') found.push({ prop, mark: state });
@@ -767,10 +804,12 @@ export class TestRoomScene extends Phaser.Scene {
 
   /** Các chỗ cần tới, để chấm trên bản đồ nhỏ. */
   private questTargets(): { x: number; y: number }[] {
-    const { hunt } = this.quests;
-    const prey = this.enemies.filter((enemy) => enemy.alive && enemy.type === hunt?.dropFrom);
-    if (prey.length + this.drops.length > 0) return [...prey.map((enemy) => ({ x: enemy.footX, y: enemy.footY })), ...this.drops];
-    return this.objectives().map(({ prop }) => ({ x: prop.homeX, y: prop.footY }));
+    const { wanted } = this.quests;
+    const prey = this.enemies.filter((enemy) => enemy.alive && wanted.some(({ dropFrom }) => dropFrom === enemy.type));
+    const spots = [...prey.map((enemy) => ({ x: enemy.footX, y: enemy.footY })), ...this.drops];
+    // Đang đi săn thì chỉ chấm con mồi và chỗ hái, không chấm lối sang phòng khác.
+    const props = this.objectives().filter(({ prop }) => spots.length === 0 || this.usable(prop)?.action !== 'travel');
+    return [...spots, ...props.map(({ prop }) => ({ x: prop.homeX, y: prop.footY }))];
   }
 
   private updateQuestMarks(time: number): void {
@@ -796,7 +835,7 @@ export class TestRoomScene extends Phaser.Scene {
     const quest = QUESTS[id];
     if (!isDebt(quest)) return;
     const { quests } = this;
-    const { lines, debt, paidReward } = quest;
+    const { lines, debt, paidReward, shop } = quest;
     const state = quests.state(id);
     const owing = quests.owed(id) > 0;
     const first = state === 'available';
@@ -810,19 +849,43 @@ export class TestRoomScene extends Phaser.Scene {
         this.announce(progress);
         if (quests.uyTin > uyTin) this.events.emit('banner', 'Đã trả hết nợ', describeReward(paidReward));
       });
-    const pay: Choice = { label: `Trả ${debt} linh thạch`, pick: settle(first ? lines.pay : lines.settle, () => quests.payDebt(id)) };
-    if (!enough) pay.blocked = `đang có ${quests.linhThach}`;
+    // Tính lại mỗi lần mở bảng, vì mua hàng xong có thể không còn đủ tiền trả.
+    const pay = (): Choice => {
+      const choice: Choice = { label: `Trả nợ ${debt} linh thạch`, pick: settle(first ? lines.pay : lines.settle, () => quests.payDebt(id)) };
+      if (quests.linhThach < debt) choice.blocked = 'chưa đủ';
+      return choice;
+    };
     const defer: Choice = { label: 'Xin khất, không tính lãi', pick: settle(lines.defer, () => quests.deferDebt(id)) };
     const later: Choice = { label: 'Để sau', pick: () => {} };
     this.startTalk(prop, owing ? lines.owing : first ? lines.available : state === 'done' ? lines.done : lines.locked, () => {
-      if (first) this.choose(`Nợ ${quest.giver}`, [pay, defer]);
-      else if (owing && enough) this.choose(`Nợ ${quest.giver}`, [pay, later]);
+      if (first) this.choose(`Nợ ${quest.giver}`, [pay(), defer]);
+      else if (state === 'done' && shop) this.openShop(shop, () => (owing ? [pay()] : []));
+      else if (owing && enough) this.choose(`Nợ ${quest.giver}`, [pay(), later]);
     });
   }
 
-  private choose(title: string, choices: Choice[]): void {
+  /** Bảng mua hàng; mua xong thì mở lại để mua tiếp. */
+  private openShop(id: ShopId, extra: () => Choice[]): void {
+    const { quests } = this;
+    const { name, sells } = SHOPS[id];
+    const goods = sells.map(({ item, price }): Choice => {
+      const choice: Choice = {
+        label: `${ITEMS[item].name}: ${price} linh thạch`,
+        pick: () => {
+          if (!quests.buy(id, item)) return;
+          this.audio.play('pickup');
+          this.openShop(id, extra);
+        },
+      };
+      if (quests.linhThach < price) choice.blocked = 'chưa đủ';
+      return choice;
+    });
+    this.choose(name, [...extra(), ...goods, { label: 'Thôi, không mua', pick: () => {} }], `Trong túi có ${quests.linhThach} linh thạch`);
+  }
+
+  private choose(title: string, choices: Choice[], note?: string): void {
     const close = this.openOverlay();
-    const source: ChoiceSource = { title, choices, close };
+    const source: ChoiceSource = { title, choices, close, ...(note === undefined ? {} : { note }) };
     this.scene.launch('Choice', { source });
   }
 
@@ -846,23 +909,43 @@ export class TestRoomScene extends Phaser.Scene {
     const before = this.quests.items;
     const progress = this.quests.mark(quest, mark);
     if (!progress) return;
-    this.showNewItems(before);
+    this.showNewItems(before, this.quests.gain(quest, mark).linhThach);
     this.refreshProps();
     this.announce(progress);
+    this.checkRing();
+  }
+
+  /** Đủ tầng để mở nhẫn thì báo cho người chơi biết. */
+  private checkRing(): void {
+    if (this.quests.has(RING_SEEN) || !this.quests.pending('C1-10').includes('mo_nhan')) return;
+    this.quests.setFlag(RING_SEEN);
+    this.say(RING_LINES, () => {});
   }
 
   /** Hiện chữ cho những món vừa có thêm so với `before`. */
-  private showNewItems(before: QuestLog['items']): void {
-    for (const { id, count } of this.quests.items) {
-      if (count === (before.find((item) => item.id === id)?.count ?? 0)) continue;
-      this.audio.play('pickup');
-      this.floatText(this.player.footX, this.player.footY - HERO_HEIGHT, `+${count - (before.find((item) => item.id === id)?.count ?? 0)} ${ITEMS[id].name}`, 'sun_2', 1100);
-    }
+  private showNewItems(before: QuestLog['items'], linhThach = 0): void {
+    const news = this.quests.items.flatMap(({ id, count }) => {
+      const more = count - (before.find((item) => item.id === id)?.count ?? 0);
+      return more > 0 ? [`+${more} ${ITEMS[id].name}`] : [];
+    });
+    if (linhThach > 0) news.push(`+${linhThach} linh thạch`);
+    if (news.length > 0) this.audio.play('pickup');
+    // Nhiều món thì xếp chồng lên nhau cho dễ đọc.
+    news.forEach((text, i) => this.floatText(this.player.footX, this.player.footY - HERO_HEIGHT - i * 18, text, 'sun_2', 1100 + i * 250));
   }
 
   /** Báo nhiệm vụ vừa xong và vừa mở. */
   private announce(progress: Progress | null): void {
     if (!progress) return;
+    const intro = progress.started.flatMap((id) => {
+      const quest = QUESTS[id];
+      return (isStory(quest) && quest.intro) || [];
+    });
+    if (intro.length > 0) this.say(intro, () => this.showProgress(progress));
+    else this.showProgress(progress);
+  }
+
+  private showProgress(progress: Progress): void {
     for (const id of progress.done) {
       this.audio.play('pickup');
       playEffect(this, 'qi_burst', this.player.footX, this.player.footY - CHEST, FX_DEPTH);
@@ -956,6 +1039,7 @@ export class TestRoomScene extends Phaser.Scene {
     const report = () => {
       this.events.emit('banner', `Đột phá: ${realmName(quests.tier)}`, `Máu +${maxHp - before.maxHp} · Sức đánh +${damage - before.damage}`);
       this.announce(progress);
+      this.checkRing();
     };
     if (quests.tier === 1) this.say(FIRST_TIER_LINES, report);
     else report();
@@ -984,6 +1068,13 @@ export class TestRoomScene extends Phaser.Scene {
       close: () => {
         close();
         this.finishStep('C1-01', 'he_thong');
+      },
+      open: (item) => {
+        const { open } = ITEMS[item];
+        if (!open) return;
+        close();
+        playEffect(this, 'qi_burst', player.footX, player.footY - CHEST, FX_DEPTH);
+        this.say(open.lines, () => this.finishStep(open.quest, open.mark));
       },
     };
     this.scene.launch('System', { source });
@@ -1043,6 +1134,9 @@ export class TestRoomScene extends Phaser.Scene {
       case 'travel':
         if (use.needs && !this.quests.has(use.needs)) this.startTalk(prop, use.blocked ?? [], () => {});
         else this.travel(use);
+        break;
+      case 'gather':
+        this.gather(use, prop);
         break;
       case 'meditate':
         break;

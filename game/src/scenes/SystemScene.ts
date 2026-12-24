@@ -13,23 +13,31 @@ export interface SystemSource {
   read(): { hp: number; qi: number };
   /** Dùng một món; trả về false nếu không dùng được lúc này. */
   use(item: ItemId): boolean;
+  /** Mở một món như nhẫn trữ vật; tự đóng bảng. */
+  open(item: ItemId): void;
   close(): void;
 }
 
 const PAD = 14;
 const LINE = 20;
+/** Chiều cao một dòng túi đồ, khi có và khi bỏ phần mô tả. */
+const FULL_ROW = 38;
+const BRIEF_ROW = 25;
 
 /** Bảng hệ thống: chỉ số, nhiệm vụ, túi đồ. Phòng chơi dừng lại khi bảng đang mở. */
 export class SystemScene extends Phaser.Scene {
   private source!: SystemSource;
   private closing = false;
+  /** Trang túi đồ đang xem. */
+  private page = 0;
 
   constructor() {
     super('System');
   }
 
-  create(data: { source: SystemSource }): void {
+  create(data: { source: SystemSource; page?: number }): void {
     this.source = data.source;
+    this.page = data.page ?? 0;
     this.closing = false;
     // Chạm ra ngoài bảng cũng đóng; lớp này chặn luôn các nút bên dưới.
     this.add.rectangle(0, 0, view.w, view.h, color('ink_0'), 0.62).setOrigin(0).setInteractive().on('pointerup', () => this.close());
@@ -58,7 +66,7 @@ export class SystemScene extends Phaser.Scene {
     };
     window.addEventListener('keydown', onKey);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', onKey));
-    onViewChanged(this, () => this.scene.restart(data));
+    onViewChanged(this, () => this.scene.restart({ source: this.source }));
   }
 
   private close(): void {
@@ -105,18 +113,25 @@ export class SystemScene extends Phaser.Scene {
     const { current, tracker } = quests;
     this.text(x, top, 'Nhiệm vụ', 'aura_2');
     if (!current || !tracker) {
-      this.text(x, top + LINE + 2, 'Hỏi người trong làng xem có việc gì.', 'linen_0');
+      const more = (Object.keys(QUESTS) as QuestId[]).some((id) => quests.state(id) === 'available');
+      this.text(x, top + LINE + 2, more ? 'Hỏi người trong làng xem có việc gì.' : 'Tạm thời chưa có việc mới.', 'linen_0');
       return top + LINE * 2 + 12;
     }
     this.text(x + width, top, tracker.title, 'sun_2', 'right');
     let y = top + LINE + 2;
-    const goals = isStory(current.quest)
+    const all = isStory(current.quest)
       ? current.quest.steps.map(({ goal, marks }) => {
           const done = marks.every((mark) => quests.has(`${current.id}/${mark}`));
           const now = marks.includes(quests.pending(current.id)[0] ?? '');
           return { goal: now ? tracker.goal : goal, done, now };
         })
       : [{ goal: tracker.goal, done: false, now: true }];
+    // Cầm ngang thì chỗ thấp, chỉ hiện việc đang làm để dành chỗ cho túi đồ.
+    const goals = view.portrait || all.length < 4 ? all : all.filter(({ now }) => now);
+    for (const id of quests.open) {
+      const other = id === current.id ? null : quests.trackerOf(id);
+      if (other) goals.push({ goal: `${other.title}: ${other.goal}`, done: false, now: false });
+    }
     for (const { goal, done, now } of goals) {
       g.fillStyle(color(done ? 'aura_1' : now ? 'sun_2' : 'ink_3')).fillRect(x + 1, y - 9, 7, 7);
       if (!done) g.fillStyle(color('ink_0')).fillRect(x + 3, y - 7, 3, 3);
@@ -133,24 +148,38 @@ export class SystemScene extends Phaser.Scene {
     this.text(x + width, top, `${quests.linhThach} linh thạch`, 'sun_2', 'right');
     const { items } = quests;
     if (items.length === 0) this.text(x, top + LINE + 2, 'Chưa có gì.', 'linen_0');
-    // Nhiều món quá thì thu dòng lại và bỏ phần mô tả.
-    const row = Math.min(38, Math.floor((height - 14) / Math.max(1, items.length)));
-    const brief = row < 36;
+    // Nhiều món quá thì thu dòng lại và bỏ phần mô tả; vẫn không đủ chỗ thì chia trang.
+    const room = height - 14;
+    const brief = items.length * FULL_ROW > room;
     const size = brief ? 22 : 32;
-    items.forEach(({ id, count }, i) => {
-      const y = top + 14 + i * (brief ? Math.min(row, 28) : row);
-      const { name, texture, about, restoreQi, restoreHp } = ITEMS[id];
+    const row = brief ? Math.min(28, Math.max(BRIEF_ROW, Math.floor(room / items.length))) : FULL_ROW;
+    const fits = Math.max(1, Math.floor(room / row));
+    const pages = Math.ceil(items.length / fits);
+    const page = Math.min(this.page, Math.max(0, pages - 1));
+    if (pages > 1) this.button(x + 58, top - 17, 82, `Trang ${page + 1}/${pages}`, () => this.scene.restart({ source: this.source, page: (page + 1) % pages }), 4);
+    items.slice(page * fits, (page + 1) * fits).forEach(({ id, count }, i) => {
+      const y = top + 14 + i * row;
+      const { name, texture, restoreQi, restoreHp, open, later } = ITEMS[id];
+      const about = later && quests.has(later.after) ? later.about : ITEMS[id].about;
       g.fillStyle(color('aura_0')).fillRect(x, y, size, size).fillStyle(color('ink_1')).fillRect(x + 1, y + 1, size - 2, size - 2);
       this.add.image(x + size / 2, y + size / 2, texture);
       this.text(x + size + 8, y + (brief ? 17 : 13), count > 1 ? `${name} x${count}` : name, 'linen_3');
       if (!brief) this.text(x + size + 8, y + 31, about, 'linen_0');
-      if (restoreQi || restoreHp) this.button(x + width - 50, y + (brief ? 0 : 4), 50, 'Dùng', () => this.useItem(id), brief ? 2 : 8);
+      if (restoreQi || restoreHp) this.button(x + width - 50, y + (brief ? 0 : 4), 50, 'Dùng', () => this.useItem(id), brief ? 1 : 8);
+      if (open && quests.pending(open.quest).includes(open.mark)) this.button(x + width - 50, y + (brief ? 0 : 4), 50, 'Mở', () => this.openItem(id), brief ? 1 : 8);
     });
+  }
+
+  private openItem(id: ItemId): void {
+    if (this.closing) return;
+    this.closing = true;
+    this.scene.stop();
+    this.source.open(id);
   }
 
   private useItem(id: ItemId): void {
     if (this.source.use(id)) {
-      this.scene.restart({ source: this.source });
+      this.scene.restart({ source: this.source, page: this.page });
       return;
     }
     const note = this.text(Math.round(view.w / 2), view.h - 12, ITEMS[id].restoreHp ? 'Máu đang đầy' : 'Linh lực đang đầy', 'danger_3', 'center');

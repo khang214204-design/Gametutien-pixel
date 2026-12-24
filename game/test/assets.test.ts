@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { FACINGS, OBJECT_TYPES } from '../src/data/index.ts';
+import { ENEMIES, FACINGS, ITEMS, OBJECT_TYPES } from '../src/data/index.ts';
 
 const assets = new URL('../../assets/', import.meta.url);
 const json = (path: string) => JSON.parse(readFileSync(new URL(path, assets), 'utf8'));
@@ -33,7 +33,7 @@ test('Kiếm Khách có đủ khung đi bộ cho bốn hướng', () => {
 
 test('đồ hoạ chuyển từ Du-an-1 đủ khung và nằm trong sheet', () => {
   assert.deepEqual(pngSize('sprites/kiem_khach_actions.png'), { width: 29 * 64, height: 4 * 64 });
-  assert.deepEqual(pngSize('sprites/soi_hoang.png'), { width: 23 * 64, height: 4 * 64 });
+  for (const type of Object.keys(ENEMIES)) assert.deepEqual(pngSize(`sprites/${type}.png`), { width: 23 * 64, height: 4 * 64 }, type);
   // Nhân vật phụ: đúng số khung đã khai báo.
   for (const [name, type] of Object.entries(OBJECT_TYPES)) {
     if (!type.texture.startsWith('npc-')) continue;
@@ -47,7 +47,7 @@ test('đồ hoạ chuyển từ Du-an-1 đủ khung và nằm trong sheet', () =
   const cells = (caveSheet.width / cave.tileSize) * (caveSheet.height / cave.tileSize);
   for (const id of Object.values<any>(cave.tiles).flatMap((t) => Object.values<number>(t))) assert.ok(id < cells);
   const known = new Set<string>();
-  for (const file of ['props', 'quest_props']) {
+  for (const file of ['props', 'quest_props', 'forest_props']) {
     const { frames } = json(`world/${file}.json`);
     const size = pngSize(`world/${file}.png`);
     for (const [name, f] of Object.entries<any>(frames)) {
@@ -56,7 +56,7 @@ test('đồ hoạ chuyển từ Du-an-1 đủ khung và nằm trong sheet', () =
       known.add(name);
     }
   }
-  for (const [name, type] of Object.entries(OBJECT_TYPES)) {
+  for (const [name, type] of [...Object.entries(OBJECT_TYPES), ...Object.entries(ITEMS)]) {
     if (type.texture.startsWith('prop-')) assert.ok(known.has(type.texture.slice(5)), name);
   }
 });

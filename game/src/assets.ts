@@ -9,6 +9,7 @@ import walkManifest from '../../assets/sprites/kiem_khach_walk.json' with { type
 import walkUrl from '../../assets/sprites/kiem_khach_walk.png?url';
 import actionsUrl from '../../assets/sprites/kiem_khach_actions.png?url';
 import wolfUrl from '../../assets/sprites/soi_hoang.png?url';
+import houndUrl from '../../assets/sprites/linh_khuyen_non.png?url';
 import herbalistUrl from '../../assets/sprites/tieu_van.png?url';
 import elderUrl from '../../assets/sprites/ba_tu.png?url';
 import merchantUrl from '../../assets/sprites/a_nghi.png?url';
@@ -21,6 +22,8 @@ import caveManifest from '../../assets/world/cave.json' with { type: 'json' };
 import caveUrl from '../../assets/world/cave.png?url';
 import questPropsManifest from '../../assets/world/quest_props.json' with { type: 'json' };
 import questPropsUrl from '../../assets/world/quest_props.png?url';
+import forestPropsManifest from '../../assets/world/forest_props.json' with { type: 'json' };
+import forestPropsUrl from '../../assets/world/forest_props.png?url';
 import streetUrl from '../../assets/intro/street.png?url';
 import truckUrl from '../../assets/intro/truck.png?url';
 import walkerUrl from '../../assets/intro/walker.png?url';
@@ -63,16 +66,17 @@ interface PropFrame {
   height: number;
   pivot: { x: number; y: number };
 }
-export type PropName = keyof typeof propsManifest.frames | keyof typeof questPropsManifest.frames;
+export type PropName = keyof typeof propsManifest.frames | keyof typeof questPropsManifest.frames | keyof typeof forestPropsManifest.frames;
 export const PROP_SHEETS: readonly { key: string; url: string; frames: Partial<Record<PropName, PropFrame>> }[] = [
   { key: 'props-sheet', url: propsUrl, frames: propsManifest.frames },
   { key: 'quest-props-sheet', url: questPropsUrl, frames: questPropsManifest.frames },
+  { key: 'forest-props-sheet', url: forestPropsUrl, frames: forestPropsManifest.frames },
 ];
-export const PROP_FRAMES: Record<PropName, PropFrame> = { ...propsManifest.frames, ...questPropsManifest.frames };
+export const PROP_FRAMES: Record<PropName, PropFrame> = { ...propsManifest.frames, ...questPropsManifest.frames, ...forestPropsManifest.frames };
 /** Cảnh mở đầu, vẽ bằng tools/art/canh_mo_dau.py. */
 export const INTRO_URLS = { street: streetUrl, truck: truckUrl, walker: walkerUrl };
 export const WALKER_FRAME = { frameWidth: 24, frameHeight: 46 };
-export const ENEMY_URLS: Record<string, string> = { soi_hoang: wolfUrl };
+export const ENEMY_URLS: Record<string, string> = { soi_hoang: wolfUrl, linh_khuyen_non: houndUrl };
 export const NPC_URLS: Record<string, string> = { tieu_van: herbalistUrl, moc_sinh: hunterUrl, ba_tu: elderUrl, a_nghi: merchantUrl };
 export const ACTION_ICONS_URL = iconsUrl;
 /** Linh thạch, linh khí. */
