@@ -46,3 +46,11 @@ test('đồ hoạ chuyển từ Du-an-1 đủ khung và nằm trong sheet', () =
     if (type.texture.startsWith('prop-')) assert.ok(frames[type.texture.slice(5)], name);
   }
 });
+
+test('Nam và Nữ Tu Tiên có đủ khung đi bộ cho bốn hướng', () => {
+  const walk = json('sprites/hero_walk.json');
+  const expected = { width: walk.frameWidth * walk.framesPerRow, height: walk.frameHeight * FACINGS.length };
+  assert.deepEqual(Object.keys(walk.sheets), Object.keys(json('sprites/hero_idle.json').variants));
+  for (const file of Object.values<string>(walk.sheets)) assert.deepEqual(pngSize(`sprites/${file}`), expected);
+  assert.deepEqual(FACINGS.map((f) => walk.rows[f]).sort(), [0, 1, 2, 3]);
+});

@@ -14,4 +14,8 @@
 
 ## Hoạt hình đi bộ cho Nam/Nữ Tu Tiên
 
-nb3 không tự vẽ được nhân vật mới. Nó cần ảnh do Nano Banana (Gemini) tạo từ ảnh nhân vật và khung xương mẫu, sau đó mới cắt, lật và ghép thành sprite sheet. Bốn hướng cần 3 ảnh cho mỗi nhân vật: xuống, phải, lên; hướng trái lật từ hướng phải.
+`assets/sprites/hero_male_walk.png` và `hero_female_walk.png`, mỗi hướng 8 khung, thông số ở `hero_walk.json`.
+
+- Hướng xuống của Nam và phần thân dưới khi đi ngang của cả hai lấy từ ảnh Khang tạo bằng công cụ AI (ảnh nhân vật kèm dáng đi mẫu của nb3), đã đưa màu về đúng màu nhân vật.
+- Hướng lên của cả hai và hướng xuống của Nữ dựng thẳng từ hình đứng: nhấc từng chân, đung đưa vạt áo và tóc. Hướng trái lật từ hướng phải.
+- Đầu, tóc khi đi ngang giữ nguyên hình gốc để mặt không đổi. Hình vẽ liền một lớp; khi làm tạo nhân vật (đổi tóc, đổi áo) sẽ phải tách lớp.

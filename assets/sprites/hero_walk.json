@@ -1,0 +1,9 @@
+{
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "rows": { "down": 0, "up": 1, "right": 2, "left": 3 },
+  "framesPerRow": 8,
+  "frameMs": 85,
+  "sheets": { "male": "hero_male_walk.png", "female": "hero_female_walk.png" },
+  "note": "Mỗi hàng là một hướng, 8 khung lặp vòng, điểm chân giống hero_idle.json. Hình vẽ liền một lớp, chưa tách thân, áo, tóc."
+}
