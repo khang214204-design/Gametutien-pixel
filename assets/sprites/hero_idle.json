@@ -1,6 +1,6 @@
 {
-  "frameWidth": 48,
-  "frameHeight": 48,
+  "frameWidth": 64,
+  "frameHeight": 64,
   "frames": {
     "down": 0,
     "up": 1,
@@ -36,12 +36,12 @@
     }
   },
   "pivot": {
-    "x": 24,
-    "y": 45
+    "x": 32,
+    "y": 61
   },
   "origin": {
     "x": 0.5,
-    "y": 0.9375
+    "y": 0.953125
   },
-  "note": "Đặt điểm chân tại (ôX*32+16, ôY*32+28). Phóng to số nguyên, pixelArt: true."
+  "note": "Khung 64x64 tách & dọn pixel trực tiếp từ ảnh mẫu. Đặt điểm chân tại (ôX*32+16, ôY*32+28). Phóng to số nguyên, pixelArt: true."
 }
