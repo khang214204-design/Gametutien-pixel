@@ -412,21 +412,19 @@ BOTTLE = [
     "..dbbbbd..",
     "...dddd...",
 ]
-SWORD = [
-    "............h",
-    "...........hv",
-    "..........hvn",
-    ".........hvn.",
-    "........hvn..",
-    ".......hvn...",
-    "......hvn....",
-    ".b...hvn.....",
-    "..b.hvn......",
-    "...bvn.......",
-    "...tbb.......",
-    "..to..b......",
-    ".to..........",
-    "to...........",
+KNIFE = [
+    "..........h",
+    ".........hv",
+    "........hvv",
+    ".......hvvn",
+    "......hvvn.",
+    ".....hvvn..",
+    "....hvvn...",
+    "...bvnn....",
+    "..tob......",
+    ".tto.......",
+    "tto........",
+    "to.........",
 ]
 BANDAGE = [
     "...ddddddd..",
@@ -471,7 +469,7 @@ def build_props() -> None:
         ("ring", small(RING), (6, 9)),
         ("qi_bottle", small(BOTTLE, b="linen_2", a="aura_2", c="crimson_2"), (6, 10)),
         ("bandage", small(BANDAGE), (7, 10)),
-        ("iron_sword", small(SWORD), (7, 14)),
+        ("hunting_knife", small(KNIFE), (6, 12)),
     ]
     width, x, y, line = 256, 0, 0, 0
     placed, frames = [], {}

@@ -92,8 +92,6 @@ export interface CollectQuest extends QuestBase {
   /** Tên người giao, dùng trong dòng nhắc việc. */
   giver: string;
   collect: { item: ItemId; count: number; dropFrom: EnemyId };
-  /** Món người giao cho mượn lúc nhận việc. */
-  lend?: ItemId;
   lines: Record<QuestState, string[]>;
 }
 
@@ -328,7 +326,6 @@ export function checkQuest(quest: Quest): string[] {
   } else {
     const { item, count, dropFrom } = quest.collect;
     items.push(item);
-    if (quest.lend !== undefined) items.push(quest.lend);
     if (!(dropFrom in ENEMIES)) errors.push(`quái lạ "${dropFrom}"`);
     if (!Number.isInteger(count) || count < 1) errors.push(`số lượng sai: ${count}`);
     for (const state of QUEST_STATES) if (!quest.lines[state]?.length) errors.push(`thiếu lời thoại "${state}"`);

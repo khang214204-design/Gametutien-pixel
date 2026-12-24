@@ -43,7 +43,7 @@
   ],
   "spawn": {"x": 7, "y": 18, "facing": "down"},
   "objects": [
-    {"type": "cung_gay", "x": 9, "y": 17, "interact": [{"action": "step", "quest": "C1-01", "mark": "ky_uc", "label": "Xem", "lines": ["Một cây cung gãy đôi. Vết máu còn chưa khô.", "Ký ức lạ ùa về: Lâm Thanh, trẻ mồ côi, sống bằng nghề săn ở ngôi làng gần đây.", "Đi săn một mình. Một bóng đen lao ra từ bụi rậm. Rồi tối sầm.", "Lâm Thanh: Người này đã chết ở đây. Còn mình thì đang thở bằng phổi của họ.", "Lâm Thanh: Trời sắp tối rồi. Phải tìm chỗ trú trước đã."]}, {"action": "talk", "lines": ["Cây cung gãy của Lâm Thanh."]}]},
+    {"type": "cung_gay", "x": 9, "y": 17, "interact": [{"action": "step", "quest": "C1-01", "mark": "ky_uc", "label": "Xem", "lines": ["Một cây cung gãy đôi. Vết máu còn chưa khô. Con dao săn cũ thì vẫn giắt bên hông.", "Ký ức lạ ùa về: Lâm Thanh, trẻ mồ côi, sống bằng nghề săn ở ngôi làng gần đây.", "Đi săn một mình. Một bóng đen lao ra từ bụi rậm. Rồi tối sầm.", "Lâm Thanh: Người này đã chết ở đây. Còn mình thì đang thở bằng phổi của họ.", "Lâm Thanh: Trời sắp tối rồi. Phải tìm chỗ trú trước đã."]}, {"action": "talk", "lines": ["Cây cung gãy của Lâm Thanh."]}]},
     {"type": "dau_chan", "x": 13, "y": 15, "interact": {"action": "talk", "lines": ["Dấu giày cũ, mờ gần hết, đi về phía vách đá phía trên."]}},
     {"type": "dau_chan", "x": 15, "y": 11},
     {"type": "dau_chan", "x": 16, "y": 8},

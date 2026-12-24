@@ -66,20 +66,18 @@
     "requires": "C1-04",
     "giver": "Mộc Sinh",
     "collect": { "item": "thit_soi", "count": 3, "dropFrom": "soi_hoang" },
-    "lend": "kiem_sat",
     "reward": { "linhThach": 40, "linhKhi": 25 },
     "lines": {
       "locked": ["Mộc Sinh: Hừm. Qua chào Bà Từ trước đã, bà thức cả đêm chờ ngươi."],
       "available": [
         "Mộc Sinh: Còn sống à, Thanh? Tốt. Ta đỡ mất công đi tìm.",
         "Mộc Sinh: Ba con sói hoang mò tới bìa rừng, bên kia cầu. Dọn chúng, đem thịt về đây.",
-        "Mộc Sinh: Tay không mà đòi đánh sói à? Cầm thanh kiếm sắt này, ta cho mượn.",
         "Mộc Sinh: Đủ ba phần thịt, ta trả bốn mươi linh thạch."
       ],
       "active": ["Mộc Sinh: Chưa đủ thịt. Sói gồng mình là sắp lao, né sang bên rồi chém."],
       "ready": [
         "Mộc Sinh: Ba phần, đủ cả. Công ta dạy ngươi săn bắn không uổng.",
-        "Mộc Sinh: Bốn mươi linh thạch đây, cầm lấy. Kiếm cứ giữ mà phòng thân, khi nào có thanh khác hẵng trả ta."
+        "Mộc Sinh: Bốn mươi linh thạch đây, cầm lấy. Nợ nần trong làng thì lo mà trả."
       ],
       "done": ["Mộc Sinh: Bìa rừng yên rồi. Rừng sâu thì chưa, đừng vội."]
     }

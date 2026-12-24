@@ -37,7 +37,7 @@ Kình địch cài gọn: ở làng thách thi săn dấu chân (không đấu P
 | C1-03 Thổ nạp đầu tiên | xong C1-02 | theo sách thổ nạp, thiền tại điểm sáng đến tầng 1 | đạt Luyện Khí 1 | chiêu Linh Chưởng, 1 bình hồi khí | Có |
 | C1-04 Trở về làng | đạt tầng 1 | đi làng, gặp Bà Từ, nhận việc | đối thoại Bà Từ xong | mở hàng, danh sách việc làng | Có |
 | C1-05 Món nợ cũ | gặp A Nghi | trả 30 linh thạch hoặc xin khất; nếu khất, nhận cờ nợ | chọn một phương án | băng vải 2; trả đủ thì uy tín +1, khất thì giữ nợ | Có |
-| C1-06 Việc của người săn | gặp Mộc Sinh | mượn kiếm sắt ngắn; dọn 3 sói ở rìa, đem thịt về | giao 3 thịt | 40 linh thạch, 25 linh khí | Có |
+| C1-06 Việc của người săn | gặp Mộc Sinh | dọn 3 sói ở rìa, đem thịt về | giao 3 thịt | 40 linh thạch, 25 linh khí | Có |
 | C1-07 Thuốc cho người | gặp Tiểu Vân | tìm 2 lá thuốc thường gần giếng/rìa làng | giao đủ | thuốc hồi 1, 20 linh khí | Có |
 | C1-08 Thi đấu dấu chân (đề xuất mới) | nói với Trác Dã | tìm 3 dấu chân trước trong khu an toàn | báo kết quả | 30 linh thạch, 30 linh khí; thua vẫn thưởng 20 | Không |
 | C1-09 Chuẩn bị lên rừng | xong C1-06, C1-07 | mua/nhận băng vải; nói Bà Từ và Mộc Sinh | cổng rừng mở | 50 linh khí, bản đồ thô | Có |
@@ -85,7 +85,7 @@ Boss có tổng HP 900, không cộng HP giữa pha. Tầng 10: HP 172, ATK 30, 
 | Linh dược hộ mạch | không bán | hái trong rừng; điều kiện tầng 11, dùng cùng mảnh ngọc hộ mạch |
 | Nanh Hắc Ngao | bán 60 | chứng cứ chiến thắng, không chế tạo |
 | Sách thổ nạp luyện khí | không bán | nhặt ở hang, mở thiền (C1-02) |
-| Kiếm sắt ngắn | không bán | Mộc Sinh cho mượn ở C1-06; trước đó đánh tay không |
+| Dao săn cũ (phẩm xám) | không bán | di vật của chủ cũ, có từ lúc tỉnh lại (GDD mục 23) |
 | Tàn quyển Thập Nhị Chu Thiên | không bán | trong nhẫn trữ vật, có khi nhẫn mở ở tầng 10 |
 
 Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc khất; khất ghi nợ cố định, không phạt lãi và không khóa kết chương. Đã khất thì lúc nào đủ tiền cũng quay lại trả được, và cũng được +1 uy tín. Tiền thưởng nhiệm vụ chính đủ cho lựa chọn trả nợ và mua tối thiểu 2 băng vải.
@@ -116,7 +116,7 @@ Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc kh
 | Tầng 11 cần linh dược hộ mạch và mảnh ngọc hộ mạch, tầng 12 ngưỡng 1110 | linh dược theo GDD Mục 8, mảnh ngọc theo GDD Mục 23 | giải vấn đề tổng chi phí và đưa nhặt thuốc vào rừng |
 | Boss 900 HP, 3 pha; ngưỡng vào tầng 10 | giản lược số hóa từ Mục 9 | boss đo được, hai lối đều khả thi |
 | Hang có sách thổ nạp và nhẫn khóa; tàn quyển nằm trong nhẫn, mở ở tầng 10 | theo đúng GDD mục 2 và 8 | người dùng chốt 24/12/2026 |
-| Kiếm sắt ngắn do Mộc Sinh cho mượn | GDD không nói kiếm từ đâu ra | người dùng chốt 24/12/2026 |
+| Lâm Thanh có dao săn cũ ngay từ đầu | theo đúng GDD mục 23 | người dùng chốt 25/12/2026 |
 | Phản phệ không tụt tầng, đột phá chắc chắn khi đủ điều kiện | bổ sung mới | tránh softlock/độ ngẫu nhiên gây cày; cần người dùng chốt |
 | Nợ khất không lãi, thưởng đủ trả nợ | bổ sung mới | nhánh lựa chọn không gây kẹt tiến trình |
 
