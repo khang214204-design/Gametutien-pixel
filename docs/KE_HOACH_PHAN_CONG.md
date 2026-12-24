@@ -45,8 +45,8 @@ Lý do: Chương 1 đã đụng đến mọi hệ thống lõi. Nếu đánh nha
 | **E · Người viết** | Đặc tả Chương 1, thoại, nhiệm vụ, tên và mô tả vật phẩm, bảng chỉ số bản đầu | Đặc tả, file nội dung JSON |
 | **D · Kiểm thử viên** | Kịch bản kiểm thử, chạy thử từng bản, kiểm tra cân bằng tầng 10 so với tầng 12 | Danh sách lỗi, báo cáo |
 | **A1 · Người đánh giá** | Duyệt đặc tả, mã nguồn và chất lượng trải nghiệm trước khi qua đợt mới | Đạt / cần sửa, kèm lý do |
-| **F · Hoạ sĩ pixel** | Bảng màu và phong cách chung, nhân vật, quái, bản đồ, giao diện, hiệu ứng | Hướng dẫn phong cách, sprite sheet, tileset |
-| **G · Âm thanh** | Tiếng đánh, giao diện, môi trường; nhạc nền từng khu và nhạc boss | Danh sách âm thanh, file âm thanh dùng được trong game |
+| **artpixel · Hoạ sĩ pixel** | Bảng màu và phong cách chung, nhân vật, quái, bản đồ, giao diện, hiệu ứng | Hướng dẫn phong cách, sprite sheet, tileset |
+| **music-plx · Âm thanh** | Tiếng đánh, giao diện, môi trường; nhạc nền từng khu và nhạc boss | Danh sách âm thanh, file âm thanh dùng được trong game |
 
 ## 5. Các đợt làm việc
 
@@ -58,16 +58,16 @@ Mỗi đợt chỉ mở khi đợt trước đạt.
 | 1.1 Kiểm chứng công nghệ, danh sách tài nguyên | C | – | Có khuyến nghị rõ; mỗi tài nguyên có link và giấy phép |
 | 1.2 Đặc tả Chương 1: cảnh, NPC, nhiệm vụ, chỉ số | E | – | Mọi nhiệm vụ có điều kiện bắt đầu, mục tiêu, thưởng; xử lý điểm 1–4 ở Mục 2 |
 | 1.3 Duyệt đặc tả | A1 | 1.2 | Không còn mâu thuẫn với GDD |
-| 1.5 Bảng màu, phong cách, nhân vật chính mẫu (đi, đánh, né) | F | – | Bạn duyệt phong cách trước khi vẽ hàng loạt |
-| 1.6 Hướng âm thanh, bộ tiếng mẫu, 2 đoạn nhạc | G | – | Bạn nghe thử và chọn hướng |
-| 1.7 Danh sách âm thanh đầy đủ theo cảnh | G | 1.3, 1.6 | Phủ đủ các cảnh Chương 1 |
+| 1.5 Bảng màu, phong cách, nhân vật chính mẫu (đi, đánh, né) | artpixel | – | Bạn duyệt phong cách trước khi vẽ hàng loạt |
+| 1.6 Hướng âm thanh, bộ tiếng mẫu, 2 đoạn nhạc | music-plx | – | Bạn nghe thử và chọn hướng |
+| 1.7 Danh sách âm thanh đầy đủ theo cảnh | music-plx | 1.3, 1.6 | Phủ đủ các cảnh Chương 1 |
 | 1.4 Khung dự án và cấu trúc dữ liệu | B | 1.1, 1.3 | Mở được trên trình duyệt, nhân vật đi lại và va chạm |
 
 ### Đợt 2 · Thử độ vui của combat
 | Việc | Ai | Cần xong trước | Đạt khi |
 |---|---|---|---|
 | 2.1 Đánh, né, chiêu linh khí, một loại quái | B | 1.4 | Một phòng thử đánh được trọn vòng |
-| 2.4 Hình quái thử nghiệm, hiệu ứng đánh; tiếng đánh, trúng, né | F, G | 1.5, 1.6 | Đã ghép vào phòng thử trước khi làm 2.3 |
+| 2.4 Hình quái thử nghiệm, hiệu ứng đánh; tiếng đánh, trúng, né | artpixel, music-plx | 1.5, 1.6 | Đã ghép vào phòng thử trước khi làm 2.3 |
 | 2.2 Kịch bản kiểm thử | D | 1.3 | Phủ toàn bộ luồng Chương 1 |
 | 2.3 Chạy thử và đánh giá cảm giác đánh | D, A1 | 2.1, 2.4 | Không còn lỗi chặn |
 | **Bạn chơi thử và quyết định đi tiếp** | Bạn | 2.3 | Bạn thấy đánh "đã tay" |
@@ -77,8 +77,8 @@ Mỗi đợt chỉ mở khi đợt trước đạt.
 |---|---|---|---|
 | 3.1 Toàn bộ thoại và dữ liệu nhiệm vụ | E | 1.3 | JSON hợp lệ, nạp được vào game |
 | 3.2 Hội thoại, nhiệm vụ, túi đồ, tu luyện, lưu game | B | 2.3 | Chơi được từ xuyên không đến lúc rời làng |
-| 3.4 Hình hang, làng, NPC, giao diện; nhạc và tiếng môi trường | F, G | 2.3 | Đúng phong cách đã duyệt, đã ghép vào game |
-| 3.5 Các lớp ngoại hình: 2 dáng, 4 kiểu tóc mỗi dáng, đủ động tác | F | 2.3 | Ghép mọi lựa chọn không lệch lớp |
+| 3.4 Hình hang, làng, NPC, giao diện; nhạc và tiếng môi trường | artpixel, music-plx | 2.3 | Đúng phong cách đã duyệt, đã ghép vào game |
+| 3.5 Các lớp ngoại hình: 2 dáng, 4 kiểu tóc mỗi dáng, đủ động tác | artpixel | 2.3 | Ghép mọi lựa chọn không lệch lớp |
 | 3.6 Màn hình tạo nhân vật, đặt tên có dấu tiếng Việt | B | 3.5 | Nhân vật tạo ra hiện đúng trong game và sau khi tải lại |
 | 3.3 Kiểm thử và duyệt | D, A1 | 3.1, 3.2, 3.4, 3.6 | Đi hết không kẹt; lưu và tải đúng |
 
@@ -87,7 +87,7 @@ Mỗi đợt chỉ mở khi đợt trước đạt.
 |---|---|---|---|
 | 4.1 Khu rừng, nhẫn, tàn quyển, tầng 11–12 | B | 3.3 | Cả hai lối tầng 10 và 12 đều tới được boss |
 | 4.2 Boss 3 pha | B | 4.1 | Đủ các đòn và điểm yếu theo Mục 9 |
-| 4.5 Hình khu rừng, Hắc Ngao; nhạc và tiếng boss | F, G | 3.3 | Đòn báo trước nhìn và nghe đều nhận ra được |
+| 4.5 Hình khu rừng, Hắc Ngao; nhạc và tiếng boss | artpixel, music-plx | 3.3 | Đòn báo trước nhìn và nghe đều nhận ra được |
 | 4.3 Cân bằng và kiểm thử toàn chương | D | 4.2, 4.5 | Thắng được ở cả hai lối; tầng 12 dễ hơn nhưng không áp đảo |
 | 4.4 Duyệt cuối, giao bản chơi thử | A1, A | 4.3 | Bạn chơi trọn chương |
 
