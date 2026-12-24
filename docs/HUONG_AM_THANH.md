@@ -81,6 +81,7 @@ Mã nguồn tổng hợp: `tools/audio/generate.py` · Bộ file xuất: `assets
 | `dodge`, `qi_skill`, `hurt` | né, tung Linh Chưởng, bị cắn |
 | `boss_warn` phát nhanh 1,35 lần, nhỏ hơn | sói hoang báo đòn (dùng tạm; bản gốc để dành cho Hắc Ngao) |
 | `dialogue`, `ui_button` | hiện mỗi câu thoại; chạm nút bắt đầu, toàn màn hình, loa |
+| `pickup` | nhặt thịt sói, nhận thưởng nhiệm vụ |
 | `village` | màn tiêu đề, bìa làng, phòng thử |
 
-Đã khai báo nhưng chưa có cảnh để dùng: `boss`, `boss_warn` (bản gốc), `breakthrough`, `pickup`.
+Đã khai báo nhưng chưa có cảnh để dùng: `boss`, `boss_warn` (bản gốc), `breakthrough`.

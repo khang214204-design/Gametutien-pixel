@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import type { GameAudio } from '../audio/GameAudio.ts';
+import type { Tracker } from '../core/QuestLog.ts';
 import { canFullscreen, toggleFullscreen } from '../core/fullscreen.ts';
 import { view } from '../core/layout.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
@@ -9,7 +10,7 @@ import { buttonTexture } from '../gfx/placeholders.ts';
 import type { Action } from '../input/InputState.ts';
 import type { PadButton } from '../input/VirtualPad.ts';
 import type { Controls } from '../input/index.ts';
-import { PixelText, wrapText } from '../ui/PixelText.ts';
+import { PixelText, wrapText, type Align } from '../ui/PixelText.ts';
 
 export interface HudSource {
   room: Room;
@@ -17,10 +18,22 @@ export interface HudSource {
   realm: string;
   maxHp: number;
   maxQi: number;
-  /** Phát sự kiện 'toast' kèm chuỗi khi cần báo ngắn cho người chơi. */
+  /** Phát 'toast' kèm chuỗi để báo ngắn, 'banner' kèm tiêu đề và nội dung khi nhiệm vụ có chuyển biến, 'talk' khi hiện một câu thoại. */
   events: Phaser.Events.EventEmitter;
   isWall(x: number, y: number): boolean;
-  read(): { hp: number; qi: number; tileX: number; tileY: number; canInteract: boolean };
+  read(): {
+    hp: number;
+    qi: number;
+    tileX: number;
+    tileY: number;
+    canInteract: boolean;
+    linhThach: number;
+    linhKhi: number;
+    /** Nhiệm vụ đang làm; null thì ẩn khung nhắc việc. */
+    tracker: Tracker | null;
+    /** Chỗ cần tới trên bản đồ nhỏ, tính bằng ô. */
+    targets: { x: number; y: number }[];
+  };
   cooldown(action: Action): number;
 }
 
@@ -28,6 +41,13 @@ interface Bar {
   fill: Phaser.GameObjects.Rectangle;
   text: PixelText;
   max: number;
+}
+
+/** Khung gỗ hai dòng chữ. */
+interface Panel {
+  box: Phaser.GameObjects.Graphics;
+  title: PixelText;
+  detail: PixelText;
 }
 
 const BAR_WIDTH = 150;
@@ -58,6 +78,11 @@ export class HudScene extends Phaser.Scene {
   private stickBase!: Phaser.GameObjects.Image;
   private stickKnob!: Phaser.GameObjects.Image;
   private buttons: { data: PadButton; image: Phaser.GameObjects.Image; shade: Phaser.GameObjects.Image }[] = [];
+  private linhThach!: PixelText;
+  private linhKhi!: PixelText;
+  private tracker!: Panel & { shown: string };
+  private banner!: Panel;
+  private targets: Phaser.GameObjects.Rectangle[] = [];
   private toast!: PixelText;
   private debugText: PixelText | null = null;
 
@@ -72,8 +97,11 @@ export class HudScene extends Phaser.Scene {
     this.buildStatus();
     this.buildMinimap();
     this.buildPad();
+    this.targets = [];
+    this.tracker = { ...this.buildPanel('left'), shown: '' };
+    this.banner = this.buildPanel('center');
 
-    this.toast = new PixelText(this, view.w / 2, view.portrait ? 140 : 84, '', { font: 'body', color: 'danger_3', align: 'center' });
+    this.toast = new PixelText(this, view.w / 2, view.portrait ? 236 : 118, '', { font: 'body', color: 'danger_3', align: 'center' });
     this.toast.setAlpha(0);
     const showToast = (message: string) => {
       this.tweens.killTweensOf(this.toast);
@@ -81,10 +109,18 @@ export class HudScene extends Phaser.Scene {
       this.tweens.add({ targets: this.toast, alpha: 0, delay: 900, duration: 300 });
     };
     this.source.events.on('toast', showToast);
-    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.source.events.off('toast', showToast));
+    const showBanner = (title: string, detail: string) => this.showBanner(title, detail);
+    const hideBanner = () => this.hideBanner(0);
+    this.source.events.on('banner', showBanner);
+    this.source.events.on('talk', hideBanner);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.source.events.off('toast', showToast);
+      this.source.events.off('banner', showBanner);
+      this.source.events.off('talk', hideBanner);
+    });
 
     this.debugText = this.registry.get('debug')
-      ? new PixelText(this, 8, view.portrait ? 170 : 100, '', { font: 'tiny', color: 'linen_3' })
+      ? new PixelText(this, 8, view.portrait ? 260 : 116, '', { font: 'tiny', color: 'linen_3' })
       : null;
     onViewChanged(this, () => this.scene.restart(data));
   }
@@ -98,6 +134,11 @@ export class HudScene extends Phaser.Scene {
       this.mapTop + Math.floor(now.tileY * MAP_CELL) - 2,
     );
     this.dot.setVisible(Math.floor(time / 300) % 4 !== 3);
+
+    this.linhThach.setText(String(now.linhThach));
+    this.linhKhi.setText(String(now.linhKhi));
+    this.updateTracker(now.tracker);
+    this.updateTargets(time, now.targets);
 
     const { stick } = this.controls.pad;
     this.stickBase.setPosition(Math.round(stick.x), Math.round(stick.y)).setAlpha(stick.active ? 0.9 : 0.55);
@@ -133,6 +174,72 @@ export class HudScene extends Phaser.Scene {
     const top = view.portrait ? 50 : 33;
     this.hp = this.buildBar(top, 'Máu', this.source.maxHp, 'danger_0', 'danger_1');
     this.qi = this.buildBar(top + 20, 'Linh lực', this.source.maxQi, 'aura_0', 'aura_1');
+    this.linhThach = this.buildCounter(10, top + 41, 0);
+    this.linhKhi = this.buildCounter(74, top + 41, 1);
+  }
+
+  /** Biểu tượng vật phẩm kèm số lượng. */
+  private buildCounter(x: number, y: number, icon: number): PixelText {
+    this.add.image(x, y, 'item-icons', icon).setOrigin(0);
+    return new PixelText(this, x + 20, y + 13, '', { color: 'linen_3' });
+  }
+
+  private buildPanel(align: Align): Panel {
+    const box = this.add.graphics();
+    const title = new PixelText(this, 0, 0, '', { color: 'sun_2', outline: null, align });
+    const detail = new PixelText(this, 0, 0, '', { color: 'linen_3', outline: null, align });
+    return { box, title, detail };
+  }
+
+  /** Khung nhắc việc: cầm dọc nằm dưới thanh máu, cầm ngang nằm dưới bản đồ nhỏ. */
+  private updateTracker(now: Tracker | null): void {
+    const { box, title, detail, shown } = this.tracker;
+    const text = now ? `${now.title}\n${now.goal}` : '';
+    if (text === shown) return;
+    this.tracker.shown = text;
+    box.clear();
+    title.setText(now?.title ?? '');
+    detail.setText(now?.goal ?? '').setColor(now?.ready ? 'aura_3' : 'linen_3');
+    if (!now) return;
+    const width = Math.max(title.textWidth, detail.textWidth) + 16;
+    const left = view.portrait ? 8 : view.w - width - 8;
+    const top = view.portrait ? 114 : 108;
+    drawPanel(box, left, top, width, 44);
+    title.setPosition(left + 8, top + 18);
+    detail.setPosition(left + 8, top + 36);
+  }
+
+  private updateTargets(time: number, spots: { x: number; y: number }[]): void {
+    while (this.targets.length < spots.length) {
+      this.targets.push(this.add.rectangle(0, 0, 4, 4, color('sun_2')).setOrigin(0).setStrokeStyle(1, color('ink_1')));
+    }
+    this.targets.forEach((mark, i) => {
+      const spot = spots[i];
+      mark.setVisible(spot !== undefined && Math.floor(time / 250) % 3 !== 2);
+      if (spot) mark.setPosition(this.mapLeft + Math.floor(spot.x * MAP_CELL) - 1, this.mapTop + Math.floor(spot.y * MAP_CELL) - 2);
+    });
+  }
+
+  /** Báo nhận, đủ đồ, hoàn thành nhiệm vụ: hiện vài giây rồi mờ đi. */
+  private showBanner(heading: string, text: string): void {
+    const { box, title, detail } = this.banner;
+    title.setText(heading);
+    detail.setText(text);
+    const width = Math.max(title.textWidth, detail.textWidth) + 32;
+    const center = Math.round(view.w / 2);
+    const top = view.portrait ? 166 : 42;
+    drawPanel(box.clear(), center - Math.round(width / 2), top, width, 48);
+    title.setPosition(center, top + 20);
+    detail.setPosition(center, top + 39);
+    for (const part of [box, title, detail]) part.setAlpha(1);
+    this.hideBanner(2600);
+  }
+
+  /** Thoại hiện lên thì cất khung ngay để không che chữ. */
+  private hideBanner(delay: number): void {
+    const parts = Object.values(this.banner);
+    this.tweens.killTweensOf(parts);
+    this.tweens.add({ targets: parts, alpha: 0, delay, duration: delay > 0 ? 400 : 80 });
   }
 
   private buildBar(y: number, label: string, max: number, back: ColorName, front: ColorName): Bar {
@@ -221,6 +328,16 @@ export class HudScene extends Phaser.Scene {
       return { data, image, shade };
     });
   }
+}
+
+/** Khung gỗ viền sáng, đinh đồng ở bốn góc. */
+function drawPanel(g: Phaser.GameObjects.Graphics, x: number, y: number, w: number, h: number): void {
+  g.fillStyle(color('ink_1')).fillRect(x + 1, y, w - 2, h).fillRect(x, y + 1, w, h - 2);
+  g.fillStyle(color('wood_1')).fillRect(x + 1, y + 1, w - 2, h - 2);
+  g.fillStyle(color('wood_3')).fillRect(x + 1, y + 1, w - 2, 1);
+  g.fillStyle(color('ink_1')).fillRect(x + 3, y + 3, w - 6, h - 6);
+  g.fillStyle(color('brass_2'));
+  for (const px of [x + 1, x + w - 4]) for (const py of [y + 1, y + h - 4]) g.fillRect(px, py, 3, 3);
 }
 
 function makeCornerTexture(textures: Phaser.Textures.TextureManager, key: string, draw: (pen: PixelPen) => void): void {

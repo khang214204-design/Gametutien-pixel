@@ -1,9 +1,12 @@
 import type * as Phaser from 'phaser';
+import { view as frame } from '../core/layout.ts';
 import { color } from '../data/index.ts';
 import { PixelText, wrapText } from './PixelText.ts';
 
 const PAD_X = 10;
 const PAD_Y = 6;
+/** Cầm ngang, bong bóng cao tới đây thì phải nằm giữa thanh máu và bản đồ nhỏ. */
+const HUD = { bottom: 104, left: 168, right: 504 };
 
 /** Bong bóng thoại trên đầu vật hoặc người nói; tự nép vào trong khung hình. */
 export class SpeechBubble {
@@ -42,8 +45,11 @@ export class SpeechBubble {
     const view = this.scene.cameras.main.worldView;
     const w = this.text.textWidth + PAD_X * 2;
     const h = this.text.textHeight + PAD_Y * 2;
-    const left = clamp(this.tip.x - Math.floor(w / 2), view.left + 6, view.right - w - 6);
     const top = Math.max(this.tip.y - h - 7, view.top + 6);
+    const squeezed = !frame.portrait && top - view.top < HUD.bottom;
+    const min = view.left + (squeezed ? HUD.left : 6);
+    const max = (squeezed ? view.left + HUD.right : view.right - 6) - w;
+    const left = clamp(this.tip.x - Math.floor(w / 2), min, max);
     const tipX = clamp(this.tip.x, left + 8, left + w - 8);
 
     const g = this.box.clear();
