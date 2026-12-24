@@ -34,6 +34,11 @@ test('Kiếm Khách có đủ khung đi bộ cho bốn hướng', () => {
 test('đồ hoạ chuyển từ Du-an-1 đủ khung và nằm trong sheet', () => {
   assert.deepEqual(pngSize('sprites/kiem_khach_actions.png'), { width: 29 * 64, height: 4 * 64 });
   assert.deepEqual(pngSize('sprites/soi_hoang.png'), { width: 23 * 64, height: 4 * 64 });
+  // Nhân vật phụ: đúng số khung đã khai báo.
+  for (const [name, type] of Object.entries(OBJECT_TYPES)) {
+    if (!type.texture.startsWith('npc-')) continue;
+    assert.deepEqual(pngSize(`sprites/${type.texture.slice(4)}.png`), { width: type.frames! * 64, height: 64 }, name);
+  }
   const terrain = json('world/terrain.json');
   const sheet = pngSize('world/terrain.png');
   assert.ok((sheet.width / terrain.tileSize) * (sheet.height / terrain.tileSize) >= terrain.count);

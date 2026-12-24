@@ -87,7 +87,7 @@ const EXTRA_ROWS = 10;
 const footOf = (x: number, y: number) => ({ x: x * TILE + TILE / 2, y: y * TILE + 28 });
 
 /** Điểm chân và chiều cao phần hình của nhân vật phụ trong khung 64x64. */
-const HERO_FOOT = { x: 32, y: 52 };
+const NPC_FOOT = { x: 32, y: 52 };
 const NPC_HEIGHT = 48;
 
 const enemyBase = (enemy: Enemy) => {
@@ -285,7 +285,7 @@ export class TestRoomScene extends Phaser.Scene {
     const image = this.add.sprite(foot.x, foot.y, type.texture, type.frames ? 0 : undefined);
     const pivot =
       propPivot(type.texture) ??
-      (type.frames ? HERO_FOOT : { x: Math.floor(image.width / 2), y: image.height - OBJECT_FOOT });
+      (type.frames ? { x: NPC_FOOT.x, y: type.foot ?? NPC_FOOT.y } : { x: Math.floor(image.width / 2), y: image.height - OBJECT_FOOT });
     image.setDisplayOrigin(pivot.x, pivot.y).setDepth(foot.y);
     if (type.frames) this.add.ellipse(foot.x, foot.y, 24, 7, color('ink_0'), SHADOW_ALPHA).setDepth(-8);
     else if (this.room.light === 'sunset') {
@@ -531,8 +531,8 @@ export class TestRoomScene extends Phaser.Scene {
     const show = giver !== null && giver.prop !== this.near;
     this.questMark.setVisible(show);
     if (!show) return;
-    const { homeX, footY } = giver.prop;
-    this.questMark.setTexture(`ui-quest-${giver.state}`).setPosition(homeX, footY - NPC_HEIGHT - 12 + (Math.floor(time / 350) % 2) * 2);
+    const { homeX, footY, type } = giver.prop;
+    this.questMark.setTexture(`ui-quest-${giver.state}`).setPosition(homeX, footY - (type.height ?? NPC_HEIGHT) - 12 + (Math.floor(time / 350) % 2) * 2);
   }
 
   /** Nghe hết lời của người giao việc thì nhận hoặc trả nhiệm vụ. */
@@ -582,7 +582,7 @@ export class TestRoomScene extends Phaser.Scene {
     const prop = this.near;
     this.prompt.setVisible(prop !== null && !this.bubble.visible);
     if (!prop?.interact) return;
-    const top = prop.footY - (prop.type.frames ? NPC_HEIGHT : prop.image.height);
+    const top = prop.footY - (prop.type.frames ? prop.type.height ?? NPC_HEIGHT : prop.image.height);
     this.prompt.setPosition(prop.homeX, top - 6 + (Math.floor(time / 350) % 2));
     if (this.controls.state.consume('interact')) this.interact(prop, prop.interact, top);
   }
