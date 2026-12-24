@@ -36,7 +36,9 @@ void main() {
   float angle = atan(-ray.x, ray.y) + uScroll.x * 0.0007;
   float beams = sin(angle * 21.0 + uTime * 0.13) * 0.6 + sin(angle * 47.0 - uTime * 0.21) * 0.4;
   float fade = 1.0 - smoothstep(0.15, 1.0, length(ray) / (uSize.y * 1.25));
-  color += uRay * smoothstep(0.05, 0.95, beams) * fade * (0.25 + 0.75 * uBlur);
+  // Chỗ tối như màn đen chuyển cảnh, mí mắt lúc tỉnh dậy thì không hắt nắng.
+  float lit = smoothstep(0.13, 0.24, max(color.r, max(color.g, color.b)));
+  color += uRay * lit * smoothstep(0.05, 0.95, beams) * fade * (0.25 + 0.75 * uBlur);
 
   float corner = smoothstep(0.42, 0.86, length((p - vec2(0.5, 0.48)) * vec2(1.0, 0.94)));
   color *= mix(vec3(1.0), vec3(0.58, 0.48, 0.56), corner);
