@@ -23,6 +23,8 @@ export interface ObjectType {
   texture: string;
   body: Size;
   hittable?: boolean;
+  /** Phát quầng sáng, tính từ chân lên bao nhiêu pixel. */
+  glowHeight?: number;
 }
 
 export interface RoomObject {
@@ -36,6 +38,7 @@ export interface Room {
   id: string;
   name: string;
   tileSize: number;
+  light?: 'sunset';
   legend: Record<string, { tile: string; solid: boolean }>;
   rows: string[];
   spawn: { x: number; y: number; facing: Facing };

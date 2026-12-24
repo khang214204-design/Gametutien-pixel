@@ -37,6 +37,8 @@ Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va 
 - `src/scenes/`: nạp, tiêu đề, phòng thử, HUD.
 - `src/entities/`, `src/ui/`: nhân vật; chữ pixel và bong bóng thoại.
 - `src/gfx/placeholders.ts`: hình tạm vẽ bằng code, thay dần bằng PNG của hoạ sĩ.
+- `src/gfx/effects.ts`: phát hiệu ứng trong `../assets/fx`. `src/gfx/light.ts`: nắng chiều, bóng đổ, quầng đèn (bật bằng `"light": "sunset"` trong JSON của phòng).
+- Nguồn và giấy phép hình lấy từ bên ngoài: `../docs/NGUON_BEN_NGOAI.md`.
 - Hình và font lấy từ `../assets`. Giấy phép OFL của font được chép kèm vào `dist/`.
 
 `src/data` và `src/input` không được import Phaser, để sau này chuyển sang Godot.

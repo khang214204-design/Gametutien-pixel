@@ -1,0 +1,103 @@
+{
+  "source": "https://github.com/patch-gg/pixelfx",
+  "license": "MIT, xem LICENSE-pixelfx.txt",
+  "note": "Sinh bằng tools/art/pixelfx_bake.mjs, đừng sửa tay. pivot là điểm trong khung đặt vào vị trí gọi.",
+  "effects": {
+    "slash_right": {
+      "from": "melee/sword-slash",
+      "frameWidth": 97,
+      "frameHeight": 87,
+      "frames": 9,
+      "fps": 30,
+      "loop": false,
+      "pivot": {
+        "x": 30,
+        "y": 42
+      }
+    },
+    "slash_down": {
+      "from": "melee/sword-slash",
+      "frameWidth": 87,
+      "frameHeight": 99,
+      "frames": 9,
+      "fps": 30,
+      "loop": false,
+      "pivot": {
+        "x": 45,
+        "y": 32
+      }
+    },
+    "slash_left": {
+      "from": "melee/sword-slash",
+      "frameWidth": 98,
+      "frameHeight": 87,
+      "frames": 9,
+      "fps": 30,
+      "loop": false,
+      "pivot": {
+        "x": 67,
+        "y": 42
+      }
+    },
+    "slash_up": {
+      "from": "melee/sword-slash",
+      "frameWidth": 87,
+      "frameHeight": 98,
+      "frames": 9,
+      "fps": 30,
+      "loop": false,
+      "pivot": {
+        "x": 42,
+        "y": 67
+      }
+    },
+    "hit": {
+      "from": "impacts/hit-spark",
+      "frameWidth": 106,
+      "frameHeight": 68,
+      "frames": 12,
+      "fps": 30,
+      "loop": false,
+      "pivot": {
+        "x": 25,
+        "y": 35
+      }
+    },
+    "qi_circle": {
+      "from": "arcane/rune-circle",
+      "frameWidth": 112,
+      "frameHeight": 97,
+      "frames": 15,
+      "fps": 24,
+      "loop": false,
+      "pivot": {
+        "x": 56,
+        "y": 62
+      }
+    },
+    "qi_orb": {
+      "from": "arcane/arcane-orb",
+      "frameWidth": 76,
+      "frameHeight": 62,
+      "frames": 12,
+      "fps": 15,
+      "loop": true,
+      "pivot": {
+        "x": 38,
+        "y": 36
+      }
+    },
+    "qi_burst": {
+      "from": "arcane/mana-burst",
+      "frameWidth": 161,
+      "frameHeight": 156,
+      "frames": 16,
+      "fps": 30,
+      "loop": false,
+      "pivot": {
+        "x": 86,
+        "y": 72
+      }
+    }
+  }
+}

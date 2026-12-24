@@ -1,0 +1,12 @@
+{
+  "label": "Kiếm Khách",
+  "source": "https://github.com/cayden970207/nb3-pixel-character-craft (samples/topdown4), CC0-1.0",
+  "frameWidth": 64,
+  "frameHeight": 64,
+  "rows": { "down": 0, "up": 1, "right": 2, "left": 3 },
+  "framesPerRow": 8,
+  "standFrame": 2,
+  "frameMs": 75,
+  "pivot": { "x": 32, "y": 52 },
+  "note": "Sinh bằng tools/art/kiem_khach_walk.py. Mỗi hàng là một hướng, 8 khung đi bộ lặp vòng; standFrame dùng khi đứng yên."
+}

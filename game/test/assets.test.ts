@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { FACINGS } from '../src/data/index.ts';
+
+const assets = new URL('../../assets/', import.meta.url);
+const json = (path: string) => JSON.parse(readFileSync(new URL(path, assets), 'utf8'));
+/** Kích thước nằm ở byte 16 đến 23 của mọi file PNG. */
+const pngSize = (path: string) => {
+  const bytes = readFileSync(new URL(path, assets));
+  return { width: bytes.readUInt32BE(16), height: bytes.readUInt32BE(20) };
+};
+
+test('sprite sheet hiệu ứng chứa đủ số khung đã khai báo', () => {
+  const { effects } = json('fx/fx.json');
+  for (const facing of FACINGS) assert.ok(effects[`slash_${facing}`], `thiếu vệt chém hướng ${facing}`);
+  for (const [name, fx] of Object.entries<any>(effects)) {
+    const { width, height } = pngSize(`fx/${name}.png`);
+    assert.equal(width % fx.frameWidth, 0, name);
+    assert.equal(height % fx.frameHeight, 0, name);
+    assert.ok((width / fx.frameWidth) * (height / fx.frameHeight) >= fx.frames, name);
+  }
+});
+
+test('Kiếm Khách có đủ khung đi bộ cho bốn hướng', () => {
+  const walk = json('sprites/kiem_khach_walk.json');
+  const { width, height } = pngSize('sprites/kiem_khach_walk.png');
+  assert.equal(width, walk.frameWidth * walk.framesPerRow);
+  assert.equal(height, walk.frameHeight * FACINGS.length);
+  assert.deepEqual(FACINGS.map((f) => walk.rows[f]).sort(), [0, 1, 2, 3]);
+  assert.ok(walk.standFrame < walk.framesPerRow);
+});
