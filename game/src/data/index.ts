@@ -48,6 +48,10 @@ export interface ObjectType {
   glowHeight?: number;
   /** Quầng sáng lệch ngang so với chân. */
   glowX?: number;
+  /** Tâm các cửa sổ sáng đèn: lệch ngang và cao bao nhiêu so với chân. */
+  windows?: number[][];
+  /** Chỗ khói bếp bay lên, tính như cửa sổ. */
+  smoke?: number[];
   /** Số khung hình chạy lặp, cho nhân vật phụ. */
   frames?: number;
 }

@@ -5,9 +5,9 @@ import {
 } from '../assets.ts';
 import { TILE } from '../core/layout.ts';
 import type { Room } from '../data/index.ts';
-import { edgeAt, isAutotile, type Edge } from '../data/terrain.ts';
 import { seeded } from './canvas.ts';
 import { ENEMY_SHEET } from './enemy.ts';
+import { paintGround } from './ground.ts';
 
 export const propTexture = (name: PropName): string => `prop-${name}`;
 const PROP_NAMES = Object.keys(PROP_FRAMES) as PropName[];
@@ -40,73 +40,55 @@ export function propPivot(texture: string): { x: number; y: number } | undefined
   return name && PROP_FRAMES[name].pivot;
 }
 
-const MIXED = { grass: true, meadow: true, needles: true };
-
-/** Ô gạch 16 px cho lớp nền và lớp cỏ, lá rải bên trên (-1 là trống). */
-export function terrainLayers(room: Room): { ground: number[][]; decals: number[][] } {
-  const { tiles } = TERRAIN;
-  const at = (x: number, y: number) => room.legend[room.rows[y]?.[x] ?? '']?.tile;
-  const random = seeded(31);
-  const pick = (list: readonly number[]) => list[Math.floor(random() * list.length)]!;
-  const cols = room.rows[0]!.length * 2;
-  const ground: number[][] = [];
-  const decals: number[][] = [];
-  for (let sy = 0; sy < room.rows.length * 2; sy++) {
-    ground.push([]);
-    decals.push([]);
-    for (let sx = 0; sx < cols; sx++) {
-      const x = sx >> 1;
-      const y = sy >> 1;
-      const qx = (sx & 1) as 0 | 1;
-      const qy = (sy & 1) as 0 | 1;
-      const kind = at(x, y)!;
-      let tile: number;
-      if (kind === 'bridge') {
-        const part = at(x - 1, y) !== 'bridge' ? 'left' : at(x + 1, y) !== 'bridge' ? 'right' : x % 2 ? 'mid_a' : 'mid_b';
-        tile = tiles.bridge[part][qy * 2 + qx]!;
-      } else if (isAutotile(kind)) {
-        const set = tiles[kind as 'dirt'] as Record<Edge, number>;
-        tile = set[edgeAt(at, x, y, qx, qy)];
-      } else {
-        // Rìa hai loại cỏ xen kẽ ngẫu nhiên để không thành đường thẳng.
-        const beside = random() < 0.5 ? at(x + (qx ? 1 : -1), y) : at(x, y + (qy ? 1 : -1));
-        const blend = beside !== undefined && beside in MIXED && random() < 0.6;
-        tile = pick(tiles[(blend ? beside : kind) as 'grass']);
-      }
-      ground[sy]!.push(tile);
-
-      const roll = random();
-      const scatter = kind === 'needles' ? tiles.decal_forest : kind === 'grass' || kind === 'meadow' ? tiles.decal_grass : null;
-      decals[sy]!.push(scatter && roll < 0.07 ? pick(scatter) : -1);
-    }
-  }
-  return { ground, decals };
-}
-
-/** Dựng các lớp gạch của phòng; ô cản đường đã bật va chạm. */
+/**
+ * Dựng mặt đất của phòng: một tấm vẽ liền có mép tự nhiên, trên đó là cầu và cỏ lá vụn.
+ * Lớp gạch trả về không hiện hình, chỉ dùng cho va chạm.
+ */
 export function buildTerrain(scene: Phaser.Scene, room: Room): Phaser.Tilemaps.TilemapLayer {
-  const { ground, decals } = terrainLayers(room);
-  const add = (data: number[][], depth: number) => {
+  const key = `ground-${room.id}`;
+  paintGround(scene.textures, key, room);
+  scene.add.image(0, 0, key).setOrigin(0).setDepth(-10);
+
+  const add = (data: number[][]) => {
     const size = TERRAIN.tileSize;
     const map = scene.make.tilemap({ data, tileWidth: size, tileHeight: size });
     const tiles = map.addTilesetImage('terrain', 'terrain', size, size, 0, 0);
     const layer = tiles && map.createLayer(0, tiles, 0, 0);
     if (!layer) throw new Error(`Không dựng được mặt đất của ${room.id}`);
-    return layer.setDepth(depth);
+    return layer.setDepth(-9.5);
   };
-  add(decals, -9.5);
-  const layer = add(ground, -10);
+  add(terrainDetails(room));
   const half = TILE / TERRAIN.tileSize;
-  layer.forEachTile((tile) => {
-    const cell = room.legend[room.rows[Math.floor(tile.y / half)]![Math.floor(tile.x / half)]!]!;
-    if (cell.solid) tile.setCollision(true, true, true, true, false);
-  });
-  layer.calculateFacesWithin();
+  const cells = room.rows.flatMap((row) => Array.from({ length: half }, () => [...row].flatMap((ch) => Array<number>(half).fill(room.legend[ch]!.solid ? 1 : 0))));
+  const layer = add(cells).setVisible(false);
+  layer.setCollision(1);
   return layer;
 }
 
+/** Ô gạch 16 px nằm trên mặt đất: ván cầu, cỏ và lá rụng rải rác (-1 là trống). */
+export function terrainDetails(room: Room): number[][] {
+  const { tiles } = TERRAIN;
+  const at = (x: number, y: number) => room.legend[room.rows[y]?.[x] ?? '']?.tile;
+  const random = seeded(31);
+  const pick = (list: readonly number[]) => list[Math.floor(random() * list.length)]!;
+  return Array.from({ length: room.rows.length * 2 }, (_, sy) =>
+    Array.from({ length: room.rows[0]!.length * 2 }, (_, sx) => {
+      const x = sx >> 1;
+      const y = sy >> 1;
+      const kind = at(x, y);
+      if (kind === 'bridge') {
+        const part = at(x - 1, y) !== 'bridge' ? 'left' : at(x + 1, y) !== 'bridge' ? 'right' : x % 2 ? 'mid_a' : 'mid_b';
+        return tiles.bridge[part][(sy & 1) * 2 + (sx & 1)]!;
+      }
+      const scatter = kind === 'needles' ? tiles.decal_forest : kind === 'grass' || kind === 'meadow' ? tiles.decal_grass : null;
+      return scatter && random() < 0.07 ? pick(scatter) : -1;
+    }),
+  );
+}
+
 /** Trồng cây lên các ô rừng rậm. Ô sát lối đi phía trên chỉ trồng bụi thấp để không che nhân vật. */
-export function plantForest(scene: Phaser.Scene, room: Room): void {
+export function plantForest(scene: Phaser.Scene, room: Room): { image: Phaser.GameObjects.Image; pivot: { x: number; y: number } }[] {
+  const planted: { image: Phaser.GameObjects.Image; pivot: { x: number; y: number } }[] = [];
   const isForest = (x: number, y: number) => {
     const row = room.rows[y];
     return !row?.[x] || room.legend[row[x]!]!.tile === 'forest';
@@ -123,7 +105,9 @@ export function plantForest(scene: Phaser.Scene, room: Room): void {
       const footX = x * TILE + 10 + Math.floor(random() * 12);
       const footY = y * TILE + 18 + Math.floor(random() * 10);
       const { pivot } = PROP_FRAMES[name];
-      scene.add.image(footX, footY, propTexture(name)).setDisplayOrigin(pivot.x, pivot.y).setDepth(footY);
+      const image = scene.add.image(footX, footY, propTexture(name)).setDisplayOrigin(pivot.x, pivot.y).setDepth(footY);
+      planted.push({ image, pivot });
     }
   });
+  return planted;
 }

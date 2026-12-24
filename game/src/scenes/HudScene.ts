@@ -57,6 +57,9 @@ const MAP_CELL = 3;
 const MAP_COLORS: Record<string, ColorName> = {
   dirt: 'earth_2',
   water: 'water_2',
+  fall: 'water_3',
+  cliff: 'stone_2',
+  stairs: 'stone_4',
   forest: 'grass_0',
   needles: 'earth_1',
   bridge: 'wood_3',

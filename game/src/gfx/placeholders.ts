@@ -116,6 +116,56 @@ function createObjects(textures: Textures): void {
     pen.ellipse(14, 14, 12, 12, 'ink_1').ellipse(14, 14, 11, 11, 'brass_2').ellipse(14, 14, 9, 9, 'brass_0').ellipse(14, 14, 8, 8, 'water_3');
     for (let i = 0; i < 6; i++) pen.rect(10 + i, 15 - i, 2, 1, 'linen_3');
   });
+  makeTexture(textures, 'obj-fence', 34, 30, (pen) => {
+    pen.ellipse(17, 26, 16, 2, 'ink_1', 0.3);
+    for (const [y, top] of [[9, 'wood_3'], [17, 'wood_2']] as const) {
+      pen.rect(0, y, 34, 5, 'ink_1').rect(0, y + 1, 34, 3, 'wood_1').rect(0, y + 1, 34, 1, top);
+      for (let x = 3; x < 34; x += 9) pen.rect(x, y + 2, 4, 1, 'wood_2');
+    }
+    for (const x of [2, 18]) {
+      pen.rect(x, 3, 6, 24, 'ink_1').rect(x + 1, 4, 4, 22, 'wood_2').rect(x + 4, 4, 1, 22, 'wood_3').rect(x + 1, 4, 1, 22, 'wood_1');
+      pen.rect(x + 1, 4, 4, 2, 'wood_3');
+    }
+  });
+  makeTexture(textures, 'obj-logs', 44, 32, (pen) => {
+    pen.ellipse(22, 28, 20, 3, 'ink_1', 0.35);
+    const log = (cx: number, cy: number) => {
+      pen.radial(cx, cy, 6, (d) => (d < 1.2 ? 'wood_1' : d < 2.6 ? 'wood_3' : d < 3.4 ? 'wood_2' : d < 4.6 ? 'earth_4' : d < 5.8 ? 'ink_1' : undefined));
+    };
+    for (const cx of [8, 18, 28, 36]) log(cx, 23);
+    for (const cx of [13, 23, 32]) log(cx, 15);
+    for (const cx of [18, 28]) log(cx, 7);
+  });
+  makeTexture(textures, 'obj-reeds', 26, 34, (pen) => {
+    pen.ellipse(13, 30, 9, 2, 'ink_1', 0.25);
+    [[4, 15], [7, 22], [10, 18], [13, 27], [16, 20], [19, 24], [22, 14]].forEach(([x, tall], i) => {
+      pen.rect(x!, 31 - tall!, 1, tall!, i % 2 ? 'grass_2' : 'grass_1');
+      pen.rect(x! + (i % 2 ? 1 : -1), 31 - Math.floor(tall! * 0.6), 1, Math.floor(tall! * 0.5), 'grass_3');
+      if (i % 2) pen.rect(x! - 1, 31 - tall!, 3, 6, 'leather_1').rect(x! + 1, 31 - tall!, 1, 6, 'leather_3').rect(x!, 29 - tall!, 1, 2, 'grass_3');
+    });
+  });
+  // Cổng gỗ cài then chắn lối lên rừng sâu.
+  makeTexture(textures, 'obj-gate', 112, 84, (pen) => {
+    pen.ellipse(56, 80, 54, 4, 'ink_1', 0.35);
+    for (let i = 0; i < 9; i++) {
+      const x = 14 + i * 9 + (i > 4 ? 2 : 0);
+      pen.rect(x, 34 + (i % 2) * 2, 9, 46 - (i % 2) * 2, 'ink_1').rect(x + 1, 35 + (i % 2) * 2, 7, 44 - (i % 2) * 2, 'wood_1');
+      pen.rect(x + 6, 35 + (i % 2) * 2, 2, 44 - (i % 2) * 2, 'wood_2').rect(x + 1, 35 + (i % 2) * 2, 7, 1, 'wood_3').rect(x + 3, 48 + ((i * 7) % 16), 1, 9, 'wood_0');
+    }
+    for (const y of [43, 66]) pen.rect(13, y, 86, 7, 'ink_1').rect(13, y + 1, 86, 5, 'wood_2').rect(13, y + 1, 86, 1, 'wood_3');
+    pen.rect(38, 53, 36, 8, 'ink_1').rect(39, 54, 34, 6, 'wood_3').rect(39, 58, 34, 2, 'wood_2').rect(50, 53, 12, 8, 'ink_1').rect(51, 54, 10, 6, 'stone_3');
+    for (const x of [4, 96]) {
+      pen.rect(x, 14, 12, 67, 'ink_1').rect(x + 1, 15, 10, 65, 'wood_1').rect(x + 7, 15, 4, 65, 'wood_3').rect(x + 1, 15, 2, 65, 'wood_0');
+      pen.rect(x, 74, 12, 7, 'ink_1').rect(x + 1, 75, 10, 5, 'stone_2').rect(x + 6, 75, 5, 3, 'stone_4');
+    }
+    pen.rect(2, 20, 108, 9, 'ink_1').rect(3, 21, 106, 7, 'wood_2').rect(3, 21, 106, 2, 'wood_3').rect(3, 26, 106, 2, 'wood_0');
+    for (let row = 0; row < 12; row++) {
+      const half = 34 + row * 1.8;
+      pen.rect(Math.round(56 - half), 5 + row, Math.round(half * 2), 1, row > 10 ? 'ink_1' : 'brass_1');
+      for (let x = Math.round(56 - half); x < 56 + half; x += 3) pen.dot(x, 5 + row, row % 4 === 3 ? 'brass_0' : 'brass_2');
+    }
+    pen.rect(22, 3, 68, 3, 'ink_1').rect(23, 4, 66, 1, 'brass_3');
+  });
 }
 
 /** Tảng thịt còn xương. */

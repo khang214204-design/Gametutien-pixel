@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { computeLayout } from '../src/core/layout.ts';
-import { checkRoom, ROOMS, START_ROOM, type Room } from '../src/data/index.ts';
+import { checkRoom, OBJECT_TYPES, ROOMS, START_ROOM, type Room } from '../src/data/index.ts';
 import { edgeAt } from '../src/data/terrain.ts';
 
 test('mọi phòng hợp lệ', () => {
@@ -58,6 +58,22 @@ test('đường và nước tự nối mép đúng hướng', () => {
   assert.equal(edgeAt(at, 2, 2, 1, 1), 'center');
   const corner = (x: number, y: number) => (x === 0 && y === 0 ? 'grass' : 'dirt');
   assert.equal(edgeAt(corner, 1, 1, 0, 0), 'in_nw');
+});
+
+test('ở phòng mở đầu, mọi người, vật tương tác và quái đều đi tới được', () => {
+  const room = ROOMS[START_ROOM]!;
+  const taken = new Set(room.objects.filter((o) => OBJECT_TYPES[o.type]!.body.width >= 24).map((o) => `${o.x},${o.y}`));
+  const reached = new Set<string>();
+  const queue = [room.spawn as { x: number; y: number }];
+  for (let next = queue.pop(); next; next = queue.pop()) {
+    const { x, y } = next;
+    const key = `${x},${y}`;
+    if (reached.has(key) || taken.has(key) || room.legend[room.rows[y]?.[x] ?? '']?.solid !== false) continue;
+    reached.add(key);
+    queue.push({ x: x + 1, y }, { x: x - 1, y }, { x, y: y + 1 }, { x, y: y - 1 });
+  }
+  const near = ({ x, y }: { x: number; y: number }) => [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => reached.has(`${x + dx!},${y + dy!}`));
+  for (const spot of [...room.objects.filter((o) => o.interact), ...(room.enemies ?? [])]) assert.ok(near(spot), `${spot.type} (${spot.x},${spot.y})`);
 });
 
 test('phòng mở đầu có thật', () => {

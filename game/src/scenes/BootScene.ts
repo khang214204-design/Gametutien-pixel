@@ -5,6 +5,7 @@ import { view } from '../core/layout.ts';
 import { color } from '../data/index.ts';
 import { createEffectAnims, loadEffects } from '../gfx/effects.ts';
 import { composeHeroes, loadHeroLayers } from '../gfx/hero.ts';
+import { createNature } from '../gfx/nature.ts';
 import { createPlaceholders } from '../gfx/placeholders.ts';
 import { createProps, loadWorld } from '../gfx/world.ts';
 import { PixelText, wrapText } from '../ui/PixelText.ts';
@@ -47,6 +48,7 @@ export class BootScene extends Phaser.Scene {
     }
     createPlaceholders(this.textures);
     createProps(this.textures);
+    createNature(this.textures);
     composeHeroes(this.textures);
     createEffectAnims(this.anims);
     this.scene.start('Title');

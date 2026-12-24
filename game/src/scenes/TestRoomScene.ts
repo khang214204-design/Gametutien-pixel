@@ -24,7 +24,9 @@ import {
 } from '../data/index.ts';
 import { Enemy } from '../entities/Enemy.ts';
 import { FACING_VECTOR, Player } from '../entities/Player.ts';
+import { Ambience } from '../gfx/ambience.ts';
 import { playEffect } from '../gfx/effects.ts';
+import { groundField } from '../gfx/ground.ts';
 import { hasSwordArt } from '../gfx/hero.ts';
 import { LIGHT_SCALE, makeGlow, makeShadow, makeSunset, SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
 import { OBJECT_FOOT, TILE_INDEX } from '../gfx/placeholders.ts';
@@ -102,6 +104,7 @@ export class TestRoomScene extends Phaser.Scene {
   private room!: Room;
   private player!: Player;
   private walls!: Phaser.Tilemaps.TilemapLayer;
+  private ambience: Ambience | null = null;
   private props: Prop[] = [];
   private orbs: Orb[] = [];
   private enemies: Enemy[] = [];
@@ -136,9 +139,11 @@ export class TestRoomScene extends Phaser.Scene {
     this.near = null;
     this.talk = null;
 
-    this.buildTiles();
+    this.ambience = this.room.light === 'sunset' ? new Ambience(this) : null;
+    const rows = this.buildTiles();
     const solids = this.physics.add.staticGroup();
     for (const object of this.room.objects) this.buildProp(object, solids);
+    this.ambience?.dress(this.room, rows, this.props.map((prop) => prop.base));
 
     const spawn = footOf(this.room.spawn.x, this.room.spawn.y);
     this.player = new Player(this, spawn.x, spawn.y, this.room.spawn.facing, PLAYER, {
@@ -158,6 +163,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.physics.add.collider(this.player.feet, this.walls);
     this.physics.add.collider(this.player.feet, solids);
     for (const spot of this.room.enemies ?? []) this.buildEnemy(spot, solids);
+    for (const image of [this.player.sprite, ...this.enemies.map((enemy) => enemy.sprite)]) this.ambience?.addRim(image);
 
     this.prompt = this.add.image(0, 0, 'ui-prompt').setDepth(FX_DEPTH + 10).setVisible(false);
     this.questMark = this.add.image(0, 0, 'ui-quest-available').setDepth(FX_DEPTH + 9).setVisible(false);
@@ -184,6 +190,7 @@ export class TestRoomScene extends Phaser.Scene {
       if (this.freezeMs <= 0) this.physics.resume();
       return;
     }
+    this.ambience?.update(dt, this.bubble.visible);
     this.player.update(dt, this.controls.state);
     const target = { x: this.player.footX, y: this.player.footY };
     for (const enemy of this.enemies) enemy.update(dt, target, this.player.alive);
@@ -197,6 +204,7 @@ export class TestRoomScene extends Phaser.Scene {
   private afterPhysics(): void {
     this.player.syncSprite();
     for (const enemy of this.enemies) enemy.syncSprite();
+    this.ambience?.syncRims();
     this.bubble.place();
   }
 
@@ -225,15 +233,18 @@ export class TestRoomScene extends Phaser.Scene {
     return this.isWall(x, y) && this.room.legend[this.room.rows[y]?.[x] ?? '']?.tile !== 'water';
   }
 
-  private buildTiles(): void {
+  /** Trả về các hàng ô đã vẽ, kể cả phần thêm dưới mép phòng. */
+  private buildTiles(): string[] {
     // Hàng cuối luôn là rừng hoặc tường nên lặp lại là liền cảnh.
     const rows = [...this.room.rows, ...Array<string>(EXTRA_ROWS).fill(this.room.rows.at(-1)!)];
     if (this.room.terrain) {
       const shown = { ...this.room, rows };
       this.walls = buildTerrain(this, shown);
-      plantForest(this, shown);
-      this.addSunset(rows.length);
-      return;
+      for (const { image, pivot } of plantForest(this, shown)) this.ambience?.sway(image, pivot);
+      // Nắng vàng phủ dày lên nước thì thành màu bùn nên phủ mỏng thôi.
+      const { inside } = groundField(shown);
+      this.addSunset(rows.length, (x, y) => (inside('water', x, y) > 0.5 ? 0.35 : 1));
+      return rows;
     }
     const data = rows.map((row, y) =>
       [...row].map((ch, x) => {
@@ -259,12 +270,13 @@ export class TestRoomScene extends Phaser.Scene {
         if (TILE_INDEX.wallFace.includes(index)) shade.fillRect(x * TILE, (y + 1) * TILE, TILE, 6);
       });
     });
+    return rows;
   }
 
-  private addSunset(rows: number): void {
+  private addSunset(rows: number, strength?: (x: number, y: number) => number): void {
     if (this.room.light !== 'sunset') return;
     const key = `light-${this.room.id}`;
-    makeSunset(this.textures, key, this.room.rows[0]!.length, rows);
+    makeSunset(this.textures, key, this.room.rows[0]!.length, rows, strength);
     this.add.image(0, 0, key).setOrigin(0).setScale(LIGHT_SCALE).setDepth(-9);
   }
 
@@ -294,16 +306,21 @@ export class TestRoomScene extends Phaser.Scene {
       const origin = shadowPivot(pivot);
       this.add.image(foot.x, foot.y, key).setDisplayOrigin(origin.x, origin.y).setAlpha(SHADOW_ALPHA).setDepth(-8);
     }
+    if (type.frames) this.ambience?.addRim(image);
+    else this.ambience?.sway(image, pivot);
+    for (const [x, up] of type.windows ?? []) this.addGlow(foot.x + x!, foot.y - up!, 26);
+    if (type.smoke) this.ambience?.addSmoke(foot.x + type.smoke[0]!, foot.y - type.smoke[1]!);
     if (type.glowHeight !== undefined) this.addGlow(foot.x + (type.glowX ?? 0), foot.y - type.glowHeight);
     const { width, height } = type.body;
     const base = new Phaser.Geom.Rectangle(foot.x - width / 2, foot.y - height + 2, width, height);
-    solids.add(this.add.zone(base.centerX, base.centerY, width, height));
+    if (width > 0) solids.add(this.add.zone(base.centerX, base.centerY, width, height));
     this.props.push({ type, interact: object.interact, image, base, homeX: foot.x, footY: foot.y });
   }
 
-  private addGlow(x: number, y: number): void {
-    makeGlow(this.textures, 'fx-glow', 56);
-    const glow = this.add.image(x, y, 'fx-glow').setBlendMode(Phaser.BlendModes.ADD).setDepth(FX_DEPTH - 1);
+  private addGlow(x: number, y: number, radius = 56): void {
+    const key = `fx-glow-${radius}`;
+    makeGlow(this.textures, key, radius);
+    const glow = this.add.image(x, y, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(FX_DEPTH - 1);
     // Lửa đèn chập chờn nhẹ, mỗi đèn một nhịp.
     this.tweens.add({ targets: glow, alpha: 0.78, duration: 900 + ((x * 7) % 400), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
   }
