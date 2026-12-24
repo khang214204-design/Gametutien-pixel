@@ -1,8 +1,19 @@
 {
   "dao_san": { "name": "Dao săn cũ", "texture": "prop-hunting_knife", "about": "Đồ nghề của Lâm Thanh." },
-  "thit_soi": { "name": "Thịt sói", "texture": "item-thit_soi", "about": "Đem về cho Mộc Sinh." },
-  "sach_tho_nap": { "name": "Sách thổ nạp cũ", "texture": "prop-book", "about": "Dạy thổ nạp luyện khí." },
-  "nhan_khoa": { "name": "Nhẫn trữ vật", "texture": "prop-ring", "about": "Chưa đủ cảnh giới để mở." },
+  "bang_vai": { "name": "Băng vải", "texture": "prop-bandage", "about": "Hồi 35 máu.", "restoreHp": 35 },
   "thuoc_hoi_khi": { "name": "Thuốc hồi khí", "texture": "prop-qi_bottle", "about": "Hồi 30 linh lực.", "restoreQi": 30 },
-  "bang_vai": { "name": "Băng vải", "texture": "prop-bandage", "about": "Hồi 35 máu.", "restoreHp": 35 }
+  "nhan_khoa": { "name": "Nhẫn trữ vật", "texture": "prop-ring", "about": "Chưa đủ cảnh giới để mở.", "later": {"after": "C1-10/mo_nhan", "about": "Đã mở, giờ trống không."},
+    "open": { "quest": "C1-10", "mark": "mo_nhan", "lines": [
+      "Cấm chế trên nhẫn tan ra như sương. Bên trong có ít linh thạch, một mảnh ngọc và một tàn quyển cháy sém.",
+      "Tàn quyển: Thế nhân chỉ biết thập tầng viên mãn, vội đúc đạo cơ mà bỏ hai mạch cuối.",
+      "Hệ thống: Tàn quyển Thập Nhị Chu Thiên. Mười hai đường vận khí khớp với vết khắc trong rừng.",
+      "Lâm Thanh: Vậy là trên tầng mười vẫn còn hai bước nữa. Tiền bối đã dừng lại ở đó sao?"
+    ] }
+  },
+  "tan_quyen": { "name": "Tàn quyển Chu Thiên", "texture": "prop-burnt_scroll", "about": "Ghi đường vận khí tầng 11, 12." },
+  "ngoc_ho_mach": { "name": "Mảnh ngọc hộ mạch", "texture": "prop-jade_shard", "about": "Phẩm lục. Giữ ấm kinh mạch." },
+  "sach_tho_nap": { "name": "Sách thổ nạp cũ", "texture": "prop-book", "about": "Dạy thổ nạp luyện khí." },
+  "ban_do": { "name": "Bản đồ thô", "texture": "prop-rough_map", "about": "Mộc Sinh vẽ đường lên rừng." },
+  "thit_soi": { "name": "Thịt sói", "texture": "item-thit_soi", "about": "Đem về cho Mộc Sinh." },
+  "la_thuoc": { "name": "Lá thuốc", "texture": "prop-herb_leaf", "about": "Đem về cho Tiểu Vân." }
 }

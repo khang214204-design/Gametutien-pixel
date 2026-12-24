@@ -11,7 +11,9 @@ import questsJson from './quests.json' with { type: 'json' };
 import biaLangJson from './rooms/bia_lang.json' with { type: 'json' };
 import hangTanTuJson from './rooms/hang_tan_tu.json' with { type: 'json' };
 import phongThuJson from './rooms/phong_thu.json' with { type: 'json' };
+import rungBienGioiJson from './rooms/rung_bien_gioi.json' with { type: 'json' };
 import rungNgoaiJson from './rooms/rung_ngoai.json' with { type: 'json' };
+import shopsJson from './shops.json' with { type: 'json' };
 import soundsJson from './sounds.json' with { type: 'json' };
 
 export type Facing = 'down' | 'up' | 'right' | 'left';
@@ -60,6 +62,8 @@ export type Interaction = {
     }
   /** Giữ nút để thiền: mỗi giây nhận `perSec` linh khí, cả điểm có `pool`. */
   | { action: 'meditate'; spot: string; perSec: number; pool: number }
+  /** Hái một món cho nhiệm vụ thu thập đang làm; `id` là dấu ghi vào sổ, mỗi chỗ một dấu riêng, hái rồi thì vật biến mất. */
+  | { action: 'gather'; quest: QuestId; id: string }
 );
 
 /** Chưa mở, chưa nhận, đang làm, đủ đồ để trả, đã trả. */
@@ -82,16 +86,16 @@ export interface Reward {
 
 interface QuestBase {
   name: string;
-  /** Nhiệm vụ phải xong trước. */
-  requires?: QuestId;
+  /** Nhiệm vụ phải xong trước; nhiều nhiệm vụ thì phải xong hết. */
+  requires?: QuestId | QuestId[];
   reward: Reward;
 }
 
-/** Việc có người giao: đem về đủ `count` món `item`; mỗi quái `dropFrom` bị hạ rơi một món. */
+/** Việc có người giao: đem về đủ `count` món `item`. Mỗi quái `dropFrom` bị hạ rơi một món; không có thì đi hái (`gather`). */
 export interface CollectQuest extends QuestBase {
   /** Tên người giao, dùng trong dòng nhắc việc. */
   giver: string;
-  collect: { item: ItemId; count: number; dropFrom: EnemyId };
+  collect: { item: ItemId; count: number; dropFrom?: EnemyId };
   lines: Record<QuestState, string[]>;
 }
 
@@ -99,9 +103,11 @@ export interface CollectQuest extends QuestBase {
 export interface StoryQuest extends QuestBase {
   /** Các dấu trong cùng một bước làm theo thứ tự nào cũng được. */
   steps: { goal: string; marks: string[] }[];
-  /** Món nhận được khi xong một dấu. */
-  finds?: Partial<Record<string, ItemId>>;
-  /** Tầng phải đạt; đột phá tới đó thì bước hiện tại tự xong. */
+  /** Phần nhận được ngay khi xong một dấu. */
+  gains?: Partial<Record<string, Reward>>;
+  /** Lời nhân vật chính tự nói lúc nhiệm vụ bắt đầu. */
+  intro?: string[];
+  /** Tầng phải đạt: có một dấu tên `tang_<tier>`, tới lượt mà đã đủ tầng thì tự xong. */
   tier?: number;
 }
 
@@ -112,12 +118,17 @@ export interface DebtQuest extends QuestBase {
   debt: number;
   /** Thưởng thêm khi trả hết nợ, dù trả ngay hay trả sau. */
   paidReward: Reward;
+  /** Cửa hàng của chủ nợ, mở sau khi đã nói xong chuyện nợ. */
+  shop?: ShopId;
   lines: Record<'locked' | 'available' | 'pay' | 'defer' | 'owing' | 'settle' | 'done', string[]>;
 }
 /** Dấu ghi lại lựa chọn với món nợ, ví dụ "C1-05/khat". */
 export const DEBT_MARKS = { pay: 'tra', defer: 'khat' } as const;
 
 export type Quest = CollectQuest | StoryQuest | DebtQuest;
+/** Dấu của việc đạt tới tầng yêu cầu. */
+export const tierMark = (tier: number): string => `tang_${tier}`;
+export const requirementsOf = ({ requires = [] }: Quest): QuestId[] => (Array.isArray(requires) ? requires : [requires]);
 export const isStory = (quest: Quest): quest is StoryQuest => 'steps' in quest;
 export const isCollect = (quest: Quest): quest is CollectQuest => 'collect' in quest;
 export const isDebt = (quest: Quest): quest is DebtQuest => 'debt' in quest;
@@ -201,10 +212,21 @@ export interface ItemData {
   restoreQi?: number;
   /** Dùng thì hồi chừng này máu. */
   restoreHp?: number;
+  /** Mở ra từ túi đồ khi nhiệm vụ cốt truyện tới lượt việc này. */
+  open?: { quest: QuestId; mark: string; lines: string[] };
+  /** Mô tả đổi khi có dấu này. */
+  later?: { after: Flag; about: string };
 }
-export const ITEMS: Record<ItemId, ItemData> = itemsJson;
+export const ITEMS = itemsJson as Record<ItemId, ItemData>;
 export type QuestId = keyof typeof questsJson;
 export const QUESTS = questsJson as Record<QuestId, Quest>;
+export type ShopId = keyof typeof shopsJson;
+export interface Shop {
+  name: string;
+  /** Giá tính bằng linh thạch (docs/DAC_TA_CHUONG_1.md, mục 6). */
+  sells: { item: ItemId; price: number }[];
+}
+export const SHOPS = shopsJson as Record<ShopId, Shop>;
 /** Linh khí cần cho tầng 1 đến 10 và chỉ số tăng mỗi tầng (docs/DAC_TA_CHUONG_1.md, mục 4 và 5). */
 export const CULTIVATION = cultivationJson;
 
@@ -304,6 +326,12 @@ function checkInteraction(interact: Interaction): string[] {
     case 'meditate':
       if (interact.perSec <= 0 || interact.pool < 0) errors.push('lượng linh khí sai');
       break;
+    case 'gather': {
+      known(interact.quest);
+      const quest = QUESTS[interact.quest];
+      if (quest && (!isCollect(quest) || quest.collect.dropFrom !== undefined)) errors.push(`"${interact.quest}" không phải việc đi hái`);
+      break;
+    }
     default:
       known(interact.after?.quest);
       if (interact.lines.length === 0 || interact.after?.lines.length === 0) errors.push('thiếu lời thoại');
@@ -314,24 +342,26 @@ function checkInteraction(interact: Interaction): string[] {
 /** Trả về danh sách lỗi của một nhiệm vụ; rỗng nghĩa là hợp lệ. */
 export function checkQuest(quest: Quest): string[] {
   const errors: string[] = [];
-  if (quest.requires !== undefined && !(quest.requires in QUESTS)) errors.push(`nhiệm vụ lạ "${quest.requires}"`);
+  for (const id of requirementsOf(quest)) if (!(id in QUESTS)) errors.push(`nhiệm vụ lạ "${id}"`);
   const items = [...Object.keys(quest.reward.items ?? {})];
   if (isStory(quest)) {
     const marks = quest.steps.flatMap((step) => step.marks);
     if (marks.length === 0 || quest.steps.some((step) => step.marks.length === 0)) errors.push('có bước trống');
     if (new Set(marks).size !== marks.length) errors.push('trùng dấu');
-    for (const [mark, item] of Object.entries(quest.finds ?? {})) {
+    for (const [mark, gain] of Object.entries(quest.gains ?? {})) {
       if (!marks.includes(mark)) errors.push(`dấu lạ "${mark}"`);
-      items.push(item!);
+      items.push(...Object.keys(gain?.items ?? {}));
     }
+    if (quest.tier !== undefined && !marks.includes(tierMark(quest.tier))) errors.push(`thiếu dấu "${tierMark(quest.tier)}"`);
   } else if (isDebt(quest)) {
     items.push(...Object.keys(quest.paidReward.items ?? {}));
+    if (quest.shop !== undefined && !(quest.shop in SHOPS)) errors.push(`cửa hàng lạ "${quest.shop}"`);
     if (!Number.isInteger(quest.debt) || quest.debt < 1) errors.push(`số nợ sai: ${quest.debt}`);
     for (const [name, lines] of Object.entries(quest.lines)) if (lines.length === 0) errors.push(`thiếu lời thoại "${name}"`);
   } else {
     const { item, count, dropFrom } = quest.collect;
     items.push(item);
-    if (!(dropFrom in ENEMIES)) errors.push(`quái lạ "${dropFrom}"`);
+    if (dropFrom !== undefined && !(dropFrom in ENEMIES)) errors.push(`quái lạ "${dropFrom}"`);
     if (!Number.isInteger(count) || count < 1) errors.push(`số lượng sai: ${count}`);
     for (const state of QUEST_STATES) if (!quest.lines[state]?.length) errors.push(`thiếu lời thoại "${state}"`);
   }
@@ -342,6 +372,13 @@ export function checkQuest(quest: Quest): string[] {
 for (const [id, quest] of Object.entries(QUESTS)) {
   const errors = checkQuest(quest);
   if (errors.length > 0) throw new Error(`Nhiệm vụ ${id} lỗi: ${errors.join('; ')}`);
+}
+
+for (const [id, { open, later }] of Object.entries(ITEMS)) {
+  for (const flag of [open && `${open.quest}/${open.mark}`, later?.after]) if (flag !== undefined && !isFlag(flag)) throw new Error(`Vật phẩm ${id} lỗi: dấu lạ "${flag}"`);
+}
+for (const [id, { sells }] of Object.entries(SHOPS)) {
+  for (const { item, price } of sells) if (!(item in ITEMS) || !Number.isInteger(price) || price < 1) throw new Error(`Cửa hàng ${id} lỗi: ${item} giá ${price}`);
 }
 
 function loadRoom(raw: unknown): Room {
@@ -355,6 +392,7 @@ export const ROOMS: Record<string, Room> = {
   rung_ngoai: loadRoom(rungNgoaiJson),
   hang_tan_tu: loadRoom(hangTanTuJson),
   bia_lang: loadRoom(biaLangJson),
+  rung_bien_gioi: loadRoom(rungBienGioiJson),
   phong_thu: loadRoom(phongThuJson),
 };
 /** Phòng tỉnh lại sau cảnh mở đầu. */
@@ -367,4 +405,7 @@ export const QUEST_ROOMS: Record<QuestId, string> = {
   'C1-04': 'hang_tan_tu',
   'C1-05': 'bia_lang',
   'C1-06': 'bia_lang',
+  'C1-07': 'bia_lang',
+  'C1-09': 'bia_lang',
+  'C1-10': 'bia_lang',
 };

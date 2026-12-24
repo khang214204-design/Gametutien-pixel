@@ -15,6 +15,9 @@ const POSE: Record<State, EnemyPose> = {
   dead: 'death',
 };
 const DEATH_MS = 700;
+/** Vướng gốc cây, tảng đá: đi vòng sang một bên chừng này rồi mới đuổi tiếp. */
+const DETOUR_MS = 500;
+const STUCK_MS = 160;
 
 export interface EnemyHooks {
   /** Bắt đầu gồng người báo đòn. */
@@ -45,6 +48,11 @@ export class Enemy {
   private pushMs = 0;
   private push: Vec = { x: 0, y: 0 };
   private flashMs = 0;
+  private stuckMs = 0;
+  private detourMs = 0;
+  private detourSide = 1;
+  private last: Vec;
+  private lungeFrom: Vec = { x: 0, y: 0 };
   private readonly home: Vec;
   private readonly hooks: EnemyHooks;
 
@@ -60,6 +68,7 @@ export class Enemy {
     this.data = data;
     this.hooks = hooks;
     this.home = { x: footX, y: footY };
+    this.last = { x: footX, y: footY };
     this.hp = data.maxHp;
     this.feet = scene.add.zone(footX, footY, data.body.width, data.body.height);
     scene.physics.add.existing(this.feet);
@@ -92,6 +101,8 @@ export class Enemy {
     const toTarget = { x: target.x - this.feet.x, y: target.y - this.feet.y };
     const distance = Math.hypot(toTarget.x, toTarget.y);
     const fromHome = Math.hypot(this.home.x - this.feet.x, this.home.y - this.feet.y);
+    const moved = Math.hypot(this.feet.x - this.last.x, this.feet.y - this.last.y);
+    this.last = { x: this.feet.x, y: this.feet.y };
 
     switch (this.state) {
       case 'idle':
@@ -99,16 +110,28 @@ export class Enemy {
         break;
       case 'chase':
         if (!targetAlive || fromHome > data.leashRange) this.enter('return');
-        else if (distance < data.attackRange) {
+        else if (this.detourMs > 0) {
+          this.detourMs -= dt;
+          const side = { x: -toTarget.y * this.detourSide + toTarget.x * 0.3, y: toTarget.x * this.detourSide + toTarget.y * 0.3 };
+          this.moveBy(side, Math.hypot(side.x, side.y), data.moveSpeed);
+        } else if (distance < data.attackRange) {
           this.face(toTarget);
           this.enter('telegraph');
           this.hooks.onWarn();
-        } else this.moveBy(toTarget, distance, data.moveSpeed);
+        } else {
+          this.moveBy(toTarget, distance, data.moveSpeed);
+          const stuck = this.pushMs <= 0 && moved < (data.moveSpeed * dt) / 4000;
+          this.stuckMs = stuck ? this.stuckMs + dt : 0;
+          if (this.stuckMs > STUCK_MS) this.detour();
+        }
         break;
       case 'telegraph':
         // Chốt hướng lao từ lúc báo đòn để người chơi né được.
         if (this.stateMs <= dt) this.lungeDir = distance > 0 ? { x: toTarget.x / distance, y: toTarget.y / distance } : { x: 1, y: 0 };
-        if (this.stateMs >= data.telegraphMs) this.enter('attack');
+        if (this.stateMs >= data.telegraphMs) {
+          this.lungeFrom = { x: this.feet.x, y: this.feet.y };
+          this.enter('attack');
+        }
         break;
       case 'attack':
         this.body.setVelocity(this.lungeDir.x * data.lunge.speed, this.lungeDir.y * data.lunge.speed);
@@ -116,7 +139,12 @@ export class Enemy {
         if (this.hooks.onBite(this, this.lungeDir)) {
           this.body.setVelocity(0, 0);
           this.enter('rest');
-        } else if (this.stateMs >= data.lunge.durationMs) this.enter('rest');
+        } else if (this.stateMs >= data.lunge.durationMs) {
+          // Lao mà gần như không nhích được là đang húc vào vật cản.
+          const went = Math.hypot(this.feet.x - this.lungeFrom.x, this.feet.y - this.lungeFrom.y);
+          if (went < (data.lunge.speed * data.lunge.durationMs) / 3000) this.detour();
+          this.enter('rest');
+        }
         break;
       case 'rest':
         if (this.stateMs >= data.restMs) this.enter('chase');
@@ -155,6 +183,8 @@ export class Enemy {
     if (this.cleared) return;
     this.hp = this.data.maxHp;
     this.pushMs = 0;
+    this.stuckMs = 0;
+    this.detourMs = 0;
     this.body.reset(this.home.x, this.home.y);
     this.enter('idle');
   }
@@ -167,6 +197,13 @@ export class Enemy {
     else this.sprite.clearTint();
     const gone = this.state === 'dead' ? Math.min(1, Math.max(0, (this.stateMs - DEATH_MS) / 300)) : 0;
     this.sprite.setAlpha(1 - gone);
+  }
+
+  /** Lần sau đuổi thì vòng sang bên; mỗi lần vướng lại đổi bên. */
+  private detour(): void {
+    this.detourSide = -this.detourSide;
+    this.detourMs = DETOUR_MS;
+    this.stuckMs = 0;
   }
 
   private moveBy(dir: Vec, length: number, speed: number): void {

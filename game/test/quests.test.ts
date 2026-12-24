@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { realmName, statsAt } from '../src/core/cultivation.ts';
 import { QuestLog } from '../src/core/QuestLog.ts';
-import { nextRoom, roomFor } from '../src/core/route.ts';
+import { nextRoom, roomFor, roomWithQi } from '../src/core/route.ts';
 import {
-  checkQuest, checkRoom, CULTIVATION, interactionsOf, isCollect, isStory, PLAYER, QUEST_ROOMS, QUESTS, ROOMS, type CollectQuest, type QuestId, type Room,
+  checkQuest, checkRoom, CULTIVATION, interactionsOf, isCollect, isStory, ITEMS, PLAYER, QUEST_ROOMS, QUESTS, ROOMS, type CollectQuest, type QuestId, type Room,
 } from '../src/data/index.ts';
 
 const HUNT = 'C1-06';
@@ -99,6 +99,100 @@ test('món nợ cũ: trả ngay, hoặc khất rồi trả sau', () => {
   assert.deepEqual([poor.linhThach, poor.uyTin, poor.count('bang_vai'), poor.owed(DEBT)], [10, 1, 2, 0]);
 });
 
+test('thuốc cho người: hái đủ hai lá, mỗi chỗ một lần, làm song song với việc săn sói', () => {
+  const HERBS = 'C1-07';
+  const log = new QuestLog();
+  log.skipTo(HUNT);
+  assert.ok(!log.gather(HERBS, 'a'));
+  assert.ok(log.accept(HUNT) && log.accept(HERBS));
+  // Nhận cả hai thì sói vẫn rơi thịt và lá vẫn hái được.
+  assert.deepEqual(log.wanted.map(({ item }) => item), ['thit_soi', 'la_thuoc']);
+  assert.ok(log.gather(HERBS, 'a'));
+  assert.ok(!log.gather(HERBS, 'a'));
+  assert.ok(log.gather(HERBS, 'b'));
+  // Đủ rồi thì thôi, để cây lại.
+  assert.ok(!log.gather(HERBS, 'c') && !log.has('c'));
+  assert.deepEqual(log.wanted.map(({ item }) => item), ['thit_soi']);
+  assert.equal(log.trackerOf(HERBS)?.goal, 'Về gặp Tiểu Vân');
+  const { linhKhi } = log;
+  assert.deepEqual(log.turnIn(HERBS), { done: [HERBS], started: [] });
+  assert.deepEqual([log.linhKhi - linhKhi, log.count('la_thuoc'), log.count('thuoc_hoi_khi')], [20, 0, 2]);
+});
+
+test('chuẩn bị lên rừng: chỉ bắt đầu khi xong cả ba việc trong làng', () => {
+  const log = new QuestLog();
+  log.skipTo(HUNT);
+  for (const [id, item, count] of [[HUNT, 'thit_soi', 3], ['C1-07', 'la_thuoc', 2]] as const) {
+    log.accept(id);
+    log.addItem(item, count);
+    log.turnIn(id);
+  }
+  assert.equal(log.state('C1-09'), 'active');
+  // Còn chuyện nợ chưa nói tới thì chưa.
+  const early = new QuestLog();
+  early.skipTo('C1-05');
+  early.accept(HUNT);
+  early.addItem('thit_soi', 3);
+  assert.deepEqual(early.turnIn(HUNT)?.started, []);
+  assert.equal(early.state('C1-09'), 'locked');
+
+  assert.equal(log.mark('C1-09', 'ba_tu'), null);
+  log.mark('C1-09', 'moc_sinh');
+  log.mark('C1-09', 'a_nghi');
+  assert.deepEqual([log.count('ban_do'), log.count('bang_vai')], [1, 3]);
+  assert.deepEqual(log.mark('C1-09', 'ba_tu'), { done: ['C1-09'], started: ['C1-10'] });
+});
+
+/** Hút cạn một phòng và đột phá mỗi khi đủ, như người chơi giữ nút thiền. */
+function drain(log: QuestLog, room: Room): void {
+  for (const use of room.objects.flatMap(interactionsOf)) {
+    if (use.action !== 'meditate') continue;
+    while (log.absorb(use.spot, use.perSec, use.pool) > 0) while (log.breakThrough());
+  }
+}
+
+test('dấu vết tán tu: linh khí trong rừng đủ lên tầng 10, rồi mở nhẫn', () => {
+  const forest = ROOMS.rung_bien_gioi!;
+  const log = new QuestLog();
+  log.skipTo('C1-10');
+  const { linhThach } = log;
+  log.mark('C1-10', 'vao_rung');
+  // Chưa từng thiền ở làng vẫn phải đủ, nếu không sẽ kẹt.
+  assert.ok(log.tier < 10);
+  for (const mark of ['dau_1', 'dau_2', 'dau_3']) log.mark('C1-10', mark);
+  assert.equal(log.tracker?.goal, 'Tìm dấu vết trong rừng 3/4');
+  assert.equal(log.mark('C1-10', 'mo_nhan'), null);
+  drain(log, forest);
+  assert.equal(log.tier, 10);
+  // Đã tới tầng 10 trước khi xem hết dấu vết thì bước thiền tự xong.
+  log.mark('C1-10', 'ruong');
+  assert.deepEqual(log.pending('C1-10'), ['mo_nhan']);
+  assert.equal(log.linhThach - linhThach, 40);
+  assert.deepEqual(log.mark('C1-10', 'mo_nhan'), { done: ['C1-10'], started: [] });
+  assert.deepEqual([log.linhThach - linhThach, log.count('tan_quyen'), log.count('ngoc_ho_mach')], [100, 1, 1]);
+  assert.equal(log.breakThrough(), null);
+
+  // Xem hết dấu vết trước rồi mới lên tầng 10 cũng được.
+  const other = new QuestLog();
+  other.skipTo('C1-10');
+  for (const mark of ['vao_rung', 'dau_1', 'dau_2', 'dau_3', 'ruong']) other.mark('C1-10', mark);
+  assert.deepEqual(other.pending('C1-10'), ['tang_10']);
+  assert.equal(roomWithQi('hang_tan_tu', (spot, pool) => other.hasQiAt(spot, pool)), 'hang_tan_tu');
+  drain(other, forest);
+  assert.deepEqual(other.pending('C1-10'), ['mo_nhan']);
+  assert.equal(roomWithQi('rung_bien_gioi', (spot) => spot === 'lang'), 'bia_lang');
+  assert.equal(roomWithQi('rung_bien_gioi', () => false), null);
+});
+
+test('cửa hàng A Nghi: đủ tiền mới mua được', () => {
+  const log = new QuestLog();
+  log.linhThach = 44;
+  assert.ok(log.buy('a_nghi', 'bang_vai'));
+  assert.ok(!log.buy('a_nghi', 'thuoc_hoi_khi'));
+  assert.ok(!log.buy('a_nghi', 'dao_san'));
+  assert.deepEqual([log.linhThach, log.count('bang_vai'), log.count('thuoc_hoi_khi')], [24, 1, 0]);
+});
+
 test('chỉ số theo tầng khớp bảng trong đặc tả', () => {
   assert.equal(realmName(0), 'Phàm nhân');
   assert.equal(realmName(1), 'Luyện Khí tầng 1');
@@ -118,8 +212,9 @@ test('vào thẳng từng đoạn khi chơi thử', () => {
 
 test('mọi việc đều có chỗ làm và có đường đi tới', () => {
   for (const [id, quest] of Object.entries(QUESTS)) {
-    // Bảng hệ thống và đột phá không gắn với vật nào trong phòng.
-    const marks = isStory(quest) ? quest.steps.flatMap((s) => s.marks).filter((m) => !['he_thong', 'tang_1'].includes(m)).map((m) => `${id}/${m}`) : [id];
+    // Bảng hệ thống, đột phá và đồ mở trong túi không gắn với vật nào trong phòng.
+    const inBag = Object.values(ITEMS).flatMap(({ open }) => (open?.quest === id ? [open.mark] : []));
+    const marks = isStory(quest) ? quest.steps.flatMap((s) => s.marks).filter((m) => !['he_thong', `tang_${quest.tier}`, ...inBag].includes(m)).map((m) => `${id}/${m}`) : [id];
     for (const flag of marks) {
       const room = roomFor(flag);
       assert.ok(room, flag);
@@ -130,13 +225,19 @@ test('mọi việc đều có chỗ làm và có đường đi tới', () => {
   assert.equal(nextRoom('bia_lang', 'bia_lang'), null);
 });
 
-test('mỗi nhiệm vụ hợp lệ, có người giao và đủ quái để làm xong', () => {
+test('mỗi nhiệm vụ hợp lệ, có người giao và đủ quái hoặc chỗ hái để làm xong', () => {
   for (const [id, quest] of Object.entries(QUESTS)) {
     assert.deepEqual(checkQuest(quest), [], id);
     if (isStory(quest)) continue;
     const givers = Object.values(ROOMS).flatMap((room) => room.objects).flatMap(interactionsOf).filter((i) => i.action === 'quest' && i.quest === id);
     assert.equal(givers.length, 1, id);
     if (!isCollect(quest)) continue;
+    if (quest.collect.dropFrom === undefined) {
+      const spots = Object.values(ROOMS).flatMap((room) => room.objects).flatMap(interactionsOf).flatMap((i) => (i.action === 'gather' && i.quest === id ? [i.id] : []));
+      assert.equal(new Set(spots).size, spots.length, id);
+      assert.ok(spots.length >= quest.collect.count, id);
+      continue;
+    }
     // Quái đã rơi đồ thì không xuất hiện lại nên phải có sẵn đủ số.
     const prey = Object.values(ROOMS).flatMap((room) => room.enemies ?? []).filter((e) => e.type === quest.collect.dropFrom);
     assert.ok(prey.length >= quest.collect.count, id);

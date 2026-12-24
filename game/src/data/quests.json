@@ -16,7 +16,7 @@
       { "goal": "An táng hài cốt", "marks": ["an_tang"] },
       { "goal": "Nhặt di vật", "marks": ["sach", "nhan"] }
     ],
-    "finds": { "sach": "sach_tho_nap", "nhan": "nhan_khoa" },
+    "gains": { "sach": { "items": { "sach_tho_nap": 1 } }, "nhan": { "items": { "nhan_khoa": 1 } } },
     "reward": { "note": "Đã biết cách ngồi thiền" }
   },
   "C1-03": {
@@ -47,6 +47,7 @@
     "debt": 30,
     "reward": { "items": { "bang_vai": 2 }, "note": "+2 Băng vải" },
     "paidReward": { "uyTin": 1 },
+    "shop": "a_nghi",
     "lines": {
       "locked": ["A Nghi: Thanh đấy à? Cả làng nghe nói đêm qua ngươi không về. Qua gặp Bà Từ trước đi."],
       "available": [
@@ -56,9 +57,9 @@
       ],
       "pay": ["A Nghi: Ba mươi, đủ cả, gạch sổ! Hai cuộn băng vải này biếu ngươi, làm ăn phải có qua có lại."],
       "defer": ["A Nghi: Khất thì khất, ta không tính lãi. Cầm hai cuộn băng vải này, ngươi mà què thì ai săn thú trả nợ ta."],
-      "owing": ["A Nghi: Ba mươi linh thạch, ta chưa quên đâu. Có thì đem qua, chưa có thì thôi."],
+      "owing": ["A Nghi: Ba mươi linh thạch, ta chưa quên đâu. Nhưng mua hàng thì cứ mua."],
       "settle": ["A Nghi: Đủ ba mươi. Người ta khất ta toàn trốn, ngươi thì tự đem tới. Được lắm."],
-      "done": ["A Nghi: Sổ sạch trơn! Hàng mới chưa về, ít bữa nữa ghé lại xem."]
+      "done": ["A Nghi: Sổ sạch trơn! Xem hàng đi, giá người quen đấy."]
     }
   },
   "C1-06": {
@@ -81,5 +82,59 @@
       ],
       "done": ["Mộc Sinh: Bìa rừng yên rồi. Rừng sâu thì chưa, đừng vội."]
     }
+  },
+  "C1-07": {
+    "name": "Thuốc cho người",
+    "requires": "C1-04",
+    "giver": "Tiểu Vân",
+    "collect": { "item": "la_thuoc", "count": 2 },
+    "reward": { "linhKhi": 20, "items": { "thuoc_hoi_khi": 1 }, "note": "+1 Thuốc hồi khí" },
+    "lines": {
+      "locked": [
+        "Tiểu Vân: Lâm Thanh! Ngươi về rồi, cả đêm ta lo quá.",
+        "Tiểu Vân: Bà Từ đang đợi ngươi kìa. Qua chào bà trước đi."
+      ],
+      "available": [
+        "Tiểu Vân: Ngã đập đầu thật à? Ngươi từng cứu ta khỏi thú rừng, vậy mà tự mình lại bất cẩn thế.",
+        "Tiểu Vân: Mà ngươi khỏe rồi thì giúp ta một việc. Mộc Sinh đau chân cả tuần nay, cứ giấu.",
+        "Tiểu Vân: Ta cần hai lá thuốc để đắp cho ông ấy. Cây chóp vàng, mọc gần giếng với quanh rìa làng."
+      ],
+      "active": ["Tiểu Vân: Cây có chóp vàng ấy, gần giếng với quanh rìa làng. Đừng đi xa quá nghe."],
+      "ready": [
+        "Tiểu Vân: Đúng lá này rồi, còn tươi nguyên. Để ta giã đắp cho Mộc Sinh.",
+        "Tiểu Vân: Cầm bình hồi khí này đi. Đừng cãi, mặt ngươi vẫn còn xanh lắm."
+      ],
+      "done": ["Tiểu Vân: Mộc Sinh bớt đau rồi mà vẫn chối. Còn ngươi, vào rừng nhớ cẩn thận nhé."]
+    }
+  },
+  "C1-09": {
+    "name": "Chuẩn bị lên rừng",
+    "requires": ["C1-05", "C1-06", "C1-07"],
+    "intro": [
+      "Lâm Thanh: Vị tiền bối trong hang là ai? Sao lại chết một mình ở nơi hẻo lánh như vậy?",
+      "Lâm Thanh: Trong rừng sâu có lẽ còn dấu vết của người. Muốn vào đó phải chuẩn bị cho kỹ."
+    ],
+    "steps": [
+      { "goal": "Ghé A Nghi và Mộc Sinh", "marks": ["a_nghi", "moc_sinh"] },
+      { "goal": "Xin Bà Từ mở cổng rừng", "marks": ["ba_tu"] }
+    ],
+    "gains": { "a_nghi": { "items": { "bang_vai": 1 } }, "moc_sinh": { "items": { "ban_do": 1 } } },
+    "reward": { "linhKhi": 50, "note": "Cổng rừng đã mở" }
+  },
+  "C1-10": {
+    "name": "Dấu vết tán tu",
+    "requires": "C1-09",
+    "tier": 10,
+    "steps": [
+      { "goal": "Qua cổng, lên rừng biên giới", "marks": ["vao_rung"] },
+      { "goal": "Tìm dấu vết trong rừng", "marks": ["dau_1", "dau_2", "dau_3", "ruong"] },
+      { "goal": "Thiền tới Luyện Khí tầng 10", "marks": ["tang_10"] },
+      { "goal": "Mở nhẫn trong túi đồ", "marks": ["mo_nhan"] }
+    ],
+    "gains": {
+      "ruong": { "linhThach": 40, "items": { "bang_vai": 1, "thuoc_hoi_khi": 1 } },
+      "mo_nhan": { "linhThach": 60, "items": { "tan_quyen": 1, "ngoc_ho_mach": 1 } }
+    },
+    "reward": { "note": "Có tàn quyển Thập Nhị Chu Thiên" }
   }
 }

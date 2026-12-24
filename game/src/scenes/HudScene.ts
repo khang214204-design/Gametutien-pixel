@@ -57,8 +57,8 @@ interface Panel {
 
 const BAR_WIDTH = 150;
 const BAR_HEIGHT = 16;
-/** Mỗi ô bản đồ chiếm mấy pixel trên bản đồ nhỏ. */
-const MAP_CELL = 3;
+/** Mỗi ô bản đồ chiếm mấy pixel trên bản đồ nhỏ; phòng cao quá thì thu nhỏ để không đè khung nhắc việc. */
+const mapCell = ({ rows }: Room): number => (rows.length > 26 ? 2 : 3);
 const MAP_COLORS: Record<string, ColorName> = {
   dirt: 'earth_2',
   water: 'water_2',
@@ -84,6 +84,7 @@ export class HudScene extends Phaser.Scene {
   private qi!: Bar;
   private dot!: Phaser.GameObjects.Rectangle;
   private mapLeft = 0;
+  private mapCell = 3;
   private readonly mapTop = 10;
   private stickBase!: Phaser.GameObjects.Image;
   private stickKnob!: Phaser.GameObjects.Image;
@@ -159,8 +160,8 @@ export class HudScene extends Phaser.Scene {
     setBar(this.qi, now.qi, now.maxQi);
     this.realm.setText(now.realm);
     this.dot.setPosition(
-      this.mapLeft + Math.floor(now.tileX * MAP_CELL) - 1,
-      this.mapTop + Math.floor(now.tileY * MAP_CELL) - 2,
+      this.mapLeft + Math.floor(now.tileX * this.mapCell) - 1,
+      this.mapTop + Math.floor(now.tileY * this.mapCell) - 2,
     );
     this.dot.setVisible(Math.floor(time / 300) % 4 !== 3);
 
@@ -249,7 +250,7 @@ export class HudScene extends Phaser.Scene {
     this.targets.forEach((mark, i) => {
       const spot = spots[i];
       mark.setVisible(spot !== undefined && Math.floor(time / 250) % 3 !== 2);
-      if (spot) mark.setPosition(this.mapLeft + Math.floor(spot.x * MAP_CELL) - 1, this.mapTop + Math.floor(spot.y * MAP_CELL) - 2);
+      if (spot) mark.setPosition(this.mapLeft + Math.floor(spot.x * this.mapCell) - 1, this.mapTop + Math.floor(spot.y * this.mapCell) - 2);
     });
   }
 
@@ -292,8 +293,10 @@ export class HudScene extends Phaser.Scene {
   private buildMinimap(): void {
     const { room } = this.source;
     const cols = room.rows[0]!.length;
-    const width = cols * MAP_CELL;
-    const height = room.rows.length * MAP_CELL;
+    this.mapCell = mapCell(room);
+    const cell = this.mapCell;
+    const width = cols * cell;
+    const height = room.rows.length * cell;
     this.mapLeft = view.w - width - 10;
     const key = `minimap-${room.id}`;
     makeTexture(this.textures, key, width + 4, height + 4, (pen) => {
@@ -302,12 +305,12 @@ export class HudScene extends Phaser.Scene {
         [...row].forEach((ch, x) => {
           const tile = room.legend[ch]!.tile;
           const name = this.source.isWall(x, y) && !(tile in MAP_COLORS) ? 'stone_1' : MAP_COLORS[tile] ?? 'grass_2';
-          pen.rect(2 + x * MAP_CELL, 2 + y * MAP_CELL, MAP_CELL, MAP_CELL, name);
+          pen.rect(2 + x * cell, 2 + y * cell, cell, cell, name);
         });
       });
       for (const o of room.objects) {
         const name = o.interact ? 'sun_2' : 'stone_0';
-        pen.rect(2 + o.x * MAP_CELL, 2 + o.y * MAP_CELL, MAP_CELL, MAP_CELL, name);
+        pen.rect(2 + o.x * cell, 2 + o.y * cell, cell, cell, name);
       }
     });
     this.add.image(this.mapLeft - 2, this.mapTop - 2, key).setOrigin(0).setAlpha(0.9);

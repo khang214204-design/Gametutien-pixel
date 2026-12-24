@@ -144,9 +144,21 @@ function createObjects(textures: Textures): void {
       if (i % 2) pen.rect(x! - 1, 31 - tall!, 3, 6, 'leather_1').rect(x! + 1, 31 - tall!, 1, 6, 'leather_3').rect(x!, 29 - tall!, 1, 2, 'grass_3');
     });
   });
-  // Cổng gỗ cài then chắn lối lên rừng sâu.
-  makeTexture(textures, 'obj-gate', 112, 84, (pen) => {
-    pen.ellipse(56, 80, 54, 4, 'ink_1', 0.35);
+  makeTexture(textures, 'obj-gate', 112, 84, (pen) => drawGate(pen, false));
+  makeTexture(textures, 'obj-gate-open', 112, 84, (pen) => drawGate(pen, true));
+}
+
+/** Cổng gỗ chắn lối lên rừng sâu: cài then, hoặc hai cánh đã mở vào trong. */
+function drawGate(pen: PixelPen, open: boolean): void {
+  pen.ellipse(56, 80, 54, 4, 'ink_1', 0.35);
+  if (open) {
+    // Hai cánh mở xếp sát cột, giữa là lối mòn chìm trong bóng cây.
+    pen.rect(16, 30, 80, 50, 'grass_0', 0.55).rect(34, 34, 44, 46, 'ink_1', 0.5).rect(38, 56, 36, 24, 'earth_1', 0.8).rect(42, 66, 28, 14, 'earth_2', 0.8);
+    for (const x of [15, 85]) {
+      pen.rect(x, 32, 12, 49, 'ink_1').rect(x + 1, 33, 10, 47, 'wood_1').rect(x + 6, 33, 1, 47, 'wood_0').rect(x + 1, 33, 10, 1, 'wood_3');
+      for (const y of [43, 66]) pen.rect(x, y, 12, 6, 'ink_1').rect(x + 1, y + 1, 10, 4, 'wood_2').rect(x + 1, y + 1, 10, 1, 'wood_3');
+    }
+  } else {
     for (let i = 0; i < 9; i++) {
       const x = 14 + i * 9 + (i > 4 ? 2 : 0);
       pen.rect(x, 34 + (i % 2) * 2, 9, 46 - (i % 2) * 2, 'ink_1').rect(x + 1, 35 + (i % 2) * 2, 7, 44 - (i % 2) * 2, 'wood_1');
@@ -154,18 +166,18 @@ function createObjects(textures: Textures): void {
     }
     for (const y of [43, 66]) pen.rect(13, y, 86, 7, 'ink_1').rect(13, y + 1, 86, 5, 'wood_2').rect(13, y + 1, 86, 1, 'wood_3');
     pen.rect(38, 53, 36, 8, 'ink_1').rect(39, 54, 34, 6, 'wood_3').rect(39, 58, 34, 2, 'wood_2').rect(50, 53, 12, 8, 'ink_1').rect(51, 54, 10, 6, 'stone_3');
-    for (const x of [4, 96]) {
-      pen.rect(x, 14, 12, 67, 'ink_1').rect(x + 1, 15, 10, 65, 'wood_1').rect(x + 7, 15, 4, 65, 'wood_3').rect(x + 1, 15, 2, 65, 'wood_0');
-      pen.rect(x, 74, 12, 7, 'ink_1').rect(x + 1, 75, 10, 5, 'stone_2').rect(x + 6, 75, 5, 3, 'stone_4');
-    }
-    pen.rect(2, 20, 108, 9, 'ink_1').rect(3, 21, 106, 7, 'wood_2').rect(3, 21, 106, 2, 'wood_3').rect(3, 26, 106, 2, 'wood_0');
-    for (let row = 0; row < 12; row++) {
-      const half = 34 + row * 1.8;
-      pen.rect(Math.round(56 - half), 5 + row, Math.round(half * 2), 1, row > 10 ? 'ink_1' : 'brass_1');
-      for (let x = Math.round(56 - half); x < 56 + half; x += 3) pen.dot(x, 5 + row, row % 4 === 3 ? 'brass_0' : 'brass_2');
-    }
-    pen.rect(22, 3, 68, 3, 'ink_1').rect(23, 4, 66, 1, 'brass_3');
-  });
+  }
+  for (const x of [4, 96]) {
+    pen.rect(x, 14, 12, 67, 'ink_1').rect(x + 1, 15, 10, 65, 'wood_1').rect(x + 7, 15, 4, 65, 'wood_3').rect(x + 1, 15, 2, 65, 'wood_0');
+    pen.rect(x, 74, 12, 7, 'ink_1').rect(x + 1, 75, 10, 5, 'stone_2').rect(x + 6, 75, 5, 3, 'stone_4');
+  }
+  pen.rect(2, 20, 108, 9, 'ink_1').rect(3, 21, 106, 7, 'wood_2').rect(3, 21, 106, 2, 'wood_3').rect(3, 26, 106, 2, 'wood_0');
+  for (let row = 0; row < 12; row++) {
+    const half = 34 + row * 1.8;
+    pen.rect(Math.round(56 - half), 5 + row, Math.round(half * 2), 1, row > 10 ? 'ink_1' : 'brass_1');
+    for (let x = Math.round(56 - half); x < 56 + half; x += 3) pen.dot(x, 5 + row, row % 4 === 3 ? 'brass_0' : 'brass_2');
+  }
+  pen.rect(22, 3, 68, 3, 'ink_1').rect(23, 4, 66, 1, 'brass_3');
 }
 
 /** Vệt sáng từ cửa hang hắt lên nền, loe dần vào trong. */

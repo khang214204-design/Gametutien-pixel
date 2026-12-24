@@ -5,6 +5,9 @@ import {
   isStory,
   ITEMS,
   QUESTS,
+  requirementsOf,
+  SHOPS,
+  tierMark,
   type CollectQuest,
   type Flag,
   type ItemId,
@@ -12,8 +15,8 @@ import {
   type QuestId,
   type QuestState,
   type Reward,
+  type ShopId,
   type SkillId,
-  type StoryQuest,
 } from '../data/index.ts';
 import { costAfter } from './cultivation.ts';
 
@@ -98,6 +101,7 @@ export class QuestLog {
     for (const skill of saved.learned) log.learned.add(skill as SkillId);
     for (const [item, count] of Object.entries(saved.bag)) if (Object.hasOwn(ITEMS, item)) log.bag.set(item as ItemId, amount(count));
     for (const [spot, used] of Object.entries(saved.drained)) log.drained.set(spot, amount(used));
+    log.settleTiers();
     // Bản game mới có thể đã thêm nhiệm vụ nối tiếp, hoặc bỏ bớt việc còn lại của nhiệm vụ đang làm.
     for (const id of [...log.accepted]) if (isStory(QUESTS[id]) && log.state(id) === 'active' && log.pending(id).length === 0) log.finish(id);
     log.startStory();
@@ -145,7 +149,7 @@ export class QuestLog {
   state(id: QuestId): QuestState {
     if (this.flags.has(id)) return 'done';
     const quest = QUESTS[id];
-    if (!this.accepted.has(id)) return quest.requires && !this.flags.has(quest.requires) ? 'locked' : 'available';
+    if (!this.accepted.has(id)) return requirementsOf(quest).every((need) => this.flags.has(need)) ? 'available' : 'locked';
     return isCollect(quest) && this.count(quest.collect.item) >= quest.collect.count ? 'ready' : 'active';
   }
 
@@ -200,30 +204,54 @@ export class QuestLog {
   mark(id: QuestId, mark: string): Progress | null {
     if (!this.pending(id).includes(mark)) return null;
     this.flags.add(`${id}/${mark}`);
-    const found = (QUESTS[id] as StoryQuest).finds?.[mark];
-    if (found) this.addItem(found);
-    return this.pending(id).length > 0 ? { done: [], started: [] } : this.finish(id);
+    this.give(this.gain(id, mark));
+    if (this.pending(id).length === 0) return this.finish(id);
+    // Bước kế là đạt một tầng mà nhân vật đã tới tầng đó rồi thì xong luôn.
+    return this.settleTiers() ?? { done: [], started: [] };
+  }
+
+  /** Phần nhận được khi xong một việc. */
+  gain(id: QuestId, mark: string): Reward {
+    const quest = QUESTS[id];
+    return (isStory(quest) && quest.gains?.[mark]) || {};
   }
 
   /** Nhiệm vụ đang theo dõi: đã nhận mà chưa xong. */
   get current(): { id: QuestId; quest: Quest; state: QuestState } | null {
-    for (const id of this.accepted) {
-      if (!this.flags.has(id)) return { id, quest: QUESTS[id], state: this.state(id) };
-    }
-    return null;
+    const [id] = this.open;
+    return id === undefined ? null : { id, quest: QUESTS[id], state: this.state(id) };
   }
 
-  /** Món đang phải săn, nếu nhiệm vụ hiện tại là đi săn và còn thiếu. */
-  get hunt(): CollectQuest['collect'] | null {
-    const { current } = this;
-    return current?.state === 'active' && isCollect(current.quest) ? current.quest.collect : null;
+  /** Mọi nhiệm vụ đã nhận mà chưa xong, theo thứ tự nhận. */
+  get open(): QuestId[] {
+    return [...this.accepted].filter((id) => !this.flags.has(id));
   }
 
-  /** Tên nhiệm vụ và việc cần làm tiếp, để hiện trên màn hình. */
+  /** Các món đang phải gom mà còn thiếu, của mọi nhiệm vụ đã nhận. */
+  get wanted(): CollectQuest['collect'][] {
+    return this.open.flatMap((id) => {
+      const quest = QUESTS[id];
+      return isCollect(quest) && this.state(id) === 'active' ? [quest.collect] : [];
+    });
+  }
+
+  /** Hái một món cho nhiệm vụ đang làm; mỗi chỗ `spot` chỉ hái được một lần. */
+  gather(id: QuestId, spot: string): boolean {
+    const quest = QUESTS[id];
+    if (!isCollect(quest) || this.state(id) !== 'active' || this.has(spot)) return false;
+    this.flags.add(spot);
+    this.addItem(quest.collect.item);
+    return true;
+  }
+
+  /** Tên nhiệm vụ đang theo dõi và việc cần làm tiếp, để hiện trên màn hình. */
   get tracker(): Tracker | null {
-    const { current } = this;
-    if (!current) return null;
-    const { id, quest } = current;
+    return this.current && this.trackerOf(this.current.id);
+  }
+
+  /** Dòng nhắc việc của một nhiệm vụ đã nhận. */
+  trackerOf(id: QuestId): Tracker | null {
+    const quest = QUESTS[id];
     if (isStory(quest)) {
       const left = this.pending(id);
       const step = quest.steps.find(({ marks }) => marks.some((mark) => left.includes(mark)))!;
@@ -234,7 +262,7 @@ export class QuestLog {
     // Món nợ không có lúc "đang làm" nên không bao giờ tới đây.
     if (!isCollect(quest)) return null;
     const { giver, collect } = quest;
-    const ready = current.state === 'ready';
+    const ready = this.state(id) === 'ready';
     const goal = ready ? `Về gặp ${giver}` : `${ITEMS[collect.item].name} ${this.count(collect.item)}/${collect.count}`;
     return { title: quest.name, goal, ready };
   }
@@ -289,9 +317,29 @@ export class QuestLog {
     if (!this.canBreakThrough) return null;
     this.linhKhi -= this.nextCost!;
     this.tier += 1;
-    const { current } = this;
-    const reached = current && isStory(current.quest) && current.quest.tier !== undefined && this.tier >= current.quest.tier;
-    return (reached && this.mark(current.id, this.pending(current.id)[0]!)) || { done: [], started: [] };
+    return this.settleTiers() ?? { done: [], started: [] };
+  }
+
+  /** Xong việc "đạt tầng N" nếu tới lượt và đã đủ tầng. */
+  private settleTiers(): Progress | null {
+    for (const id of this.open) {
+      const quest = QUESTS[id];
+      if (!isStory(quest) || quest.tier === undefined || this.tier < quest.tier) continue;
+      const progress = this.mark(id, tierMark(quest.tier));
+      if (progress) return progress;
+    }
+    return null;
+  }
+
+  // --- Mua hàng ---
+
+  /** Mua một món; trả về false nếu cửa hàng không bán hoặc không đủ tiền. */
+  buy(shop: ShopId, item: ItemId): boolean {
+    const goods = SHOPS[shop].sells.find((g) => g.item === item);
+    if (!goods || this.linhThach < goods.price) return false;
+    this.linhThach -= goods.price;
+    this.addItem(item);
+    return true;
   }
 
   // --- Chơi thử ---
@@ -311,5 +359,7 @@ export class QuestLog {
         this.turnIn(before);
       }
     }
+    // Người chơi thật tới đây thì đã thiền và lên tầng rồi.
+    if (this.tier > 0) while (this.canBreakThrough) this.breakThrough();
   }
 }

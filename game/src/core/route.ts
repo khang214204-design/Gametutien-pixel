@@ -33,6 +33,17 @@ export function roomFor(flag: Flag): string | null {
   return null;
 }
 
+/** Phòng gần `from` nhất còn điểm thiền chưa cạn; null khi mọi điểm đi tới được đều cạn. */
+export function roomWithQi(from: string, hasQi: (spot: string, pool: number) => boolean): string | null {
+  const seen = new Set([from]);
+  for (const id of seen) {
+    const uses = ROOMS[id]!.objects.flatMap(interactionsOf);
+    if (uses.some((use) => use.action === 'meditate' && hasQi(use.spot, use.pool))) return id;
+    for (const next of exitsOf(id)) seen.add(next);
+  }
+  return null;
+}
+
 /** Các ô đi bộ tới được từ điểm xuất phát của phòng, dạng "x,y"; chưa tính vật đặt trong phòng. */
 export function reachable({ rows, legend, spawn }: Room): Set<string> {
   const seen = new Set([`${spawn.x},${spawn.y}`]);

@@ -15,6 +15,8 @@ export interface Choice {
 export interface ChoiceSource {
   title: string;
   choices: Choice[];
+  /** Dòng nhỏ dưới tiêu đề. */
+  note?: string;
   /** Gọi trước khi làm theo lựa chọn, hoặc khi đóng lại mà không chọn. */
   close(): void;
 }
@@ -40,20 +42,22 @@ export class ChoiceScene extends Phaser.Scene {
     this.closing = false;
     this.touched = false;
     this.input.on('pointerdown', () => (this.touched = true));
-    const { title, choices } = data.source;
+    const { title, choices, note } = data.source;
+    const head = note === undefined ? 34 : 54;
     // Chạm ra ngoài là thôi không chọn; lớp này chặn luôn các nút bên dưới.
     this.add.rectangle(0, 0, view.w, view.h, color('ink_0'), 0.35).setOrigin(0).setInteractive().on('pointerup', () => this.touched && this.close());
 
-    const height = 34 + choices.length * (ROW + GAP) + PAD - GAP;
+    const height = head + choices.length * (ROW + GAP) + PAD - GAP;
     const left = Math.round((view.w - WIDTH) / 2);
     const top = Math.round((view.h - height) * (view.portrait ? 0.58 : 0.5));
     const box = this.add.graphics();
     drawPanel(box, left, top, WIDTH, height);
     this.add.zone(left, top, WIDTH, height).setOrigin(0).setInteractive();
     this.text(left + WIDTH / 2, top + 23, title, 'sun_2');
+    if (note !== undefined) this.text(left + WIDTH / 2, top + 42, note, 'linen_0');
 
     choices.forEach((choice, i) => {
-      const y = top + 34 + i * (ROW + GAP);
+      const y = top + head + i * (ROW + GAP);
       const open = choice.blocked === undefined;
       box.fillStyle(color(open ? 'brass_1' : 'ink_3')).fillRect(left + PAD, y, WIDTH - PAD * 2, ROW);
       box.fillStyle(color(open ? 'wood_0' : 'ink_2')).fillRect(left + PAD + 1, y + 1, WIDTH - PAD * 2 - 2, ROW - 2);

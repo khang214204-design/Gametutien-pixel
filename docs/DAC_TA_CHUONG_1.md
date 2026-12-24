@@ -40,8 +40,8 @@ Kình địch cài gọn: ở làng thách thi săn dấu chân (không đấu P
 | C1-06 Việc của người săn | gặp Mộc Sinh | dọn 3 sói ở rìa, đem thịt về | giao 3 thịt | 40 linh thạch, 25 linh khí | Có |
 | C1-07 Thuốc cho người | gặp Tiểu Vân | tìm 2 lá thuốc thường gần giếng/rìa làng | giao đủ | thuốc hồi 1, 20 linh khí | Có |
 | C1-08 Thi đấu dấu chân (đề xuất mới) | nói với Trác Dã | tìm 3 dấu chân trước trong khu an toàn | báo kết quả | 30 linh thạch, 30 linh khí; thua vẫn thưởng 20 | Không |
-| C1-09 Chuẩn bị lên rừng | xong C1-06, C1-07 | mua/nhận băng vải; nói Bà Từ và Mộc Sinh | cổng rừng mở | 50 linh khí, bản đồ thô | Có |
-| C1-10 Dấu vết tàn quyển | vào rừng | kiểm tra 3 dấu vết và rương; chạm điểm linh khí | mở nhẫn ở tầng 10, hệ thống xác nhận dấu vết khớp với tàn quyển trong nhẫn | tàn quyển Thập Nhị Chu Thiên, 60 linh thạch, mảnh ngọc hộ mạch, tài nguyên | Có |
+| C1-09 Chuẩn bị lên rừng | xong C1-05, C1-06, C1-07 | nhận băng vải của A Nghi (mua thêm tùy ý); lấy bản đồ của Mộc Sinh; nói với Bà Từ | cổng rừng mở | 50 linh khí, bản đồ thô | Có |
+| C1-10 Dấu vết tàn quyển (trong game hiện là "Dấu vết tán tu", để không lộ tàn quyển trước khi mở nhẫn) | vào rừng | kiểm tra 3 dấu vết và rương (40 linh thạch, 1 băng vải, 1 thuốc hồi khí); thiền ở điểm linh khí hiện ra cạnh mỗi dấu vết | mở nhẫn từ túi đồ ở tầng 10, hệ thống xác nhận dấu vết khớp với tàn quyển trong nhẫn | tàn quyển Thập Nhị Chu Thiên, 60 linh thạch, mảnh ngọc hộ mạch, tài nguyên | Có |
 | C1-11 Ngách hang (bí ẩn) | có đèn/ánh sáng và tương tác vách đá ở hang | tìm lối nhỏ; hạ 2 dơi; đọc khắc văn | đọc xong | 80 linh khí, 40 linh thạch, 1 thuốc hồi | Không |
 | C1-12 Hộ mạch | hái linh dược hàn tính trong rừng | hái 1 cây; dùng cùng mảnh ngọc hộ mạch trong nhẫn khi đột phá tầng 11 | đạt tầng 11 | tầng 11, kỹ năng ổn định nội tức | Không |
 | C1-13 Chạm tầng mười hai | đạt tầng 11, đủ linh khí | thiền và đột phá; thất bại vẫn giữ thuốc đã dùng? Không: thuốc chỉ tiêu khi thành công | đạt tầng 12 | chỉ số tầng 12 | Không |
@@ -119,6 +119,13 @@ Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc kh
 | Lâm Thanh có dao săn cũ ngay từ đầu | theo đúng GDD mục 23 | người dùng chốt 25/12/2026 |
 | Phản phệ không tụt tầng, đột phá chắc chắn khi đủ điều kiện | bổ sung mới | tránh softlock/độ ngẫu nhiên gây cày; cần người dùng chốt |
 | Nợ khất không lãi, thưởng đủ trả nợ | bổ sung mới | nhánh lựa chọn không gây kẹt tiến trình |
+
+## Tình trạng trong game
+
+- Đã có: C1-01 đến C1-07, C1-09, C1-10, cửa hàng A Nghi (mới bán, chưa mua lại đồ của người chơi).
+- Chờ người dùng chốt: C1-08 (Trác Dã, câu 1 ở dưới), quái tập kích làng trước khi lên rừng (GDD Mục 7).
+- Chưa làm: C1-11 (ngách hang, dơi), C1-12, C1-13 (tầng 11, 12), C1-14 (Hắc Ngao). Lối lên phía bắc rừng đang bị cây đổ chặn, chừa chỗ cho khu sâu và bãi đấu.
+- Linh khí của các điểm thiền trong rừng cộng lại đủ lên tầng 10: trại cũ 240, đá khắc 330, đá chém 450. Điểm ở làng nâng lên 90 để đạt tầng 3 đến 4 trước khi đi.
 
 ## 9. Câu hỏi cần người dùng quyết định
 
