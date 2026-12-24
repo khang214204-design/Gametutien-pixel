@@ -54,3 +54,9 @@ test('Nam và Nữ Tu Tiên có đủ khung đi bộ cho bốn hướng', () => 
   for (const file of Object.values<string>(walk.sheets)) assert.deepEqual(pngSize(`sprites/${file}`), expected);
   assert.deepEqual(FACINGS.map((f) => walk.rows[f]).sort(), [0, 1, 2, 3]);
 });
+
+test('tranh tiêu đề phủ kín khung ngang, và khung dọc rộng nhất khi phóng 2 lần', () => {
+  const { width, height } = pngSize('title/thung_lung.png');
+  assert.ok(width >= 640 && height >= 360);
+  assert.ok(width * 2 >= 440);
+});
