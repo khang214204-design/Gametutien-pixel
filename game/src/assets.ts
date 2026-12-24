@@ -17,6 +17,7 @@ import propsManifest from '../../assets/world/props.json' with { type: 'json' };
 import propsUrl from '../../assets/world/props.png?url';
 import terrainManifest from '../../assets/world/terrain.json' with { type: 'json' };
 import terrainUrl from '../../assets/world/terrain.png?url';
+import heroWalkManifest from '../../assets/sprites/hero_walk.json' with { type: 'json' };
 import heroManifest from '../../assets/sprites/hero_idle.json' with { type: 'json' };
 
 /** Giấy phép OFL yêu cầu gửi kèm file giấy phép với font. */
@@ -25,13 +26,14 @@ export const FONT_FILES = [
   { family: 'Tiny5', url: tiny5Url, license: tiny5License },
 ];
 
-const heroUrls = import.meta.glob<string>('../../assets/sprites/hero_*male_*_idle.png', {
+const heroUrls = import.meta.glob<string>(['../../assets/sprites/hero_*male_*_idle.png', '../../assets/sprites/hero_*male_walk.png'], {
   eager: true,
   query: '?url',
   import: 'default',
 });
 
 export const HERO = heroManifest;
+export const HERO_WALK = heroWalkManifest;
 export type LayeredLook = keyof typeof heroManifest.variants;
 export const LAYERED_LOOKS = Object.keys(heroManifest.variants) as LayeredLook[];
 

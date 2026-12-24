@@ -31,22 +31,26 @@ export function makeShadow(
   const reach = shadowReach(pivot.y);
   const width = first.cutWidth + reach.x;
   const height = reach.y + 1;
-  const shadow = textures.createCanvas(target, width * frames.length, height);
+  // Xếp nhiều hàng vì máy cũ không nhận texture rộng quá 4096 px.
+  const columns = Math.min(frames.length, Math.floor(2048 / width));
+  const shadow = textures.createCanvas(target, width * columns, height * Math.ceil(frames.length / columns));
   if (!shadow) throw new Error(`Không tạo được texture ${target}`);
   const from = image.getContext('2d', { willReadFrequently: true })!;
   const to = shadow.getContext();
   to.fillStyle = PALETTE.ink_0;
   frames.forEach((frame, i) => {
+    const left = (i % columns) * width;
+    const top = Math.floor(i / columns) * height;
     const { data } = from.getImageData(frame.cutX, frame.cutY, frame.cutWidth, frame.cutHeight);
     for (let y = 0; y < pivot.y; y++) {
       const tall = pivot.y - y;
       for (let x = 0; x < frame.cutWidth; x++) {
         // Bỏ qua bóng chân mờ có sẵn trong hình gốc.
         if (data[(y * frame.cutWidth + x) * 4 + 3]! < 200) continue;
-        to.fillRect(i * width + reach.x + x + Math.round(tall * SHADOW_X), Math.floor(tall * SHADOW_Y), 1, 1);
+        to.fillRect(left + reach.x + x + Math.round(tall * SHADOW_X), top + Math.floor(tall * SHADOW_Y), 1, 1);
       }
     }
-    if (names.length > 0) shadow.add(names[i]!, 0, i * width, 0, width, height);
+    if (names.length > 0) shadow.add(names[i]!, 0, left, top, width, height);
   });
   shadow.refresh();
 }
