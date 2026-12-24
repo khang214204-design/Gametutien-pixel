@@ -4,7 +4,8 @@
 |---|---|---|---|
 | [pixelfx](https://github.com/patch-gg/pixelfx) (`5294518`) | MIT, giữ file `assets/fx/LICENSE-pixelfx.txt` khi phát hành | Vệt chém 4 hướng, tia lửa trúng đòn, vòng trận, cầu linh khí và vụ nổ của Linh Chưởng | `node tools/art/pixelfx_bake.mjs <thư mục pixelfx>` |
 | [nb3-pixel-character-craft](https://github.com/cayden970207/nb3-pixel-character-craft) (`519beae`) | Hình CC0, mã MIT | Kiếm Khách đi bộ 4 hướng × 8 khung | `python3 tools/art/kiem_khach_walk.py <thư mục nb3>` |
-| Kho `Du-an-1` của Khang (`b789e83`) | Tự vẽ, CC0; Kiếm Khách, sói, Tiểu Vân, Mộc Sinh dựng từ nb3 (hình CC0, mã MIT) | Mặt đất, cây, nhà, đạo cụ trong `assets/world`; động tác Kiếm Khách, sói hoang, Tiểu Vân, Mộc Sinh (hình tạm); biểu tượng nút, linh thạch, linh khí | `python3 tools/art/nhap_du_an_1.py <thư mục Du-an-1>` |
+| Kho `Du-an-1` của Khang (`b789e83`) | Tự vẽ, CC0; Kiếm Khách, sói, Tiểu Vân dựng từ nb3 (hình CC0, mã MIT) | Mặt đất, cây, nhà, đạo cụ trong `assets/world`; động tác Kiếm Khách, sói hoang, Tiểu Vân; biểu tượng nút, linh thạch, linh khí | `python3 tools/art/nhap_du_an_1.py <thư mục Du-an-1>` |
+| Ảnh Khang tạo bằng Gemini (Nano Banana) | Của dự án, không đưa ảnh gốc lên kho | Mộc Sinh đứng thở 8 khung | `python3 tools/art/nhan_vat_gemini.py <ảnh gốc> moc_sinh` |
 
 - Hình từ Du-an-1 vốn vẽ cho cảnh đêm, đã đổi từng màu sang `palette.json`. Muốn chỉnh màu: sửa bảng `GROUND`, `PROPS` trong script rồi chạy lại.
 - Chỉ lấy phần hợp cốt truyện Chương 1 (làng nghèo ở bìa rừng). Còn để lại bên Du-an-1: đền, trận pháp, bia linh quang, sân đá, heo rừng, Lang Vương, sương mù, khung HUD, các biểu tượng vật phẩm khác, bộ gạch trong nhà.
@@ -19,3 +20,7 @@
 - Hướng xuống của Nam và phần thân dưới khi đi ngang của cả hai lấy từ ảnh Khang tạo bằng công cụ AI (ảnh nhân vật kèm dáng đi mẫu của nb3), đã đưa màu về đúng màu nhân vật.
 - Hướng lên của cả hai và hướng xuống của Nữ dựng thẳng từ hình đứng: nhấc từng chân, đung đưa vạt áo và tóc. Hướng trái lật từ hướng phải.
 - Đầu, tóc khi đi ngang giữ nguyên hình gốc để mặt không đổi. Hình vẽ liền một lớp; khi làm tạo nhân vật (đổi tóc, đổi áo) sẽ phải tách lớp.
+
+## Tranh nền tiêu đề
+
+`assets/title/thung_lung.png` (672x378) lấy từ ảnh Khang tạo bằng Gemini, đưa về đúng pixel gốc bằng `tools/art/title_background.py`. Màn hình ngang hiện gần trọn tranh; màn hình dọc phóng 2 lần và lấy phần làng. Vị trí nhân vật và đèn nằm ở `FRAMING`, `LIGHTS` trong `TitleScene.ts`. Ở màn hình ngang, một bụi cây đặt ở mép phải che phần dấu Gemini còn lọt vào khung.

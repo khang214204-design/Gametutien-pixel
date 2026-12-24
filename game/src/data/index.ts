@@ -54,6 +54,9 @@ export interface ObjectType {
   smoke?: number[];
   /** Số khung hình chạy lặp, cho nhân vật phụ. */
   frames?: number;
+  /** Hàng pixel của bàn chân trong khung 64x64 và chiều cao phần hình, cho nhân vật phụ; mặc định 52 và 48. */
+  foot?: number;
+  height?: number;
 }
 
 export interface RoomObject {

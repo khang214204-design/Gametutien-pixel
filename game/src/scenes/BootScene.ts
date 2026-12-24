@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { FONT_FILES } from '../assets.ts';
+import { FONT_FILES, TITLE_URL } from '../assets.ts';
 import { GameAudio } from '../audio/GameAudio.ts';
 import { view } from '../core/layout.ts';
 import { color } from '../data/index.ts';
@@ -8,6 +8,7 @@ import { composeHeroes, loadHeroLayers } from '../gfx/hero.ts';
 import { createNature } from '../gfx/nature.ts';
 import { createPlaceholders } from '../gfx/placeholders.ts';
 import { createProps, loadWorld } from '../gfx/world.ts';
+import { TITLE_TEXTURE } from './TitleScene.ts';
 import { PixelText, wrapText } from '../ui/PixelText.ts';
 
 /** Nạp font, hình rồi chuyển sang màn hình tiêu đề. */
@@ -32,6 +33,7 @@ export class BootScene extends Phaser.Scene {
     loadHeroLayers(this.load);
     loadEffects(this.load);
     loadWorld(this.load);
+    this.load.image(TITLE_TEXTURE, TITLE_URL);
     const audio = new GameAudio(this.game);
     audio.loadSfx();
     this.registry.set('audio', audio);

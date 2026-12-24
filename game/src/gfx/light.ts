@@ -94,10 +94,10 @@ export function makeSunset(
 export const LIGHT_SCALE = LIGHT_CELL;
 
 /** Quầng đèn chia bậc, vẽ bằng chế độ cộng màu. */
-export function makeGlow(textures: Phaser.Textures.TextureManager, key: string, radius: number): void {
+export function makeGlow(textures: Phaser.Textures.TextureManager, key: string, radius: number, name: ColorName = 'sun_1'): void {
   makeTexture(textures, key, radius * 2, radius * 2, (pen) => {
     for (const [part, alpha] of [[1, 0.06], [0.72, 0.07], [0.46, 0.1], [0.24, 0.18]] as const) {
-      pen.radial(radius, radius, radius, (d) => (d < radius * part ? 'sun_1' : undefined), alpha);
+      pen.radial(radius, radius, radius, (d) => (d < radius * part ? name : undefined), alpha);
     }
   });
 }

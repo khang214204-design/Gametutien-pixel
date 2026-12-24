@@ -25,5 +25,5 @@
   "bui_qua": { "texture": "prop-bush_berry", "body": { "width": 18, "height": 8 } },
   "tang_da": { "texture": "prop-boulder_mossy", "body": { "width": 24, "height": 12 } },
   "tieu_van": { "texture": "npc-tieu_van", "body": { "width": 16, "height": 10 }, "frames": 4 },
-  "moc_sinh": { "texture": "npc-moc_sinh", "body": { "width": 16, "height": 10 }, "frames": 4 }
+  "moc_sinh": { "texture": "npc-moc_sinh", "body": { "width": 16, "height": 10 }, "frames": 8, "foot": 61, "height": 56 }
 }
