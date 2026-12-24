@@ -3,7 +3,7 @@ import { realmName, type Stats } from '../core/cultivation.ts';
 import { view } from '../core/layout.ts';
 import type { QuestLog } from '../core/QuestLog.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
-import { color, isStory, ITEMS, PLAYER, type ColorName, type ItemId } from '../data/index.ts';
+import { color, isStory, ITEMS, PLAYER, QUESTS, type ColorName, type ItemId, type QuestId } from '../data/index.ts';
 import { drawJadeLine, drawJadePanel } from '../ui/jadePanel.ts';
 import { PixelText } from '../ui/PixelText.ts';
 
@@ -35,9 +35,9 @@ export class SystemScene extends Phaser.Scene {
     this.add.rectangle(0, 0, view.w, view.h, color('ink_0'), 0.62).setOrigin(0).setInteractive().on('pointerup', () => this.close());
 
     const width = view.portrait ? view.w - 20 : 600;
-    const height = view.portrait ? 500 : 316;
+    const height = view.portrait ? Math.min(560, view.h - 24) : 316;
     const left = Math.round((view.w - width) / 2);
-    const top = view.portrait ? Math.max(20, Math.round((view.h - height) * 0.32)) : 22;
+    const top = view.portrait ? Math.max(12, Math.round((view.h - height) * 0.32)) : 22;
     const box = this.add.graphics();
     drawJadePanel(box, left, top, width, height);
     this.add.zone(left, top, width, height).setOrigin(0).setInteractive();
@@ -50,8 +50,8 @@ export class SystemScene extends Phaser.Scene {
     const right = view.portrait ? left + PAD : left + PAD * 2 + column;
     const below = this.drawStats(box, left + PAD, top + 62, column);
     const next = this.drawQuest(box, right, view.portrait ? below + 16 : top + 62, column);
-    if (view.portrait) this.drawBag(box, left + PAD, next + 16, column);
-    else this.drawBag(box, right, next + 12, column);
+    const bagTop = next + (view.portrait ? 16 : 12);
+    this.drawBag(box, right, bagTop, column, top + height - 8 - bagTop);
 
     const onKey = (e: KeyboardEvent) => {
       if (!e.repeat && ['Escape', 'KeyE', 'KeyI', 'Enter'].includes(e.code)) this.close();
@@ -80,6 +80,9 @@ export class SystemScene extends Phaser.Scene {
       ['Sức đánh', String(stats.damage), 'linen_3'],
       ['Chiêu', quests.knows('linh_chuong') ? `${PLAYER.skill.name} (${stats.skillDamage})` : 'Chưa có', 'linen_3'],
     ];
+    const debts = (Object.keys(QUESTS) as QuestId[]).reduce((sum, id) => sum + quests.owed(id), 0);
+    if (debts > 0) rows.push(['Còn nợ', `${debts} linh thạch`, 'danger_3']);
+    if (quests.uyTin > 0) rows.push(['Uy tín', String(quests.uyTin), 'sun_2']);
     let y = top + LINE + 2;
     for (const [label, value, tone] of rows) {
       this.text(x, y, label, 'linen_0');
@@ -123,21 +126,25 @@ export class SystemScene extends Phaser.Scene {
     return y + 14;
   }
 
-  private drawBag(g: Phaser.GameObjects.Graphics, x: number, top: number, width: number): void {
+  private drawBag(g: Phaser.GameObjects.Graphics, x: number, top: number, width: number, height: number): void {
     const { quests } = this.source;
     drawJadeLine(g, x, top - 20, width);
     this.text(x, top, 'Túi đồ', 'aura_2');
     this.text(x + width, top, `${quests.linhThach} linh thạch`, 'sun_2', 'right');
     const { items } = quests;
     if (items.length === 0) this.text(x, top + LINE + 2, 'Chưa có gì.', 'linen_0');
+    // Nhiều món quá thì thu dòng lại và bỏ phần mô tả.
+    const row = Math.min(38, Math.floor((height - 14) / Math.max(1, items.length)));
+    const brief = row < 36;
+    const size = brief ? 22 : 32;
     items.forEach(({ id, count }, i) => {
-      const y = top + 14 + i * 38;
-      const { name, texture, about, restoreQi } = ITEMS[id];
-      g.fillStyle(color('aura_0')).fillRect(x, y, 32, 32).fillStyle(color('ink_1')).fillRect(x + 1, y + 1, 30, 30);
-      this.add.image(x + 16, y + 16, texture);
-      this.text(x + 40, y + 13, count > 1 ? `${name} x${count}` : name, 'linen_3');
-      this.text(x + 40, y + 31, about, 'linen_0');
-      if (restoreQi) this.button(x + width - 50, y + 4, 50, 'Dùng', () => this.useItem(id));
+      const y = top + 14 + i * (brief ? Math.min(row, 28) : row);
+      const { name, texture, about, restoreQi, restoreHp } = ITEMS[id];
+      g.fillStyle(color('aura_0')).fillRect(x, y, size, size).fillStyle(color('ink_1')).fillRect(x + 1, y + 1, size - 2, size - 2);
+      this.add.image(x + size / 2, y + size / 2, texture);
+      this.text(x + size + 8, y + (brief ? 17 : 13), count > 1 ? `${name} x${count}` : name, 'linen_3');
+      if (!brief) this.text(x + size + 8, y + 31, about, 'linen_0');
+      if (restoreQi || restoreHp) this.button(x + width - 50, y + (brief ? 0 : 4), 50, 'Dùng', () => this.useItem(id), brief ? 2 : 8);
     });
   }
 
@@ -146,7 +153,7 @@ export class SystemScene extends Phaser.Scene {
       this.scene.restart({ source: this.source });
       return;
     }
-    const note = this.text(Math.round(view.w / 2), view.h - 12, 'Linh lực đang đầy', 'danger_3', 'center');
+    const note = this.text(Math.round(view.w / 2), view.h - 12, ITEMS[id].restoreHp ? 'Máu đang đầy' : 'Linh lực đang đầy', 'danger_3', 'center');
     this.tweens.add({ targets: note, alpha: 0, delay: 900, duration: 300, onComplete: () => note.destroy() });
   }
 
@@ -155,10 +162,10 @@ export class SystemScene extends Phaser.Scene {
   }
 
   /** Nút chữ; vùng chạm rộng hơn hình để dễ bấm. */
-  private button(x: number, y: number, width: number, label: string, onTap: () => void): void {
+  private button(x: number, y: number, width: number, label: string, onTap: () => void, reach = 8): void {
     const height = 24;
     this.add.graphics().fillStyle(color('aura_1')).fillRect(x, y, width, height).fillStyle(color('aura_0')).fillRect(x + 1, y + 1, width - 2, height - 2);
     this.text(x + Math.round(width / 2), y + 17, label, 'sun_3', 'center');
-    this.add.zone(x - 8, y - 8, width + 16, height + 16).setOrigin(0).setInteractive().on('pointerup', onTap);
+    this.add.zone(x - 8, y - reach, width + 16, height + reach * 2).setOrigin(0).setInteractive().on('pointerup', onTap);
   }
 }

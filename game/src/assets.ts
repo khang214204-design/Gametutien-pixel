@@ -11,6 +11,7 @@ import actionsUrl from '../../assets/sprites/kiem_khach_actions.png?url';
 import wolfUrl from '../../assets/sprites/soi_hoang.png?url';
 import herbalistUrl from '../../assets/sprites/tieu_van.png?url';
 import elderUrl from '../../assets/sprites/ba_tu.png?url';
+import merchantUrl from '../../assets/sprites/a_nghi.png?url';
 import hunterUrl from '../../assets/sprites/moc_sinh.png?url';
 import iconsUrl from '../../assets/ui/action_icons.png?url';
 import itemIconsUrl from '../../assets/ui/item_icons.png?url';
@@ -72,7 +73,7 @@ export const PROP_FRAMES: Record<PropName, PropFrame> = { ...propsManifest.frame
 export const INTRO_URLS = { street: streetUrl, truck: truckUrl, walker: walkerUrl };
 export const WALKER_FRAME = { frameWidth: 24, frameHeight: 46 };
 export const ENEMY_URLS: Record<string, string> = { soi_hoang: wolfUrl };
-export const NPC_URLS: Record<string, string> = { tieu_van: herbalistUrl, moc_sinh: hunterUrl, ba_tu: elderUrl };
+export const NPC_URLS: Record<string, string> = { tieu_van: herbalistUrl, moc_sinh: hunterUrl, ba_tu: elderUrl, a_nghi: merchantUrl };
 export const ACTION_ICONS_URL = iconsUrl;
 /** Linh thạch, linh khí. */
 export const ITEM_ICONS_URL = itemIconsUrl;

@@ -1,4 +1,7 @@
 import {
+  DEBT_MARKS,
+  isCollect,
+  isDebt,
   isStory,
   ITEMS,
   QUESTS,
@@ -8,6 +11,7 @@ import {
   type Quest,
   type QuestId,
   type QuestState,
+  type Reward,
   type SkillId,
   type StoryQuest,
 } from '../data/index.ts';
@@ -31,6 +35,7 @@ const QUEST_IDS = Object.keys(QUESTS) as QuestId[];
 /** Nhiệm vụ, đồ, tiền và cảnh giới của người chơi. Không phụ thuộc Phaser. */
 export class QuestLog {
   linhThach = 0;
+  uyTin = 0;
   /** Linh khí tích được, chưa dùng để đột phá. */
   linhKhi = 0;
   /** 0 là phàm nhân, từ 1 là Luyện Khí tầng 1. */
@@ -94,22 +99,47 @@ export class QuestLog {
     if (this.flags.has(id)) return 'done';
     const quest = QUESTS[id];
     if (!this.accepted.has(id)) return quest.requires && !this.flags.has(quest.requires) ? 'locked' : 'available';
-    return !isStory(quest) && this.count(quest.collect.item) >= quest.collect.count ? 'ready' : 'active';
+    return isCollect(quest) && this.count(quest.collect.item) >= quest.collect.count ? 'ready' : 'active';
   }
 
   accept(id: QuestId): boolean {
-    if (this.state(id) !== 'available') return false;
+    // Món nợ không cần nhận: nói chuyện xong là chọn luôn.
+    if (this.state(id) !== 'available' || isDebt(QUESTS[id])) return false;
     this.accepted.add(id);
     const quest = QUESTS[id];
-    if (!isStory(quest) && quest.lend) this.addItem(quest.lend);
+    if (isCollect(quest) && quest.lend) this.addItem(quest.lend);
     return true;
   }
 
   /** Giao đồ và nhận thưởng; mỗi nhiệm vụ chỉ trả được một lần. */
   turnIn(id: QuestId): Progress | null {
     const quest = QUESTS[id];
-    if (isStory(quest) || this.state(id) !== 'ready') return null;
+    if (!isCollect(quest) || this.state(id) !== 'ready') return null;
     this.addItem(quest.collect.item, -quest.collect.count);
+    return this.finish(id);
+  }
+
+  /** Còn nợ bao nhiêu linh thạch ở nhiệm vụ này; 0 khi chưa nói tới hoặc đã trả hết. */
+  owed(id: QuestId): number {
+    const quest = QUESTS[id];
+    return isDebt(quest) && this.has(id) && !this.has(`${id}/${DEBT_MARKS.pay}`) ? quest.debt : 0;
+  }
+
+  /** Trả nợ, ngay từ đầu hoặc sau khi đã khất; trả về null nếu không có nợ hoặc không đủ tiền. */
+  payDebt(id: QuestId): Progress | null {
+    const quest = QUESTS[id];
+    const first = this.state(id) === 'available';
+    if (!isDebt(quest) || !(first || this.owed(id) > 0) || this.linhThach < quest.debt) return null;
+    this.linhThach -= quest.debt;
+    this.flags.add(`${id}/${DEBT_MARKS.pay}`);
+    this.give(quest.paidReward);
+    return first ? this.finish(id) : { done: [], started: [] };
+  }
+
+  /** Xin khất: xong nhiệm vụ, món nợ vẫn còn. */
+  deferDebt(id: QuestId): Progress | null {
+    if (!isDebt(QUESTS[id]) || this.state(id) !== 'available') return null;
+    this.flags.add(`${id}/${DEBT_MARKS.defer}`);
     return this.finish(id);
   }
 
@@ -141,7 +171,7 @@ export class QuestLog {
   /** Món đang phải săn, nếu nhiệm vụ hiện tại là đi săn và còn thiếu. */
   get hunt(): CollectQuest['collect'] | null {
     const { current } = this;
-    return current?.state === 'active' && !isStory(current.quest) ? current.quest.collect : null;
+    return current?.state === 'active' && isCollect(current.quest) ? current.quest.collect : null;
   }
 
   /** Tên nhiệm vụ và việc cần làm tiếp, để hiện trên màn hình. */
@@ -156,6 +186,8 @@ export class QuestLog {
       const goal = total > 1 ? `${step.goal} ${total - left.length}/${total}` : step.goal;
       return { title: quest.name, goal, ready: false };
     }
+    // Món nợ không có lúc "đang làm" nên không bao giờ tới đây.
+    if (!isCollect(quest)) return null;
     const { giver, collect } = quest;
     const ready = current.state === 'ready';
     const goal = ready ? `Về gặp ${giver}` : `${ITEMS[collect.item].name} ${this.count(collect.item)}/${collect.count}`;
@@ -163,13 +195,17 @@ export class QuestLog {
   }
 
   private finish(id: QuestId): Progress {
-    const { linhThach = 0, linhKhi = 0, items = {}, learn } = QUESTS[id].reward;
     this.flags.add(id);
+    this.give(QUESTS[id].reward);
+    return { done: [id], started: this.startStory() };
+  }
+
+  private give({ linhThach = 0, linhKhi = 0, uyTin = 0, items = {}, learn }: Reward): void {
     this.linhThach += linhThach;
     this.linhKhi += linhKhi;
+    this.uyTin += uyTin;
     for (const [item, amount] of Object.entries(items)) this.addItem(item as ItemId, amount);
     if (learn) this.learned.add(learn);
-    return { done: [id], started: this.startStory() };
   }
 
   /** Nhiệm vụ cốt truyện tự bắt đầu khi nhiệm vụ trước đã xong. */
@@ -222,6 +258,8 @@ export class QuestLog {
       if (isStory(quest)) {
         this.tier = Math.max(this.tier, quest.tier ?? 0);
         for (const mark of quest.steps.flatMap(({ marks }) => marks)) this.mark(before, mark);
+      } else if (isDebt(quest)) {
+        this.deferDebt(before);
       } else {
         this.accept(before);
         this.addItem(quest.collect.item, quest.collect.count);

@@ -3,5 +3,6 @@
   "sach_tho_nap": { "name": "Sách thổ nạp cũ", "texture": "prop-book", "about": "Dạy thổ nạp luyện khí." },
   "nhan_khoa": { "name": "Nhẫn trữ vật", "texture": "prop-ring", "about": "Chưa đủ cảnh giới để mở." },
   "kiem_sat": { "name": "Kiếm sắt ngắn", "texture": "prop-iron_sword", "about": "Mộc Sinh cho mượn." },
-  "thuoc_hoi_khi": { "name": "Thuốc hồi khí", "texture": "prop-qi_bottle", "about": "Hồi 30 linh lực.", "restoreQi": 30 }
+  "thuoc_hoi_khi": { "name": "Thuốc hồi khí", "texture": "prop-qi_bottle", "about": "Hồi 30 linh lực.", "restoreQi": 30 },
+  "bang_vai": { "name": "Băng vải", "texture": "prop-bandage", "about": "Hồi 35 máu.", "restoreHp": 35 }
 }

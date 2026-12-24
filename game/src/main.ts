@@ -5,6 +5,7 @@ import { changeView } from './core/viewEvents.ts';
 import { PALETTE, QUEST_ROOMS, QUESTS, START_ROOM, type QuestId } from './data/index.ts';
 import { createControls } from './input/index.ts';
 import { BootScene } from './scenes/BootScene.ts';
+import { ChoiceScene } from './scenes/ChoiceScene.ts';
 import { HudScene } from './scenes/HudScene.ts';
 import { IntroScene } from './scenes/IntroScene.ts';
 import { SystemScene } from './scenes/SystemScene.ts';
@@ -43,7 +44,7 @@ const game = new Phaser.Game({
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug } },
   // Điều khiển nhân vật do src/input lo; input của Phaser chỉ dùng cho nút giao diện.
   input: { keyboard: false, activePointers: 4 },
-  scene: [BootScene, TitleScene, IntroScene, TestRoomScene, HudScene, SystemScene],
+  scene: [BootScene, TitleScene, IntroScene, TestRoomScene, HudScene, SystemScene, ChoiceScene],
 });
 
 const controls = createControls(app, () => game.canvas.getBoundingClientRect());

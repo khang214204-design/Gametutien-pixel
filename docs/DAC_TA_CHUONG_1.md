@@ -41,7 +41,7 @@ Kình địch cài gọn: ở làng thách thi săn dấu chân (không đấu P
 | C1-07 Thuốc cho người | gặp Tiểu Vân | tìm 2 lá thuốc thường gần giếng/rìa làng | giao đủ | thuốc hồi 1, 20 linh khí | Có |
 | C1-08 Thi đấu dấu chân (đề xuất mới) | nói với Trác Dã | tìm 3 dấu chân trước trong khu an toàn | báo kết quả | 30 linh thạch, 30 linh khí; thua vẫn thưởng 20 | Không |
 | C1-09 Chuẩn bị lên rừng | xong C1-06, C1-07 | mua/nhận băng vải; nói Bà Từ và Mộc Sinh | cổng rừng mở | 50 linh khí, bản đồ thô | Có |
-| C1-10 Dấu vết tàn quyển | vào rừng | kiểm tra 3 dấu vết và rương; chạm điểm linh khí | mở nhẫn ở tầng 10, hệ thống xác nhận dấu vết khớp với tàn quyển trong nhẫn | tàn quyển Thập Nhị Chu Thiên, 60 linh thạch, 1 vật hộ mạch, tài nguyên | Có |
+| C1-10 Dấu vết tàn quyển | vào rừng | kiểm tra 3 dấu vết và rương; chạm điểm linh khí | mở nhẫn ở tầng 10, hệ thống xác nhận dấu vết khớp với tàn quyển trong nhẫn | tàn quyển Thập Nhị Chu Thiên, 60 linh thạch, mảnh ngọc hộ mạch, tài nguyên | Có |
 | C1-11 Ngách hang (bí ẩn) | có đèn/ánh sáng và tương tác vách đá ở hang | tìm lối nhỏ; hạ 2 dơi; đọc khắc văn | đọc xong | 80 linh khí, 40 linh thạch, 1 thuốc hồi | Không |
 | C1-12 Hộ mạch | hái linh dược hàn tính trong rừng | hái 1 cây; dùng khi đột phá tầng 11 | đạt tầng 11 | tầng 11, kỹ năng ổn định nội tức | Không |
 | C1-13 Chạm tầng mười hai | đạt tầng 11, đủ linh khí | thiền và đột phá; thất bại vẫn giữ thuốc đã dùng? Không: thuốc chỉ tiêu khi thành công | đạt tầng 12 | chỉ số tầng 12 | Không |
@@ -51,7 +51,7 @@ Kình địch cài gọn: ở làng thách thi săn dấu chân (không đấu P
 
 Thiền giữ nút 3 giây ở điểm an toàn; nhận linh khí mỗi giây theo cảnh. Kẻ địch không tự cho kinh nghiệm; nhiệm vụ/khám phá cho linh khí để tránh farm. Tầng 1–10 lần lượt cần 20, 30, 45, 60, 80, 105, 135, 170, 210, 255 linh khí (tổng 1110). Mỗi đột phá hồi đầy sinh lực. Tầng 11 cần 300, tầng 12 cần 1110; tổng tầng 11–12 tương đương tầng 1–10. Vì vậy điểm linh khí đậm đặc, thưởng nhiệm vụ và khám phá rừng cung cấp gói 1110 linh khí đủ cho tầng 12 mà không cày quái; tầng 12 là đường tùy chọn.
 
-Đột phá tầng 1–10: thiền đủ ngưỡng, tỷ lệ thành công 100%. Tầng 11: bắt buộc linh dược hộ mạch, thành công 100%; không có thuốc thì không hiện nút thử. Tầng 12: không cần thuốc, thành công 100% khi đủ ngưỡng. Phản phệ chỉ là hiệu ứng hình/âm khi thiếu điều kiện và xác nhận đột phá: mất 15% sinh lực, không tụt tầng, không mất linh khí; nút cảnh báo rõ. Nhẫn mở sau khi đạt tầng 10 và quay lại tương tác; trong nhẫn có 60 linh thạch và tàn quyển Thập Nhị Chu Thiên (ghi đường vận khí tầng 11 và 12). Trước đó không ai nhắc tên tàn quyển. Không khóa boss sau tầng 10.
+Đột phá tầng 1–10: thiền đủ ngưỡng, tỷ lệ thành công 100%. Tầng 11: bắt buộc linh dược hộ mạch, thành công 100%; không có thuốc thì không hiện nút thử. Tầng 12: không cần thuốc, thành công 100% khi đủ ngưỡng. Phản phệ chỉ là hiệu ứng hình/âm khi thiếu điều kiện và xác nhận đột phá: mất 15% sinh lực, không tụt tầng, không mất linh khí; nút cảnh báo rõ. Nhẫn mở sau khi đạt tầng 10 và quay lại tương tác; trong nhẫn có 60 linh thạch, tàn quyển Thập Nhị Chu Thiên (ghi đường vận khí tầng 11 và 12) và mảnh ngọc hộ mạch (phẩm lục). Trước đó không ai nhắc tên tàn quyển. Không khóa boss sau tầng 10.
 
 Nhịp mục tiêu: hang tầng 1; làng sau việc chính tầng 4; rời làng tầng 6; vào rừng tầng 8; nhiệm vụ rừng đưa lên tầng 10; quay lại thiền thêm để đạt tầng 12 nếu muốn. Không bắt buộc chờ thời gian thực.
 
@@ -86,7 +86,7 @@ Boss có tổng HP 900, không cộng HP giữa pha. Tầng 10: HP 172, ATK 30, 
 | Kiếm sắt ngắn | không bán | Mộc Sinh cho mượn ở C1-06; trước đó đánh tay không |
 | Tàn quyển Thập Nhị Chu Thiên | không bán | trong nhẫn trữ vật, có khi nhẫn mở ở tầng 10 |
 
-Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc khất; khất ghi nợ cố định, không phạt lãi và không khóa kết chương. Tiền thưởng nhiệm vụ chính đủ cho lựa chọn trả nợ và mua tối thiểu 2 băng vải.
+Nợ: chủ cũ nợ A Nghi 30 linh thạch. Người chơi trả ngay hoặc khất; khất ghi nợ cố định, không phạt lãi và không khóa kết chương. Đã khất thì lúc nào đủ tiền cũng quay lại trả được, và cũng được +1 uy tín. Tiền thưởng nhiệm vụ chính đủ cho lựa chọn trả nợ và mua tối thiểu 2 băng vải.
 
 ## 7. Hình và âm thanh theo cảnh
 

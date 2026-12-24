@@ -63,6 +63,7 @@
     ]},
     {"type": "bien_chi_duong", "x": 2, "y": 11, "interact": {"action": "travel", "label": "Vào rừng", "to": "rung_ngoai", "at": {"x": 27, "y": 14, "facing": "left"}}},
     {"type": "bo_doan", "x": 3, "y": 9, "interact": {"action": "meditate", "spot": "lang", "perSec": 2, "pool": 10}},
+    {"type": "a_nghi", "x": 14, "y": 10, "interact": {"action": "quest", "quest": "C1-05"}},
     {"type": "tieu_van", "x": 9, "y": 15, "interact": {"action": "talk", "lines": ["Tiểu Vân: Lâm Thanh! Ngươi về rồi, cả đêm ta lo quá.", "Tiểu Vân: Ngươi từng cứu ta khỏi thú rừng. Vào rừng nhớ cẩn thận nhé."]}},
     {"type": "bang_tin", "x": 19, "y": 11, "interact": {"action": "talk", "lines": ["Bảng tin: Sói hoang về sát bìa rừng, ba con. Ai dọn được thì tới gặp Mộc Sinh."], "after": {"quest": "C1-06", "lines": ["Bảng tin: Bìa rừng đã yên. Việc săn sói đã xong."]}}},
     {"type": "moc_sinh", "x": 19, "y": 14, "interact": {"action": "quest", "quest": "C1-06"}},
