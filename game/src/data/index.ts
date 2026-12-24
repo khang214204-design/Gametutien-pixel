@@ -134,6 +134,10 @@ export interface ObjectType {
   glowHeight?: number;
   /** Quầng sáng lệch ngang so với chân. */
   glowX?: number;
+  /** Tâm các cửa sổ sáng đèn: lệch ngang và cao bao nhiêu so với chân. */
+  windows?: number[][];
+  /** Chỗ khói bếp bay lên, tính như cửa sổ. */
+  smoke?: number[];
   /** Số khung hình chạy lặp, cho nhân vật phụ. */
   frames?: number;
   /** Hàng pixel của bàn chân trong khung 64x64 và chiều cao phần hình, cho nhân vật phụ; mặc định 52 và 48. */
@@ -161,7 +165,8 @@ export interface EnemySpawn {
   once?: boolean;
 }
 
-export type Light = 'sunset' | 'dusk' | 'cave';
+/** Sáng sớm, chiều nắng, đêm trăng ngoài trời, trong hang. */
+export type Light = 'morning' | 'sunset' | 'dusk' | 'cave';
 
 export interface Room {
   id: string;

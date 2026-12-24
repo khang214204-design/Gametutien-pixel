@@ -34,10 +34,12 @@ import {
 } from '../data/index.ts';
 import { Enemy } from '../entities/Enemy.ts';
 import { FACING_VECTOR, Player } from '../entities/Player.ts';
+import { Ambience } from '../gfx/ambience.ts';
 import { DARK, Darkness, type Lamp } from '../gfx/darkness.ts';
 import { playEffect } from '../gfx/effects.ts';
+import { groundField } from '../gfx/ground.ts';
 import { hasSwordArt } from '../gfx/hero.ts';
-import { LIGHT_SCALE, makeGlow, makeShadow, makeSunset, SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
+import { isOutdoor, LIGHT_SCALE, makeGlow, makeShadow, makeSunlight, SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
 import { scatterMotes } from '../gfx/motes.ts';
 import { OBJECT_FOOT, TILE_INDEX } from '../gfx/placeholders.ts';
 import { buildTerrain, plantForest, propPivot } from '../gfx/world.ts';
@@ -135,6 +137,9 @@ const PAD_BOTTOM = 210;
 /** Vẽ thêm chừng này hàng dưới mép phòng, đủ lấp phần nằm sau cụm nút khi cầm dọc. */
 const EXTRA_ROWS = 10;
 
+/** Quầng sáng: bán kính và màu. */
+const GLOWS = { sun: [56, 'sun_1'], window: [26, 'sun_1'], aura: [40, 'aura_1'] } as const;
+
 /** Điểm đặt chân trong ô, theo quy ước của assets/sprites/hero_idle.json. */
 const footOf = (x: number, y: number) => ({ x: x * TILE + TILE / 2, y: y * TILE + 28 });
 
@@ -157,6 +162,7 @@ export class TestRoomScene extends Phaser.Scene {
   private room!: Room;
   private player!: Player;
   private walls!: Phaser.Tilemaps.TilemapLayer;
+  private ambience: Ambience | null = null;
   private solids!: Phaser.Physics.Arcade.StaticGroup;
   private props: Prop[] = [];
   private orbs: Orb[] = [];
@@ -199,9 +205,12 @@ export class TestRoomScene extends Phaser.Scene {
     this.near = null;
     this.talk = null;
 
-    this.buildTiles();
+    const { light } = this.mood;
+    this.ambience = light ? new Ambience(this, light) : null;
+    const rows = this.buildTiles();
     this.solids = this.physics.add.staticGroup();
     this.refreshProps();
+    this.ambience?.dress(this.room, rows, this.props.map((prop) => prop.base));
 
     const at = arrival.at ?? this.room.spawn;
     const spawn = footOf(at.x, at.y);
@@ -226,6 +235,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.physics.add.collider(this.player.feet, this.walls);
     this.physics.add.collider(this.player.feet, this.solids);
     (this.room.enemies ?? []).forEach((spot, i) => this.buildEnemy(spot, `${this.room.id}#${i}`));
+    for (const image of [this.player.sprite, ...this.enemies.map((enemy) => enemy.sprite)]) this.ambience?.addRim(image);
 
     this.prompt = this.add.image(0, 0, 'ui-prompt').setDepth(FX_DEPTH + 10).setVisible(false);
     this.questMarks = [];
@@ -275,6 +285,7 @@ export class TestRoomScene extends Phaser.Scene {
       if (this.freezeMs <= 0) this.physics.resume();
       return;
     }
+    this.ambience?.update(dt, this.bubble.visible);
     const frozen = this.busy || (this.talk !== null && this.talk.prop === null);
     this.player.update(dt, frozen || this.player.meditating ? this.noInput : this.controls.state);
     const target = { x: this.player.footX, y: this.player.footY };
@@ -290,6 +301,7 @@ export class TestRoomScene extends Phaser.Scene {
   private afterPhysics(): void {
     this.player.syncSprite();
     for (const enemy of this.enemies) enemy.syncSprite();
+    this.ambience?.syncRims();
     this.bubble.place();
     const { footX, footY } = this.player;
     const lamps = this.props.flatMap(({ lamp }) => lamp ?? []);
@@ -322,15 +334,18 @@ export class TestRoomScene extends Phaser.Scene {
     return this.isWall(x, y) && this.room.legend[this.room.rows[y]?.[x] ?? '']?.tile !== 'water';
   }
 
-  private buildTiles(): void {
+  /** Trả về các hàng ô đã vẽ, kể cả phần thêm dưới mép phòng. */
+  private buildTiles(): string[] {
     // Hàng cuối luôn là rừng hoặc tường nên lặp lại là liền cảnh.
     const rows = [...this.room.rows, ...Array<string>(EXTRA_ROWS).fill(this.room.rows.at(-1)!)];
     if (this.room.terrain) {
       const shown = { ...this.room, rows };
       this.walls = buildTerrain(this, shown);
-      plantForest(this, shown);
-      this.addSunset(rows.length);
-      return;
+      for (const { image, pivot } of plantForest(this, shown)) this.ambience?.sway(image, pivot);
+      // Nắng vàng phủ dày lên nước thì thành màu bùn nên phủ mỏng thôi.
+      const { inside } = groundField(shown);
+      this.addSunlight(rows.length, (x, y) => (inside('water', x, y) > 0.5 ? 0.35 : 1));
+      return rows;
     }
     const data = rows.map((row, y) =>
       [...row].map((ch, x) => {
@@ -347,7 +362,7 @@ export class TestRoomScene extends Phaser.Scene {
     layer.setCollision([...TILE_INDEX.wallTop, ...TILE_INDEX.wallFace]);
     this.walls = layer.setDepth(-10);
 
-    this.addSunset(rows.length);
+    this.addSunlight(rows.length);
 
     // Bóng đổ ngay dưới chân tường cho thấy tường cao hơn mặt đất.
     const shade = this.add.graphics().setDepth(-9).fillStyle(color('ink_1'), 0.35);
@@ -356,6 +371,7 @@ export class TestRoomScene extends Phaser.Scene {
         if (TILE_INDEX.wallFace.includes(index)) shade.fillRect(x * TILE, (y + 1) * TILE, TILE, 6);
       });
     });
+    return rows;
   }
 
   /** Bóng tối và đốm sáng bay, tùy ánh sáng của phòng. */
@@ -373,10 +389,11 @@ export class TestRoomScene extends Phaser.Scene {
     this.darkness = dark ? new Darkness(this, dark, FX_DEPTH - 10) : null;
   }
 
-  private addSunset(rows: number): void {
-    if (this.mood.light !== 'sunset' && this.mood.light !== 'dusk') return;
-    const key = `light-${this.room.id}`;
-    makeSunset(this.textures, key, this.room.rows[0]!.length, rows);
+  private addSunlight(rows: number, strength?: (x: number, y: number) => number): void {
+    const { light } = this.mood;
+    if (!light || !isOutdoor(light)) return;
+    const key = `light-${this.room.id}-${light}`;
+    makeSunlight(this.textures, key, light, this.room.rows[0]!.length, rows, strength);
     this.add.image(0, 0, key).setOrigin(0).setScale(LIGHT_SCALE).setDepth(-9);
   }
 
@@ -418,20 +435,25 @@ export class TestRoomScene extends Phaser.Scene {
     image.setDisplayOrigin(pivot.x, pivot.y).setDepth(type.flat ? FLAT_DEPTH : foot.y);
     const { light } = this.mood;
     if (type.frames) parts.push(this.add.ellipse(foot.x, foot.y, 24, 7, color('ink_0'), SHADOW_ALPHA).setDepth(-8));
-    else if (!type.flat && (light === 'sunset' || light === 'dusk')) {
+    else if (!type.flat && light && isOutdoor(light)) {
       const key = `${type.texture}-shadow`;
       makeShadow(this.textures, type.texture, key, pivot);
       const origin = shadowPivot(pivot);
       parts.push(this.add.image(foot.x, foot.y, key).setDisplayOrigin(origin.x, origin.y).setAlpha(SHADOW_ALPHA).setDepth(-8));
     }
     let lamp: Lamp | null = null;
-    if (type.glow) {
+    // Đèn lồng tắt khi trời đã sáng.
+    if (type.glow && !(type.glow === 'sun' && light === 'morning')) {
       lamp = { x: foot.x + (type.glowX ?? 0), y: foot.y - (type.glowHeight ?? 0), radius: type.glow === 'sun' ? 84 : 62 };
       parts.push(this.addGlow(lamp.x, lamp.y, type.glow));
     }
+    if (type.frames) this.ambience?.addRim(image);
+    else this.ambience?.sway(image, pivot);
+    if (light !== 'morning') for (const [x, up] of type.windows ?? []) parts.push(this.addGlow(foot.x + x!, foot.y - up!, 'window'));
+    if (type.smoke) this.ambience?.addSmoke(foot.x + type.smoke[0]!, foot.y - type.smoke[1]!);
     const { width, height } = type.body;
     const base = new Phaser.Geom.Rectangle(foot.x - width / 2, foot.y - height + 2, width, height);
-    if (!type.flat) {
+    if (!type.flat && width > 0) {
       const zone = this.add.zone(base.centerX, base.centerY, width, height);
       this.solids.add(zone);
       parts.push(zone);
@@ -439,9 +461,10 @@ export class TestRoomScene extends Phaser.Scene {
     return { object, type, parts, lamp, image, base, homeX: foot.x, footY: foot.y };
   }
 
-  private addGlow(x: number, y: number, kind: 'sun' | 'aura'): Phaser.GameObjects.Image {
+  private addGlow(x: number, y: number, kind: keyof typeof GLOWS): Phaser.GameObjects.Image {
     const key = `fx-glow-${kind}`;
-    makeGlow(this.textures, key, kind === 'sun' ? 56 : 40, kind === 'sun' ? 'sun_1' : 'aura_1');
+    const [radius, tone] = GLOWS[kind];
+    makeGlow(this.textures, key, radius, tone);
     const glow = this.add.image(x, y, key).setBlendMode(Phaser.BlendModes.ADD).setDepth(FX_DEPTH - 1);
     // Lửa đèn chập chờn nhẹ, mỗi đèn một nhịp.
     this.tweens.add({ targets: glow, alpha: 0.78, duration: 900 + ((x * 7) % 400), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });

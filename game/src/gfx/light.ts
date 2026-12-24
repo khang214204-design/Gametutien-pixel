@@ -1,7 +1,7 @@
-/** Ánh sáng cảnh: nắng chiều theo mảng, bóng đổ dài, quầng đèn. Nắng chiếu từ góc phải trên. */
+/** Ánh sáng cảnh: nắng sớm, nắng chiều theo mảng, bóng đổ dài, quầng đèn. Nắng chiếu từ góc phải trên. */
 import type * as Phaser from 'phaser';
 import { TILE } from '../core/layout.ts';
-import { PALETTE, type ColorName } from '../data/index.ts';
+import { PALETTE, type ColorName, type Light } from '../data/index.ts';
 import { makeTexture, seeded } from './canvas.ts';
 
 /** Mỗi pixel chiều cao đẩy bóng sang trái và xuống dưới chừng này pixel. */
@@ -59,24 +59,34 @@ const shadowReach = (tall: number) => ({ x: Math.ceil(tall * -SHADOW_X), y: Math
 
 export const shadowPivot = (pivot: { x: number; y: number }) => ({ x: pivot.x + shadowReach(pivot.y).x, y: 0 });
 
-/** Nắng chiều phủ lên mặt đất: mảng vàng ở chỗ có nắng, tím sẫm ở chỗ râm, chuyển theo bậc. */
-export function makeSunset(
+type Outdoor = 'morning' | 'sunset' | 'dusk';
+/** Ngoài trời thì có mảng nắng và bóng đổ. */
+export const isOutdoor = (light: Light): light is Outdoor => light !== 'cave';
+
+/** Ngưỡng nhiễu, màu, độ đậm; từ chỗ râm nhất đến chỗ nắng nhất. */
+type Steps = readonly (readonly [number, ColorName, number])[];
+const SUNSET: Steps = [
+  [0.3, 'crimson_0', 0.42], [0.4, 'crimson_0', 0.32], [0.48, 'crimson_1', 0.22],
+  [0.56, 'sun_0', 0.2], [0.66, 'sun_1', 0.26], [2, 'sun_1', 0.4],
+];
+const MORNING: Steps = [
+  [0.3, 'water_0', 0.36], [0.4, 'water_0', 0.26], [0.48, 'water_1', 0.16],
+  [0.56, 'sun_2', 0.07], [0.66, 'sun_2', 0.17], [2, 'sun_2', 0.29],
+];
+
+/** Nắng xiên phủ lên mặt đất: mảng vàng ở chỗ có nắng, sẫm lạnh ở chỗ râm, chuyển theo bậc. `strength`: độ đậm riêng từng chỗ. */
+export function makeSunlight(
   textures: Phaser.Textures.TextureManager,
   key: string,
+  light: Outdoor,
   cols: number,
   rows: number,
+  strength: (x: number, y: number) => number = () => 1,
 ): void {
   const width = (cols * TILE) / LIGHT_CELL;
   const height = (rows * TILE) / LIGHT_CELL;
   const noise = smoothNoise(23);
-  const steps: [number, ColorName, number][] = [
-    [0.3, 'crimson_0', 0.42],
-    [0.4, 'crimson_0', 0.32],
-    [0.48, 'crimson_1', 0.22],
-    [0.56, 'sun_0', 0.2],
-    [0.66, 'sun_1', 0.26],
-    [2, 'sun_1', 0.4],
-  ];
+  const steps = light === 'morning' ? MORNING : SUNSET;
   makeTexture(textures, key, width, height, (pen) => {
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
@@ -85,7 +95,7 @@ export function makeSunset(
         const across = (x * 0.45 + y) / 20;
         const value = noise(along, across) * 0.75 + noise(along * 2.3 + 9, across * 2.3 + 4) * 0.25;
         const [, name, alpha] = steps.find(([limit]) => value < limit)!;
-        pen.dot(x, y, name, alpha);
+        pen.dot(x, y, name, alpha * strength((x + 0.5) * LIGHT_CELL, (y + 0.5) * LIGHT_CELL));
       }
     }
   });
@@ -102,7 +112,7 @@ export function makeGlow(textures: Phaser.Textures.TextureManager, key: string, 
 }
 
 /** Nhiễu mượt trong khoảng 0 đến 1, cố định theo hạt giống. */
-function smoothNoise(seed: number): (x: number, y: number) => number {
+export function smoothNoise(seed: number): (x: number, y: number) => number {
   const size = 64;
   const random = seeded(seed);
   const grid = Array.from({ length: size * size }, random);

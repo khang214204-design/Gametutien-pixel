@@ -62,10 +62,15 @@ const MAP_CELL = 3;
 const MAP_COLORS: Record<string, ColorName> = {
   dirt: 'earth_2',
   water: 'water_2',
+  fall: 'water_3',
+  cliff: 'stone_2',
+  stairs: 'stone_4',
   forest: 'grass_0',
   needles: 'earth_1',
   bridge: 'wood_3',
   meadow: 'grass_3',
+  cave_wall: 'ink_2',
+  cave_floor: 'stone_2',
 };
 /** Khung trong sheet biểu tượng của từng nút; nút không có thì chỉ ghi chữ. */
 const ICONS: Partial<Record<Action, number>> = { attack: 0, dodge: 1, skill: 2 };
