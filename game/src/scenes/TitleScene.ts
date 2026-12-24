@@ -21,7 +21,7 @@ const FONT_CHECK: [FontName, string, number][] = [
 const SCENERY: [PropName, number, number][] = [
   ['bamboo_large', 200, 2], ['bamboo_large', 440, 2], ['pine_large', 20, 4], ['pine_medium', 66, 2],
   ['pine_large', 620, 4], ['pine_medium', 574, 2], ['pine_small', 236, 6], ['pine_small', 404, 6],
-  ['sect_pavilion_shrine', 320, 10], ['lantern_post_lit', 222, 22], ['lantern_post_lit', 412, 22],
+  ['village_house_small', 320, 10], ['lantern_post_lit', 222, 22], ['lantern_post_lit', 412, 22],
   ['bush_dark', 40, 24], ['bush_berry', 604, 26],
 ];
 
@@ -70,7 +70,7 @@ export class TitleScene extends Phaser.Scene {
     this.input.once('pointerup', begin);
   }
 
-  /** Sân đền lúc chiều, hai nhân vật đứng hai bên. */
+  /** Trước nhà ở làng lúc chiều, hai nhân vật đứng hai bên. */
   private buildScenery(): void {
     const ground = VIEW_H - 94;
     makeTexture(this.textures, 'title-sky', VIEW_W / 2, ground / 2, (pen) => {

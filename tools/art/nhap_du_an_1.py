@@ -20,7 +20,6 @@ GROUND = {
     "3c7460": "grass_4",
     "181312": "earth_0", "261e1b": "earth_1", "362b25": "earth_2", "493a31": "earth_2", "5e4c40": "earth_3",
     "26241f": "earth_1", "363128": "earth_2", "4a4033": "earth_3",
-    "101720": "stone_1", "1b2531": "stone_2", "283645": "stone_2", "3a4b5d": "stone_3", "51667b": "stone_4",
     "07141f": "water_1", "0e2434": "water_1", "173a4f": "water_2", "265870": "water_2", "4b8fa3": "water_3",
     "86cbd6": "water_3",
     "07111a": "grass_0",
@@ -51,7 +50,7 @@ PROPS = {
 TILE, TILES_PER_ROW = 16, 16
 EDGES = ["nw", "n", "ne", "w", "center", "e", "sw", "s", "se", "in_nw", "in_ne", "in_sw", "in_se"]
 #: Bộ gạch tự nối mép: tên trong game -> chỉ số ô đầu tiên trong forest_tileset.
-AUTOTILES = {"dirt": 16, "plaza": 32, "water": 48, "forest": 80}
+AUTOTILES = {"dirt": 16, "water": 48, "forest": 80}
 SINGLES = {
     "grass": [0, 1, 2, 3], "meadow": [4, 5, 6, 7], "needles": [8, 9, 10, 11],
     "decal_grass": [96, 97, 98], "decal_forest": [99, 103, 104, 105, 106],
@@ -59,10 +58,17 @@ SINGLES = {
 BRIDGE = [128, 129, 130, 131]
 
 TREES = ["pine_small", "pine_medium", "pine_large", "bamboo_medium", "bamboo_large", "stump_mossy", "bush_dark",
-         "bush_berry", "bush_spirit", "boulder_mossy"]
-VILLAGE = {"village_house_small": 2, "sect_pavilion_shrine": 2, "stone_well": 1, "lantern_post_lit": 1,
-           "ancient_stele": 1, "spirit_array_ground": 1, "herb_drying_rack": 1, "notice_board": 1,
-           "wooden_table_tea": 1}
+         "bush_berry", "boulder_mossy"]
+VILLAGE = {"village_house_small": 2, "stone_well": 1, "lantern_post_lit": 1, "herb_drying_rack": 1,
+           "notice_board": 1, "wooden_table_tea": 1}
+#: Quán trong làng: cùng hình nhà nhưng lợp ngói đỏ. Chỉ đổi màu phần mái, tính theo hàng pixel gốc.
+SHOP_NAME, SHOP_ROOF_BOTTOM = "village_shop", 42
+SHOP_ROOF = {"stone_0": "roof_0", "stone_1": "roof_1", "stone_2": "roof_2", "stone_3": "roof_3", "stone_4": "sun_1"}
+
+#: Sói thường trong rừng: lông xám nâu, vuốt trắng, không mang linh quang.
+WOLF_RAMP = ("ink_0", "stone_1", "leather_0", "cloth_0", "cloth_1", "linen_0", "linen_2")
+#: Tiểu Vân là cô gái hái thuốc: thay áo lụa xanh trắng bằng vải mộc xanh lá.
+HERBALIST_RAMP = ("grass_0", "grass_1", "grass_2", "cloth_2", "cloth_3", "linen_2")
 
 
 def rgb(name: str) -> tuple[int, int, int]:
@@ -144,6 +150,33 @@ def build_terrain(source: Path, out: Path) -> None:
     write_json(out / "terrain.json", {"tileSize": TILE, "count": len(tiles), "tiles": index})
 
 
+def shop_roof(house: Image.Image) -> Image.Image:
+    out = house.copy()
+    px = out.load()
+    swap = {rgb(a): rgb(b) for a, b in SHOP_ROOF.items()}
+    for y in range(SHOP_ROOF_BOTTOM):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            px[x, y] = (*swap.get((r, g, b), (r, g, b)), a)
+    return out
+
+
+def dye(image: Image.Image, ramp: tuple[str, ...], hues: tuple[int, int], floor: int = 0) -> Image.Image:
+    """Nhuộm các pixel có sắc độ trong khoảng `hues` (độ) theo dải màu tối đến sáng."""
+    out = image.convert("RGBA")
+    hsv = out.convert("RGB").convert("HSV").load()
+    px = out.load()
+    for y in range(out.height):
+        for x in range(out.width):
+            r, g, b, a = px[x, y]
+            h, s, _ = hsv[x, y]
+            light = (r * 3 + g * 6 + b) // 10
+            if a and s > 12 and light >= floor and hues[0] <= h * 360 // 255 <= hues[1]:
+                step = min(len(ramp) - 1, (light - floor) * len(ramp) // (256 - floor))
+                px[x, y] = (*rgb(ramp[step]), a)
+    return out
+
+
 def build_props(source: Path, out: Path) -> None:
     wanted = [("trees", name, 1) for name in TREES] + [("village_props", name, k) for name, k in VILLAGE.items()]
     sheets = {}
@@ -157,9 +190,10 @@ def build_props(source: Path, out: Path) -> None:
         image, meta = sheets[sheet]
         s = meta[name]
         art = recolor(image.crop((s["x"], s["y"], s["x"] + s["w"], s["y"] + s["h"])), PROPS)
-        if scale == 2:
-            art = scale2x(art)
-        items.append((name, art, {k: v * scale for k, v in s["anchor"].items()}))
+        pivot = {k: v * scale for k, v in s["anchor"].items()}
+        if name == "village_house_small":
+            items.append((SHOP_NAME, scale2x(shop_roof(art)), pivot))
+        items.append((name, scale2x(art) if scale == 2 else art, pivot))
     for name, art, pivot in sorted(items, key=lambda item: -item[1].height):
         if x + art.width > width:
             x, y, line = 0, y + line, 0
@@ -184,9 +218,12 @@ def reorder_rows(source: Path, target: Path, cell: int) -> None:
 
 def build_sprites(source: Path, out: Path) -> None:
     reorder_rows(source / "sprites/hero_attack.png", out / "kiem_khach_actions.png", 64)
-    reorder_rows(source / "sprites/mob_wind_wolf.png", out / "soi_hoang.png", 64)
+    wolf = out / "soi_hoang.png"
+    reorder_rows(source / "sprites/mob_wind_wolf.png", wolf, 64)
+    dye(Image.open(wolf), WOLF_RAMP, (140, 260)).save(wolf)
     # Hàng đầu của sheet người hái thuốc: 4 khung trò chuyện, mặt quay về phía người chơi.
-    Image.open(source / "sprites/npc_herbalist_chat.png").convert("RGBA").crop((0, 0, 256, 64)).save(out / "tieu_van.png")
+    talk = Image.open(source / "sprites/npc_herbalist_chat.png").convert("RGBA").crop((0, 0, 256, 64))
+    dye(talk, HERBALIST_RAMP, (130, 230), floor=60).save(out / "tieu_van.png")
 
 
 def build_icons(source: Path, out: Path) -> None:

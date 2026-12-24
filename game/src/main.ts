@@ -18,7 +18,8 @@ function fitScreen(): void {
 fitScreen();
 
 /** Thêm ?debug vào địa chỉ để xem FPS, trạng thái nút, khung va chạm và mở biến `game` trong console. */
-const debug = new URLSearchParams(window.location.search).has('debug');
+const query = new URLSearchParams(window.location.search);
+const debug = query.has('debug');
 
 const game = new Phaser.Game({
   type: Phaser.AUTO,
@@ -42,6 +43,8 @@ const game = new Phaser.Game({
 const controls = createControls(app, () => game.canvas.getBoundingClientRect());
 game.registry.set('controls', controls);
 game.registry.set('debug', debug);
+// Thêm ?room=phong_thu để vào thẳng phòng thử thay vì làng.
+game.registry.set('room', query.get('room'));
 if (debug) Object.assign(window, { game });
 
 const refit = () => {

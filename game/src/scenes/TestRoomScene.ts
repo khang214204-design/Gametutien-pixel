@@ -87,11 +87,11 @@ export class TestRoomScene extends Phaser.Scene {
     super('TestRoom');
   }
 
-  create(data: { room?: string; look?: Player['look'] }): void {
+  create(): void {
     this.controls = this.registry.get('controls') as Controls;
     this.controls.state.clear();
     this.controls.pointers.enabled = true;
-    this.room = ROOMS[data.room ?? START_ROOM]!;
+    this.room = ROOMS[this.registry.get('room') as string] ?? ROOMS[START_ROOM]!;
     this.props = [];
     this.orbs = [];
     this.enemies = [];
@@ -112,7 +112,6 @@ export class TestRoomScene extends Phaser.Scene {
       onNotEnoughQi: () => this.events.emit('toast', 'Không đủ linh lực'),
       onDefeated: () => this.restart(),
     });
-    if (data.look) this.player.setLook(data.look);
     this.physics.add.collider(this.player.feet, this.walls);
     this.physics.add.collider(this.player.feet, solids);
     for (const spot of this.room.enemies ?? []) this.buildEnemy(spot, solids);
@@ -226,8 +225,7 @@ export class TestRoomScene extends Phaser.Scene {
     const pivot =
       propPivot(type.texture) ??
       (type.frames ? HERO_FOOT : { x: Math.floor(image.width / 2), y: image.height - OBJECT_FOOT });
-    image.setDisplayOrigin(pivot.x, pivot.y).setDepth(type.flat ? -8.5 : foot.y);
-    if (type.flat) return;
+    image.setDisplayOrigin(pivot.x, pivot.y).setDepth(foot.y);
     if (type.frames) this.add.ellipse(foot.x, foot.y, 24, 7, color('ink_0'), SHADOW_ALPHA).setDepth(-8);
     else if (this.room.light === 'sunset') {
       const key = `${type.texture}-shadow`;
@@ -442,7 +440,6 @@ export class TestRoomScene extends Phaser.Scene {
     const line = this.talk ? this.talk.line + 1 : 0;
     if (line >= interaction.lines.length) {
       this.endTalk();
-      if (interaction.action === 'travel') this.scene.start('TestRoom', { room: interaction.to, look: this.player.look });
       return;
     }
     if (line === 0 && interaction.action === 'change_look') {

@@ -5,11 +5,9 @@
   "lantern": { "texture": "obj-lantern", "body": { "width": 18, "height": 10 }, "glowHeight": 31 },
   "mirror": { "texture": "obj-mirror", "body": { "width": 20, "height": 10 } },
   "nha": { "texture": "prop-village_house_small", "body": { "width": 132, "height": 44 } },
-  "den_tho": { "texture": "prop-sect_pavilion_shrine", "body": { "width": 156, "height": 60 } },
+  "quan": { "texture": "prop-village_shop", "body": { "width": 132, "height": 44 } },
   "gieng": { "texture": "prop-stone_well", "body": { "width": 26, "height": 16 } },
   "den_long": { "texture": "prop-lantern_post_lit", "body": { "width": 10, "height": 8 }, "glowHeight": 24, "glowX": 6 },
-  "bia_linh": { "texture": "prop-ancient_stele", "body": { "width": 24, "height": 12 } },
-  "tran_phap": { "texture": "prop-spirit_array_ground", "body": { "width": 0, "height": 0 }, "flat": true },
   "gia_thuoc": { "texture": "prop-herb_drying_rack", "body": { "width": 32, "height": 10 } },
   "bang_tin": { "texture": "prop-notice_board", "body": { "width": 28, "height": 10 } },
   "ban_tra": { "texture": "prop-wooden_table_tea", "body": { "width": 32, "height": 12 } },
@@ -21,7 +19,6 @@
   "goc_cay": { "texture": "prop-stump_mossy", "body": { "width": 14, "height": 8 } },
   "bui": { "texture": "prop-bush_dark", "body": { "width": 18, "height": 8 } },
   "bui_qua": { "texture": "prop-bush_berry", "body": { "width": 18, "height": 8 } },
-  "bui_linh": { "texture": "prop-bush_spirit", "body": { "width": 18, "height": 8 } },
   "tang_da": { "texture": "prop-boulder_mossy", "body": { "width": 24, "height": 12 } },
   "tieu_van": { "texture": "npc-tieu_van", "body": { "width": 16, "height": 10 }, "frames": 4 }
 }

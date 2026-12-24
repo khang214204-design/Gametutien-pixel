@@ -17,10 +17,8 @@ export interface Size {
 }
 
 export interface Interaction {
-  action: 'talk' | 'change_look' | 'travel';
+  action: 'talk' | 'change_look';
   lines: string[];
-  /** Phòng sẽ tới sau khi đọc hết lời, dùng với 'travel'. */
-  to?: string;
 }
 
 export interface ObjectType {
@@ -31,8 +29,6 @@ export interface ObjectType {
   glowHeight?: number;
   /** Quầng sáng lệch ngang so với chân. */
   glowX?: number;
-  /** Nằm sát mặt đất: không cản đường, luôn ở dưới nhân vật. */
-  flat?: boolean;
   /** Số khung hình chạy lặp, cho nhân vật phụ. */
   frames?: number;
 }

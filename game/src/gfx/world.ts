@@ -118,7 +118,7 @@ export function plantForest(scene: Phaser.Scene, room: Room): void {
       const roll = random();
       const name: PropName = roomAbove
         ? roll < 0.45 ? 'pine_medium' : roll < 0.8 ? 'pine_large' : 'bamboo_medium'
-        : roll < 0.6 ? 'bush_dark' : roll < 0.8 ? 'bush_berry' : 'bush_spirit';
+        : roll < 0.7 ? 'bush_dark' : 'bush_berry';
       const footX = x * TILE + 10 + Math.floor(random() * 12);
       const footY = y * TILE + 18 + Math.floor(random() * 10);
       const { pivot } = PROP_FRAMES[name];

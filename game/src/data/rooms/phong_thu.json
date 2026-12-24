@@ -56,12 +56,6 @@
       }
     },
     {
-      "type": "bang_tin",
-      "x": 14,
-      "y": 5,
-      "interact": { "action": "travel", "to": "bia_lang", "lines": ["Bảng tin: lối về bìa làng. Bấm lần nữa để đi."] }
-    },
-    {
       "type": "mirror",
       "x": 8,
       "y": 7,

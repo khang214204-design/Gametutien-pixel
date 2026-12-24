@@ -10,8 +10,7 @@ export type GroundAt = (x: number, y: number) => string | undefined;
 
 /** Các loại đất được coi là liền nhau, không vẽ mép ở giữa. */
 const JOINS: Record<string, readonly string[]> = {
-  dirt: ['dirt', 'plaza', 'bridge'],
-  plaza: ['plaza'],
+  dirt: ['dirt', 'bridge'],
   water: ['water', 'bridge'],
   forest: ['forest'],
 };

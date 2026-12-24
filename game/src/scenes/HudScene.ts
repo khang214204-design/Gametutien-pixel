@@ -37,7 +37,6 @@ const MAP_COLORS: Record<string, ColorName> = {
   water: 'water_2',
   forest: 'grass_0',
   needles: 'earth_1',
-  plaza: 'stone_3',
   bridge: 'wood_3',
   meadow: 'grass_3',
 };

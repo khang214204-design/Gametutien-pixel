@@ -7,7 +7,7 @@
 | Kho `Du-an-1` của Khang (`b789e83`) | Tự vẽ, CC0; Kiếm Khách, sói, Tiểu Vân dựng từ nb3 (hình CC0, mã MIT) | Mặt đất, cây, nhà, đạo cụ trong `assets/world`; động tác Kiếm Khách, sói hoang, Tiểu Vân; biểu tượng nút | `python3 tools/art/nhap_du_an_1.py <thư mục Du-an-1>` |
 
 - Hình từ Du-an-1 vốn vẽ cho cảnh đêm, đã đổi từng màu sang `palette.json`. Muốn chỉnh màu: sửa bảng `GROUND`, `PROPS` trong script rồi chạy lại.
-- Còn để lại bên Du-an-1: heo rừng, Lang Vương, sương mù, khung HUD, biểu tượng vật phẩm, bộ gạch trong nhà.
+- Chỉ lấy phần hợp cốt truyện Chương 1 (làng nghèo ở bìa rừng). Còn để lại bên Du-an-1: đền, trận pháp, bia linh quang, sân đá, heo rừng, Lang Vương, sương mù, khung HUD, biểu tượng vật phẩm, bộ gạch trong nhà.
 - Hiệu ứng đã đổi sang bảng màu của game. Đổi màu hay thêm hiệu ứng: sửa `JOBS` trong `pixelfx_bake.mjs`, chạy lại, rồi gọi `playEffect(...)`.
 - PNG và JSON không phụ thuộc Phaser nên mang thẳng sang Godot được.
 - Ảnh và video chụp game của người khác chỉ dùng để học cách làm: nắng chiều theo mảng, bóng đổ dài, đèn đá. Game không chứa hình nào lấy từ đó.
