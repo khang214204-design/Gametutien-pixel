@@ -136,7 +136,7 @@ const EXTRA_ROWS = 10;
 const footOf = (x: number, y: number) => ({ x: x * TILE + TILE / 2, y: y * TILE + 28 });
 
 /** Điểm chân và chiều cao phần hình của nhân vật phụ trong khung 64x64. */
-const HERO_FOOT = { x: 32, y: 52 };
+const NPC_FOOT = { x: 32, y: 52 };
 const NPC_HEIGHT = 48;
 const HERO_HEIGHT = 52;
 /** Lời thoại của vật cao như cửa hang vẫn hiện ngang tầm mắt. */
@@ -412,7 +412,7 @@ export class TestRoomScene extends Phaser.Scene {
     const parts: Phaser.GameObjects.GameObject[] = [image];
     const pivot =
       propPivot(type.texture) ??
-      (type.frames ? HERO_FOOT : { x: Math.floor(image.width / 2), y: image.height - OBJECT_FOOT });
+      (type.frames ? { x: NPC_FOOT.x, y: type.foot ?? NPC_FOOT.y } : { x: Math.floor(image.width / 2), y: image.height - OBJECT_FOOT });
     image.setDisplayOrigin(pivot.x, pivot.y).setDepth(type.flat ? FLAT_DEPTH : foot.y);
     const { light } = this.mood;
     if (type.frames) parts.push(this.add.ellipse(foot.x, foot.y, 24, 7, color('ink_0'), SHADOW_ALPHA).setDepth(-8));
@@ -1059,7 +1059,7 @@ export class TestRoomScene extends Phaser.Scene {
 /** Đỉnh của vật, nơi đặt dấu và bong bóng thoại. */
 function topOf({ type, image, footY }: Prop): number {
   if (type.flat) return footY - 20;
-  return footY - (type.frames ? NPC_HEIGHT : Math.min(TALK_TOP, image.height));
+  return footY - (type.frames ? type.height ?? NPC_HEIGHT : Math.min(TALK_TOP, image.height));
 }
 
 function describeReward({ linhThach, linhKhi, note }: Reward): string {

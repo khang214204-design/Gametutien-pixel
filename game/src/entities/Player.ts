@@ -2,7 +2,7 @@ import type * as Phaser from 'phaser';
 import type { HeroLook } from '../assets.ts';
 import type { Stats } from '../core/cultivation.ts';
 import type { Facing, PlayerData } from '../data/index.ts';
-import { COMBO, hasWalk, heroActionFrame, heroFrame, heroPivot, heroShadow, heroTexture } from '../gfx/hero.ts';
+import { COMBO, hasSwordArt, heroActionFrame, heroFrame, heroPivot, heroShadow, heroTexture } from '../gfx/hero.ts';
 import { SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
 import type { Action, InputState, Vec } from '../input/InputState.ts';
 
@@ -177,19 +177,18 @@ export class Player {
 
   /** Gọi sau bước vật lý để hình khớp đúng vị trí thân. */
   syncSprite(): void {
-    // Dáng chưa có hình bước chân thì tạm nhún 1 px khi đi; ra đòn thì nhích theo hướng đánh.
-    const bob = hasWalk(this.look) ? 0 : Math.floor(this.walkMs / 120) % 2;
+    // Ra đòn thì nhích theo hướng đánh.
     const lunge = this.state === 'attack' && this.stateMs < this.data.attack.durationMs * 0.6 ? 3 : 0;
     const dir = FACING_VECTOR[this.facing];
     const lift = Math.round(Math.min(1, this.floatMs / 400) * (5 + Math.sin(this.floatMs / 420) * 1.5));
-    this.sprite.setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge - bob - lift);
+    this.sprite.setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge - lift);
     const frame = heroFrame(this.look, this.facing, this.walkMs);
     this.sprite.setFrame(this.actionFrame() ?? frame, false, false);
     // Dáng chưa có hình trúng đòn, gục ngã thì báo bằng màu và độ mờ.
     const blink = this.alive && this.graceMs > 0 && Math.floor(this.graceMs / 70) % 2 === 1;
     this.sprite.setAlpha(blink ? 0.45 : 1);
     if (this.state === 'hurt' && this.stateMs < 80) this.sprite.setTintFill(0xffffff);
-    else if (!this.alive && !hasWalk(this.look)) this.sprite.setTint(0x7a6a68);
+    else if (!this.alive && !hasSwordArt(this.look)) this.sprite.setTint(0x7a6a68);
     else this.sprite.clearTint();
     this.shadow.setFrame(frame, false, false).setPosition(this.footX + dir.x * lunge, this.footY + dir.y * lunge);
     this.sprite.setDepth(this.footY);

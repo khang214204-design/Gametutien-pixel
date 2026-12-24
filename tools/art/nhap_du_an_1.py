@@ -72,11 +72,6 @@ HERBALIST_RAMP = ("grass_0", "grass_1", "grass_2", "cloth_2", "cloth_3", "linen_
 #: Bà Từ là trưởng làng lớn tuổi (hình tạm): tóc bạc, áo vải nâu đỏ.
 ELDER_HAIR = ("stone_2", "stone_3", "stone_4", "linen_2")
 ELDER_ROBE = ("crimson_0", "leather_1", "leather_2", "cloth_1", "cloth_2", "linen_1")
-#: Mộc Sinh là thợ săn lớn tuổi (hình tạm): tóc và râu bạc, áo da nâu, cung đeo sau lưng.
-HUNTER_HAIR = ("stone_1", "stone_2", "stone_3", "stone_4", "linen_2")
-HUNTER_LEATHER = ("leather_0", "leather_0", "leather_1", "leather_2", "leather_3")
-HUNTER_COAT = ("leather_1", "cloth_0", "cloth_1", "cloth_1", "cloth_2")
-HUNTER_BEARD = {21: (34, 38), 22: (34, 38), 23: (35, 38), 24: (36, 37), 25: (36, 36)}
 #: Biểu tượng vật phẩm 16x16 lấy từ item_icons, theo thứ tự trong assets/ui/item_icons.png.
 ITEM_ICONS = {"linh_thach": 0, "linh_khi": 3}
 
@@ -256,63 +251,6 @@ def build_elder(talk: Image.Image) -> Image.Image:
     return out
 
 
-def build_hunter(source: Path, out: Path) -> None:
-    """Sửa một khung đứng của nb3 thành Mộc Sinh, rồi thêm nhịp thở thành 4 khung."""
-    art = Image.open(source / "sprites/npc_scout_bow.png").convert("RGBA").crop((0, 0, 64, 64))
-    hsv = art.convert("RGB").convert("HSV").load()
-    src = art.load()
-    body = Image.new("RGBA", (64, 64))
-    px = body.load()
-
-    def shade(ramp: tuple[str, ...], light: int, top: int) -> tuple[int, int, int]:
-        return rgb(ramp[min(len(ramp) - 1, light * len(ramp) // top)])
-
-    for y in range(1, 63):
-        for x in range(1, 63):
-            r, g, b, a = src[x, y]
-            if not a:
-                continue
-            hue, sat, light = hsv[x, y]
-            hue = hue * 360 // 255
-            edge = any(src[x + i, y + j][3] == 0 for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1)))
-            face = 33 <= x <= 39 and 15 <= y <= 22
-            if edge and light < 40:
-                tone = rgb("ink_1")
-            elif hue < 40 and sat > 60 and light > 120:
-                tone = rgb(min(("skin_0", "skin_1", "skin_2", "skin_3"), key=lambda n: abs(rgb(n)[1] - g + 24)))
-            elif face:
-                tone = rgb("ink_1" if light < 110 or 90 < hue < 200 else "linen_2")
-            elif y < 23 or (x < 29 and y < 32):
-                tone = shade(HUNTER_HAIR, light, 150)
-            elif light > 130 and sat < 90:
-                tone = shade(HUNTER_COAT, light - 130, 126)
-            else:
-                tone = shade(HUNTER_LEATHER, light, 140)
-            px[x, y] = (*tone, 255)
-    for y, (left, right) in HUNTER_BEARD.items():
-        for x in range(left, right + 1):
-            px[x, y] = (*rgb("linen_1" if (x + y) % 3 else "stone_4"), 255)
-
-    frame = Image.new("RGBA", (64, 64))
-    bow = frame.load()
-    for y in range(9, 47):
-        x = round(25 - 8 * (1 - ((y - 27.5) / 18.5) ** 2))
-        for i, name in enumerate(("ink_1", "wood_3", "wood_1", "ink_1")):
-            bow[x + i, y] = (*rgb(name), 255)
-        if bow[27, y][3] == 0:
-            bow[27, y] = (*rgb("linen_1"), 255)
-    still = frame.copy()
-    still.alpha_composite(body)
-    # Hít vào: phần trên thắt lưng hạ 1 px, chân đứng yên.
-    breath = still.copy()
-    breath.paste((0, 0, 0, 0), (0, 0, 64, 32))
-    breath.alpha_composite(still.crop((0, 0, 64, 32)), (0, 1))
-    sheet = Image.new("RGBA", (256, 64))
-    for i, pose in enumerate((still, still, breath, breath)):
-        sheet.paste(pose, (i * 64, 0))
-    sheet.save(out / "moc_sinh.png")
-
-
 def build_icons(source: Path, out: Path) -> None:
     """Lấy phần hình bên trong khung vuông của biểu tượng để đặt lên nút tròn."""
     sheet = Image.open(source / "ui/skill_icons.png").convert("RGBA")
@@ -343,7 +281,6 @@ def main() -> None:
     build_terrain(source, world)
     build_props(source, world)
     build_sprites(source, sprites)
-    build_hunter(source, sprites)
     build_icons(source, ui)
 
 

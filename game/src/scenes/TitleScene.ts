@@ -3,10 +3,10 @@ import type { GameAudio } from '../audio/GameAudio.ts';
 import { enterFullscreen, isTouchDevice } from '../core/fullscreen.ts';
 import { view } from '../core/layout.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
-import { HERO, PROP_FRAMES, type PropName } from '../assets.ts';
+import { HERO, PROP_FRAMES } from '../assets.ts';
 import { color, PLAYER, type ColorName } from '../data/index.ts';
-import { makeTexture } from '../gfx/canvas.ts';
 import { heroTexture } from '../gfx/hero.ts';
+import { makeGlow } from '../gfx/light.ts';
 import { propTexture } from '../gfx/world.ts';
 import { PixelText, type FontName } from '../ui/PixelText.ts';
 
@@ -19,19 +19,26 @@ const FONT_CHECK: [FontName, string, number][] = [
   ['tiny', 'Tiny5 cỡ 8', 36],
 ];
 
-/** Vật trang trí ở màn tiêu đề: tên, x, độ lệch chân so với đường chân trời; vẽ từ xa đến gần. */
-const SCENERY: [PropName, number, number][] = [
-  ['bamboo_large', 200, 2], ['bamboo_large', 440, 2], ['pine_large', 20, 4], ['pine_medium', 66, 2],
-  ['pine_large', 620, 4], ['pine_medium', 574, 2], ['pine_small', 236, 6], ['pine_small', 404, 6],
-  ['village_house_small', 320, 10], ['lantern_post_lit', 222, 22], ['lantern_post_lit', 412, 22],
-  ['bush_dark', 40, 24], ['bush_berry', 604, 26],
-];
+export const TITLE_TEXTURE = 'title-valley';
 
-/** Bản cho khung dọc; x tính từ giữa màn hình. */
-const SCENERY_PORTRAIT: [PropName, number, number][] = [
-  ['pine_large', -150, 0], ['pine_large', 152, 0], ['bamboo_large', -112, 2], ['bamboo_large', 112, 2],
-  ['village_house_small', 0, 10], ['pine_small', -160, 70], ['bush_berry', 150, 66], ['bush_dark', 118, 84],
-  ['bush_dark', -120, 92],
+/** Mọi tọa độ dưới đây là pixel trong tranh nền 672x378. */
+type Point = readonly [x: number, y: number];
+interface Framing {
+  /** Phóng nguyên lần, để pixel của tranh và nhân vật bằng nhau. */
+  scale: number;
+  /** Cột của tranh nằm giữa màn hình. */
+  centerX: number;
+  male: Point;
+  female: Point;
+}
+const FRAMING: Record<'landscape' | 'portrait', Framing> = {
+  landscape: { scale: 1, centerX: 320, male: [112, 333], female: [146, 341] },
+  portrait: { scale: 2, centerX: 415, male: [396, 356], female: [432, 359] },
+};
+/** Đèn và lửa linh khí: vị trí, bán kính quầng, màu. */
+const LIGHTS: readonly (readonly [...Point, number, ColorName])[] = [
+  [507, 314, 26, 'sun_1'], [577, 321, 26, 'sun_1'], [472, 346, 22, 'sun_1'], [562, 345, 22, 'sun_1'],
+  [440, 319, 16, 'sun_1'], [404, 317, 14, 'sun_1'], [461, 301, 12, 'sun_1'], [609, 230, 40, 'aura_1'],
 ];
 
 /** Màn hình tiêu đề. */
@@ -51,13 +58,13 @@ export class TitleScene extends Phaser.Scene {
     new PixelText(this, center, view.portrait ? Math.round(view.h * 0.24) : 68, 'Tu Tiên Pixel', { font: 'title', color: 'sun_2', align: 'center' });
     if (fontCheck) this.buildFontCheck();
 
-    const start = new PixelText(this, center, view.h - (view.portrait ? 110 : 44), isTouchDevice() ? 'Chạm để bắt đầu' : 'Nhấn để bắt đầu', {
+    const start = new PixelText(this, center, view.h - (view.portrait ? 14 : 44), isTouchDevice() ? 'Chạm để bắt đầu' : 'Nhấn để bắt đầu', {
       font: 'body',
       color: 'sun_3',
       align: 'center',
     });
     this.tweens.add({ targets: start, alpha: 0.35, duration: 700, yoyo: true, repeat: -1, ease: 'Stepped', easeParams: [4] });
-    new PixelText(this, center, view.h - 20, 'Bàn phím: WASD đi · J đánh · K né · L chiêu · E tương tác', {
+    if (!isTouchDevice() && !view.portrait) new PixelText(this, center, view.h - 20, 'Bàn phím: WASD đi · J đánh · K né · L chiêu · E tương tác', {
       font: 'tiny',
       color: 'linen_0',
       align: 'center',
@@ -88,37 +95,33 @@ export class TitleScene extends Phaser.Scene {
     });
   }
 
-  /** Trước nhà ở làng lúc chiều, hai nhân vật đứng hai bên. */
+  /** Hai nhân vật quay lưng, nhìn xuống thung lũng lúc chiều. */
   private buildScenery(): void {
-    const ground = view.h - (view.portrait ? 230 : 94);
-    const sky = { key: `title-sky-${view.w}x${view.h}`, w: Math.ceil(view.w / 2), h: Math.ceil(ground / 2) };
-    makeTexture(this.textures, sky.key, sky.w, sky.h, (pen) => {
-      const bands: ColorName[] = ['crimson_0', 'crimson_1', 'roof_1', 'roof_2', 'roof_3', 'sun_1', 'sun_2'];
-      const step = sky.h / bands.length;
-      for (let y = 0; y < sky.h; y++) {
-        const band = Math.floor(y / step);
-        pen.rect(0, y, sky.w, 1, bands[band]!);
-        // Chấm xen kẽ ở nửa dưới mỗi dải để chuyển màu mềm hơn.
-        const part = y / step - band;
-        const gap = part > 0.75 ? 2 : part > 0.45 ? 4 : 0;
-        const next = bands[band + 1];
-        if (gap && next) for (let x = (y % 2) * (gap / 2); x < sky.w; x += gap) pen.dot(x, y, next);
-      }
-    });
-    this.add.image(0, 0, sky.key).setOrigin(0).setScale(2);
-    this.add.rectangle(0, ground, view.w, view.h - ground, color('grass_1')).setOrigin(0);
-    this.add.rectangle(0, ground, view.w, 2, color('grass_3')).setOrigin(0);
-    const scenery = view.portrait ? SCENERY_PORTRAIT : SCENERY;
-    const left = view.portrait ? Math.round(view.w / 2) : 0;
-    for (const [name, x, y] of scenery) {
-      const { pivot } = PROP_FRAMES[name];
-      this.add.image(left + x, ground + y, propTexture(name)).setDisplayOrigin(pivot.x, pivot.y);
+    const { scale, centerX, male, female } = FRAMING[view.portrait ? 'portrait' : 'landscape'];
+    const picture = this.add.image(0, 0, TITLE_TEXTURE).setOrigin(0).setScale(scale);
+    const left = Phaser.Math.Clamp(Math.round(view.w / 2 - centerX * scale), view.w - picture.displayWidth, 0);
+    const top = view.h - picture.displayHeight;
+    picture.setPosition(left, top);
+    // Máy dọc rất cao: phần trời còn thiếu là hình soi gương của mép trên tranh.
+    if (top > 0) this.add.image(left, top, TITLE_TEXTURE).setOrigin(0, 1).setFlipY(true).setScale(scale);
+
+    const place = ([x, y]: Point): Point => [left + x * scale, top + y * scale];
+    for (const [x, y, radius, name] of LIGHTS) {
+      const key = `title-glow-${name}-${radius}`;
+      makeGlow(this.textures, key, radius, name);
+      const glow = this.add.image(...place([x, y]), key).setScale(scale).setBlendMode(Phaser.BlendModes.ADD);
+      this.tweens.add({ targets: glow, alpha: 0.35, duration: 900 + ((x * 7) % 500), yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
+    }
+    if (!view.portrait) {
+      // Bụi cây che mép phải tranh, chỗ khung cắt ngang.
+      const bush = PROP_FRAMES.bush_dark;
+      this.add.image(view.w - 5, view.h - 21, propTexture('bush_dark')).setDisplayOrigin(bush.pivot.x, bush.pivot.y).setTint(0x6b5a58);
     }
     const { pivot } = HERO;
-    const side = view.portrait ? 74 : 150;
-    for (const [look, x] of [['male', side], ['female', view.w - side]] as const) {
-      this.add.ellipse(x, ground + 32, 72, 14, color('ink_0'), 0.35);
-      this.add.image(x, ground + 32, heroTexture(look), 'down').setDisplayOrigin(pivot.x, pivot.y).setScale(2);
+    for (const [look, at] of [['male', male], ['female', female]] as const) {
+      const [x, y] = place(at);
+      this.add.ellipse(x, y, 30 * scale, 6 * scale, color('ink_0'), 0.4);
+      this.add.image(x, y, heroTexture(look), 'up').setDisplayOrigin(pivot.x, pivot.y).setScale(scale);
     }
   }
 

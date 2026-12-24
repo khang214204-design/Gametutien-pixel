@@ -1,5 +1,5 @@
 import * as Phaser from 'phaser';
-import { FONT_FILES, INTRO_URLS, WALKER_FRAME } from '../assets.ts';
+import { FONT_FILES, INTRO_URLS, TITLE_URL, WALKER_FRAME } from '../assets.ts';
 import { GameAudio } from '../audio/GameAudio.ts';
 import { view } from '../core/layout.ts';
 import { color } from '../data/index.ts';
@@ -7,6 +7,7 @@ import { createEffectAnims, loadEffects } from '../gfx/effects.ts';
 import { composeHeroes, loadHeroLayers } from '../gfx/hero.ts';
 import { createPlaceholders } from '../gfx/placeholders.ts';
 import { createProps, loadWorld } from '../gfx/world.ts';
+import { TITLE_TEXTURE } from './TitleScene.ts';
 import { PixelText, wrapText } from '../ui/PixelText.ts';
 
 /** Nạp font, hình rồi chuyển sang màn hình tiêu đề. */
@@ -34,6 +35,7 @@ export class BootScene extends Phaser.Scene {
     this.load.image('intro-street', INTRO_URLS.street);
     this.load.image('intro-truck', INTRO_URLS.truck);
     this.load.spritesheet('intro-walker', INTRO_URLS.walker, WALKER_FRAME);
+    this.load.image(TITLE_TEXTURE, TITLE_URL);
     const audio = new GameAudio(this.game);
     audio.loadSfx();
     this.registry.set('audio', audio);

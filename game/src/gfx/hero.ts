@@ -2,6 +2,7 @@ import type * as Phaser from 'phaser';
 import {
   HERO,
   HERO_LOOKS,
+  HERO_WALK,
   heroLayerUrl,
   LAYERED_LOOKS,
   WALKER,
@@ -31,10 +32,11 @@ export const heroShadow = (look: HeroLook): string => `hero-${look}-shadow`;
 export const heroPivot = (look: HeroLook): { x: number; y: number } =>
   look === 'kiem_khach' ? WALKER.pivot : HERO.pivot;
 
-/** Tên khung hình cho lúc đứng (walkMs = 0) hoặc đang đi. Dáng chưa có hình đi bộ thì luôn đứng. */
+/** Tên khung hình cho lúc đứng (walkMs = 0) hoặc đang đi. */
 export function heroFrame(look: HeroLook, facing: Facing, walkMs: number): string {
-  if (look !== 'kiem_khach' || walkMs <= 0) return facing;
-  return `${facing}-${Math.floor(walkMs / WALKER.frameMs) % WALKER.framesPerRow}`;
+  if (walkMs <= 0) return facing;
+  const { frameMs, framesPerRow } = look === 'kiem_khach' ? WALKER : HERO_WALK;
+  return `${facing}-${Math.floor(walkMs / frameMs) % framesPerRow}`;
 }
 /** Khung động tác theo tiến độ 0..1; null nếu dáng này chưa có hình cho động tác. */
 export function heroActionFrame(look: HeroLook, facing: Facing, action: HeroAction, progress: number): string | null {
@@ -42,13 +44,13 @@ export function heroActionFrame(look: HeroLook, facing: Facing, action: HeroActi
   const frames = ACTIONS[action][1];
   return `${facing}-${action}-${Math.min(frames - 1, Math.floor(progress * frames))}`;
 }
-/** Dáng đã có vệt kiếm vẽ sẵn trong hình ra đòn. */
+/** Dáng đã có hình ra đòn (kèm vệt kiếm), trúng đòn và gục ngã. */
 export const hasSwordArt = (look: HeroLook): boolean => look === 'kiem_khach';
-export const hasWalk = (look: HeroLook): boolean => look === 'kiem_khach';
 
 export function loadHeroLayers(load: Phaser.Loader.LoaderPlugin): void {
   for (const look of LAYERED_LOOKS) {
     for (const file of HERO.variants[look].layers) load.image(file, heroLayerUrl(file));
+    load.image(HERO_WALK.sheets[look], heroLayerUrl(HERO_WALK.sheets[look]));
   }
   load.image(WALK_SHEET, WALKER.url);
   load.image(ACTION_SHEET, WALKER.actionsUrl);
@@ -67,14 +69,19 @@ export function composeHeroes(textures: Phaser.Textures.TextureManager): void {
 /** Khung ra đòn không đổ bóng, vì vệt kiếm vẽ liền trong hình. */
 const standAndWalk = (frame: string): boolean => !Object.keys(ACTIONS).some((action) => frame.includes(action));
 
-/** Ghép các lớp thân, áo, tóc thành một texture. */
+/** Hàng đầu là dáng đứng ghép từ các lớp thân, áo, tóc; bốn hàng dưới là hình đi bộ. */
 function composeLayers(textures: Phaser.Textures.TextureManager, look: LayeredLook): void {
   const { frameWidth: w, frameHeight: h, frames } = HERO;
-  const texture = createCanvas(textures, look, w * FACINGS.length, h);
+  const texture = createCanvas(textures, look, w * HERO_WALK.framesPerRow, h * (1 + FACINGS.length));
   for (const file of HERO.variants[look].layers) {
     texture.getContext().drawImage(sourceImage(textures, file), 0, 0);
   }
-  for (const facing of FACINGS) texture.add(facing, 0, frames[facing] * w, 0, w, h);
+  texture.getContext().drawImage(sourceImage(textures, HERO_WALK.sheets[look]), 0, h);
+  for (const facing of FACINGS) {
+    texture.add(facing, 0, frames[facing] * w, 0, w, h);
+    const y = (1 + HERO_WALK.rows[facing]) * h;
+    for (let i = 0; i < HERO_WALK.framesPerRow; i++) texture.add(`${facing}-${i}`, 0, i * w, y, w, h);
+  }
   texture.refresh();
 }
 

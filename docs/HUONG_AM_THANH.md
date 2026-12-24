@@ -61,7 +61,7 @@ Mã nguồn tổng hợp: `tools/audio/generate.py` · Bộ file xuất: `assets
 |---|---|---|---:|
 | `village.wav` | Làng (giai đoạn 1–3, nghỉ ngơi) | Ngũ cung D trưởng, 80 BPM (8 ô nhịp): cổ tranh, sáo trúc, bass ấm, mõ gỗ nhẹ | 24,00 s |
 | `boss.wav` | Trận boss Hắc Ngao (3 pha) | Ngũ cung D thứ kịch tính, 125 BPM (12 ô nhịp): trống đại cổ, bass dồn, tỳ bà, nhị hồ | 23,04 s |
-| `night.wav` | Rừng ngoại vi lúc trời tối, hang tán tu | Thưa và trầm, chừa chỗ cho tiếng đêm | xem `metrics.json` |
+| `night.wav` | Rừng ngoại vi lúc trời tối, hang tán tu | Ngũ cung A thứ: gió trầm, giọt nước vang, cổ tranh thưa, sáo xa | 24,00 s |
 
 ---
 
