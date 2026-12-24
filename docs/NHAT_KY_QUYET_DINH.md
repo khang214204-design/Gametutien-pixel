@@ -1,0 +1,35 @@
+# Nhật ký quyết định
+
+## 24/12/2026 · Người dùng duyệt
+1. Game chạy trên trình duyệt, ưu tiên điện thoại, đóng gói Android sau.
+2. Điểm nhấn cốt truyện: kình địch không đánh đến chết (không làm kế thừa đệ tử).
+3. Bản đầu chỉ làm Chương 1: xuyên không đến hết trận Hắc Ngao.
+
+## Đề xuất tạm dùng trong kế hoạch
+- Trần cảnh giới Chương 1 là Luyện Khí tầng 12, không có Trúc Cơ. Vào boss ở tầng 10 hoặc 12.
+- Tầng 11–12 là tùy chọn; linh dược hộ mạch nhặt trong rừng.
+- Phaser 3 + TypeScript: chờ C kiểm chứng.
+
+## 24/12/2026 · Công nghệ (A chốt, dựa trên báo cáo 1.1 và build thử trên máy này)
+- Phaser 3.90.0, Vite 8.4.6, TypeScript 7.1.2; ghim đúng phiên bản.
+- Node ở đây báo `android arm64`, không phải `linux-arm64` như báo cáo 1.1. npm tự cài đúng gói android-arm64.
+- `npx vite` / `npx tsc` bị "Permission denied". Script npm phải gọi qua Node: `node node_modules/vite/bin/vite.js`, `node node_modules/typescript/bin/tsc`.
+- Đã thử: kiểm tra kiểu và build một trang Phaser trống đều chạy. Chưa thử hiển thị trên trình duyệt.
+
+## 24/12/2026 · Để sau (người dùng)
+- Dùng Suno (nhạc) và Canva AI (ảnh bìa, tranh, chân dung): chưa quyết định. Hiện F vẽ và G tạo tiếng bằng code.
+- Khi bàn lại cần biết: game có kiếm tiền không, gói Suno/Canva đang dùng. Theo trang trợ giúp Suno, bài tạo từ gói miễn phí chỉ dùng phi thương mại.
+
+## 24/12/2026 · Hướng hình ảnh (từ 3 ảnh tham khảo của người dùng)
+Ảnh phần game ở `docs/tham-khao/`: chỉ học cách làm, không chép hình, nhân vật, giao diện.
+- `lang`, `dia-hinh`: góc nhìn chính, từ trên xuống hơi nghiêng (thấy mặt trước nhà, cây, vách đá); chi tiết dày, nhiều lớp cây cỏ. Không làm isometric.
+- `anh-sang`: ánh nắng ấm theo mảng, bóng đổ dài.
+- `bo-cuc-nut`: cần ảo bên trái, nút đánh lớn bên phải và nút chiêu xếp vòng cung, máu/linh lực góc trái trên, bản đồ nhỏ góc phải trên.
+- `tui-do`: bảng túi đồ, khung gỗ và kim loại; bong bóng thoại ngắn trên đầu nhân vật.
+- A đề xuất, thay mốc cũ: màn hình gốc 640x360 (thay 480x270), ô 32x32 (thay 16x16), nhân vật cao khoảng 40 px trong khung 48x48. Chốt sau khi người dùng xem mẫu.
+- Nhân vật chính do nhóm tự vẽ; tách lớp thân, tóc, áo để sau này đổi được.
+
+## 24/12/2026 · Người chơi tự tạo nhân vật (người dùng chốt)
+- Có màn hình tạo nhân vật khi vào game; chỉ đổi ngoại hình, không ảnh hưởng chỉ số.
+- A đề xuất mức bản đầu: đặt tên, 2 dáng (nam/nữ), 4 kiểu tóc mỗi dáng, 4 màu tóc, 3 màu da, 4 màu áo, nút ngẫu nhiên.
+- Hình ghép từ các lớp thân, áo, tóc; mọi động tác phải có đủ các lớp. Thoại không phụ thuộc giới tính.
