@@ -1,4 +1,4 @@
-import { interactionsOf, ROOMS, type Flag } from '../data/index.ts';
+import { interactionsOf, ROOMS, type Flag, type Room } from '../data/index.ts';
 
 const exitsOf = (roomId: string): string[] =>
   ROOMS[roomId]!.objects.flatMap(interactionsOf).flatMap((interact) => (interact.action === 'travel' ? [interact.to] : []));
@@ -31,4 +31,18 @@ export function roomFor(flag: Flag): string | null {
     }
   }
   return null;
+}
+
+/** Các ô đi bộ tới được từ điểm xuất phát của phòng, dạng "x,y"; chưa tính vật đặt trong phòng. */
+export function reachable({ rows, legend, spawn }: Room): Set<string> {
+  const seen = new Set([`${spawn.x},${spawn.y}`]);
+  const queue = [{ x: spawn.x, y: spawn.y }];
+  for (const { x, y } of queue) {
+    for (const [nx, ny] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]] as const) {
+      if (seen.has(`${nx},${ny}`) || legend[rows[ny]?.[nx] ?? '']?.solid !== false) continue;
+      seen.add(`${nx},${ny}`);
+      queue.push({ x: nx, y: ny });
+    }
+  }
+  return seen;
 }

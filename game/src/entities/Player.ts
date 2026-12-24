@@ -1,7 +1,7 @@
-import type * as Phaser from 'phaser';
+import * as Phaser from 'phaser';
 import type { HeroLook } from '../assets.ts';
 import type { Stats } from '../core/cultivation.ts';
-import type { Facing, PlayerData } from '../data/index.ts';
+import { PLAYER, type Facing, type PlayerData } from '../data/index.ts';
 import { COMBO, hasSwordArt, heroActionFrame, heroFrame, heroPivot, heroShadow, heroTexture } from '../gfx/hero.ts';
 import { SHADOW_ALPHA, shadowPivot } from '../gfx/light.ts';
 import type { Action, InputState, Vec } from '../input/InputState.ts';
@@ -88,6 +88,12 @@ export class Player {
     this.shadow = scene.add.image(footX, footY, heroShadow(this.look), facing).setAlpha(SHADOW_ALPHA).setDepth(-8);
     this.sprite = scene.add.image(footX, footY, heroTexture(this.look), facing);
     this.setLook(this.look);
+  }
+
+  /** Vùng thân chiếm trên mặt đất khi chân ở (footX, footY). */
+  static bodyAt(footX: number, footY: number): Phaser.Geom.Rectangle {
+    const { width, height } = PLAYER.body;
+    return new Phaser.Geom.Rectangle(footX - width / 2, footY - FOOT_BELOW_CENTER - height / 2, width, height);
   }
 
   get footX(): number {
