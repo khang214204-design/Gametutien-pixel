@@ -40,3 +40,10 @@
 - **Repo GitHub:** chuyển sang **riêng tư (private)**. (Gói GitHub Free không bật được GitHub Pages cho repo riêng tư; bản thử web chạy qua server nội bộ trên máy hoặc xuất gói riêng khi cần.)
 - **Lộ trình engine (người dùng chốt):** làm và kiểm thử trên **web (Phaser 3 + TypeScript)** trước để người dùng test sớm; khi game gần hoàn chỉnh sẽ **chuyển sang Godot**. Vì vậy mọi tài nguyên (PNG/JSON sprite, WAV, font TTF) và toàn bộ dữ liệu game (thoại, nhiệm vụ, chỉ số, vật phẩm, bản đồ JSON) phải tách độc lập khỏi Phaser để mang thẳng sang Godot không phải làm lại.
 - **Hiển thị web di động cả ngang và dọc (người dùng chốt):** bản web phải chơi thoải mái ở **cả màn hình ngang lẫn màn hình dọc** — không để game co nhỏ thành dải hẹp có viền đen lớn khi cầm dọc; tự chuyển bố cục camera, HUD và cụm cần ảo/nút cảm ứng khi xoay ngang ↔ dọc mượt mà, giữ sắc nét pixel và không kẹt phím.
+
+## 24/12/2026 · Cốt truyện mở đầu Chương 1 (người dùng chốt)
+- Lâm Thanh nợ A Nghi 30 linh thạch; được khất, không tính lãi.
+- Trong hang chỉ có sách thổ nạp luyện khí và nhẫn khóa. Tàn quyển Thập Nhị Chu Thiên nằm trong nhẫn, có được khi nhẫn mở ở tầng 10.
+
+## 25/12/2026 · Vũ khí mở đầu (người dùng chốt)
+- Lâm Thanh có con dao săn cũ (phẩm xám, di vật của chủ cũ) ngay từ lúc tỉnh lại, theo GDD mục 23. Quyết định này thay cho đoạn đánh tay không rồi mượn kiếm của Mộc Sinh.

@@ -26,22 +26,30 @@ Không mở thẳng `dist/index.html` bằng trình quản lý file, vì trình 
 | Đánh (giữ để đánh liên tục) | nút lớn | J / Space |
 | Né | Né | K / Shift |
 | Linh Chưởng, tốn 20 linh lực | Chiêu | L |
-| Tương tác, nói chuyện, nhận và trả nhiệm vụ | Tương tác | E |
+| Tương tác, nói chuyện, nhận và trả nhiệm vụ; giữ để thiền | Tương tác (chữ trên nút đổi theo vật ở gần) | E |
+| Bảng hệ thống: chỉ số, nhiệm vụ, túi đồ | nút ngọc cạnh loa | I |
 
 Nút loa cạnh bản đồ nhỏ bật/tắt toàn bộ tiếng, game nhớ lựa chọn cho lần sau.
 
-Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va chạm.
+Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va chạm. Thêm `?quest=C1-04` để vào thẳng một nhiệm vụ, coi như đã xong các nhiệm vụ trước; `?room=phong_thu` để mở một phòng.
 
 ## Cấu trúc
 
 - `src/data/`: JSON (chỉ số, vật thể, phòng, màu). Sửa số ở đây, không sửa trong mã.
 - `src/core/layout.ts`: khung hình logic. Cầm ngang là 640×360; cầm dọc rộng 360 đến 440, cao theo máy. Các màn đọc kích thước từ `view` và sắp xếp lại qua `onViewChanged()`.
 - `src/input/`: bàn phím, cần ảo, nút cảm ứng.
-- `src/scenes/`: nạp, tiêu đề, phòng thử, HUD.
+- `src/scenes/`: nạp, tiêu đề, cảnh mở đầu, phòng chơi (`TestRoomScene.ts`), HUD, bảng hệ thống, bảng chọn câu trả lời.
 - `src/entities/`, `src/ui/`: nhân vật; chữ pixel và bong bóng thoại.
-- `src/data/rooms/bia_lang.json`: phòng mở đầu; `phong_thu.json` là phòng thử, mở bằng `?room=phong_thu`.
+- `src/data/rooms/`: `rung_ngoai` (nơi tỉnh lại), `hang_tan_tu`, `bia_lang`, và `phong_thu` để thử. Vật có `after`/`until` thì xuất hiện hoặc biến mất theo dấu mốc; `later` đổi ánh sáng và nhạc của cả phòng.
+- `src/data/cultivation.json`, `src/core/cultivation.ts`: linh khí cần cho mỗi tầng và chỉ số tăng thêm. `player.json` là chỉ số ở tầng 1.
+- `src/core/route.ts`: tìm phòng kế tiếp để chỉ đường tới nhiệm vụ.
 - `src/data/enemies.json`: chỉ số quái.
-- `src/data/quests.json`: nhiệm vụ, gồm lời thoại, đồ cần nhặt và phần thưởng. Người giao đặt trong JSON của phòng bằng `"interact": {"action": "quest", "quest": "<mã>"}`. `src/data/items.json`: vật phẩm.
+- `src/data/quests.json`: nhiệm vụ, có ba loại. `src/data/items.json`: vật phẩm.
+  - Có người giao (`giver`, `collect`, `lines`): đem về đủ số món. Người giao đặt trong JSON của phòng bằng `"interact": {"action": "quest", "quest": "<mã>"}`.
+  - Cốt truyện (`steps`): tự bắt đầu khi xong nhiệm vụ trong `requires`. Mỗi bước có các dấu `marks`, làm xong bằng `"interact": {"action": "step", "quest": "<mã>", "mark": "<dấu>", ...}`.
+  - Món nợ (`debt`): trả ngay hoặc khất qua bảng chọn (`ChoiceScene.ts`); khất thì `QuestLog.owed()` vẫn tính là còn nợ.
+  - Dấu mốc viết là `C1-02` (đã xong) hoặc `C1-02/an_tang` (xong một việc trong đó).
+- Các kiểu `interact` khác: `talk`, `travel` (sang phòng khác), `meditate` (điểm thiền).
 - `src/core/QuestLog.ts`: nhiệm vụ đang làm, đồ và tiền của người chơi. Chưa lưu lại: tải lại trang là chơi từ đầu.
 - `src/audio/GameAudio.ts`: phát tiếng và nhạc. `src/data/sounds.json`: tiếng nào dùng file nào, to nhỏ ra sao; nhạc của phòng là `"music"` trong JSON của phòng.
 - `src/gfx/world.ts`: mặt đất tự nối mép, cây, nhà từ `assets/world`.

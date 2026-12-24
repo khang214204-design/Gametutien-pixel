@@ -2,10 +2,13 @@ import * as Phaser from 'phaser';
 import { computeLayout, view, type View } from './core/layout.ts';
 import { QuestLog } from './core/QuestLog.ts';
 import { changeView } from './core/viewEvents.ts';
-import { PALETTE } from './data/index.ts';
+import { PALETTE, QUEST_ROOMS, QUESTS, START_ROOM, type QuestId } from './data/index.ts';
 import { createControls } from './input/index.ts';
 import { BootScene } from './scenes/BootScene.ts';
+import { ChoiceScene } from './scenes/ChoiceScene.ts';
 import { HudScene } from './scenes/HudScene.ts';
+import { IntroScene } from './scenes/IntroScene.ts';
+import { SystemScene } from './scenes/SystemScene.ts';
 import { TestRoomScene } from './scenes/TestRoomScene.ts';
 import { TitleScene } from './scenes/TitleScene.ts';
 
@@ -41,16 +44,22 @@ const game = new Phaser.Game({
   physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 0 }, debug } },
   // Điều khiển nhân vật do src/input lo; input của Phaser chỉ dùng cho nút giao diện.
   input: { keyboard: false, activePointers: 4 },
-  scene: [BootScene, TitleScene, TestRoomScene, HudScene],
+  scene: [BootScene, TitleScene, IntroScene, TestRoomScene, HudScene, SystemScene, ChoiceScene],
 });
 
 const controls = createControls(app, () => game.canvas.getBoundingClientRect());
 controls.setView(view);
 game.registry.set('controls', controls);
-game.registry.set('quests', new QuestLog());
+// Chơi thử: ?quest=C1-04 vào thẳng nhiệm vụ đó, coi như đã xong các việc trước.
+// ?room=phong_thu vào thẳng một phòng, với nhân vật đã học Linh Chưởng.
+const quests = new QuestLog();
+const asked = query.get('quest')?.toUpperCase() ?? '';
+const from = asked in QUESTS ? (asked as QuestId) : query.has('room') ? 'C1-04' : null;
+if (from) quests.skipTo(from);
+game.registry.set('quests', quests);
+game.registry.set('intro', from === null);
+game.registry.set('room', query.get('room') ?? (from ? QUEST_ROOMS[from] : START_ROOM));
 game.registry.set('debug', debug);
-// Thêm ?room=phong_thu để vào thẳng phòng thử thay vì làng.
-game.registry.set('room', query.get('room'));
 if (debug) Object.assign(window, { game });
 
 const refit = () => {

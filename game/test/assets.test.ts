@@ -42,13 +42,22 @@ test('đồ hoạ chuyển từ Du-an-1 đủ khung và nằm trong sheet', () =
   const terrain = json('world/terrain.json');
   const sheet = pngSize('world/terrain.png');
   assert.ok((sheet.width / terrain.tileSize) * (sheet.height / terrain.tileSize) >= terrain.count);
-  const { frames } = json('world/props.json');
-  const props = pngSize('world/props.png');
-  for (const [name, f] of Object.entries<any>(frames)) {
-    assert.ok(f.x + f.width <= props.width && f.y + f.height <= props.height, name);
+  const cave = json('world/cave.json');
+  const caveSheet = pngSize('world/cave.png');
+  const cells = (caveSheet.width / cave.tileSize) * (caveSheet.height / cave.tileSize);
+  for (const id of Object.values<any>(cave.tiles).flatMap((t) => Object.values<number>(t))) assert.ok(id < cells);
+  const known = new Set<string>();
+  for (const file of ['props', 'quest_props']) {
+    const { frames } = json(`world/${file}.json`);
+    const size = pngSize(`world/${file}.png`);
+    for (const [name, f] of Object.entries<any>(frames)) {
+      assert.ok(f.x + f.width <= size.width && f.y + f.height <= size.height, name);
+      assert.ok(!known.has(name), `trùng tên ${name}`);
+      known.add(name);
+    }
   }
   for (const [name, type] of Object.entries(OBJECT_TYPES)) {
-    if (type.texture.startsWith('prop-')) assert.ok(frames[type.texture.slice(5)], name);
+    if (type.texture.startsWith('prop-')) assert.ok(known.has(type.texture.slice(5)), name);
   }
 });
 

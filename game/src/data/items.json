@@ -1,3 +1,8 @@
 {
-  "thit_soi": { "name": "Thịt sói", "texture": "item-thit_soi" }
+  "dao_san": { "name": "Dao săn cũ", "texture": "prop-hunting_knife", "about": "Đồ nghề của Lâm Thanh." },
+  "thit_soi": { "name": "Thịt sói", "texture": "item-thit_soi", "about": "Đem về cho Mộc Sinh." },
+  "sach_tho_nap": { "name": "Sách thổ nạp cũ", "texture": "prop-book", "about": "Dạy thổ nạp luyện khí." },
+  "nhan_khoa": { "name": "Nhẫn trữ vật", "texture": "prop-ring", "about": "Chưa đủ cảnh giới để mở." },
+  "thuoc_hoi_khi": { "name": "Thuốc hồi khí", "texture": "prop-qi_bottle", "about": "Hồi 30 linh lực.", "restoreQi": 30 },
+  "bang_vai": { "name": "Băng vải", "texture": "prop-bandage", "about": "Hồi 35 máu.", "restoreHp": 35 }
 }
