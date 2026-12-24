@@ -1,13 +1,13 @@
 import * as Phaser from 'phaser';
 import { FONT_FILES } from '../assets.ts';
 import { GameAudio } from '../audio/GameAudio.ts';
-import { VIEW_H, VIEW_W } from '../core/layout.ts';
+import { view } from '../core/layout.ts';
 import { color } from '../data/index.ts';
 import { createEffectAnims, loadEffects } from '../gfx/effects.ts';
 import { composeHeroes, loadHeroLayers } from '../gfx/hero.ts';
 import { createPlaceholders } from '../gfx/placeholders.ts';
 import { createProps, loadWorld } from '../gfx/world.ts';
-import { PixelText } from '../ui/PixelText.ts';
+import { PixelText, wrapText } from '../ui/PixelText.ts';
 
 /** Nạp font, hình rồi chuyển sang màn hình tiêu đề. */
 export class BootScene extends Phaser.Scene {
@@ -17,8 +17,8 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     const width = 200;
-    const left = (VIEW_W - width) / 2;
-    const y = VIEW_H / 2;
+    const left = (view.w - width) / 2;
+    const y = Math.floor(view.h / 2);
     this.add.rectangle(left - 2, y - 2, width + 4, 12, color('ink_2')).setOrigin(0);
     const bar = this.add.rectangle(left, y, 1, 8, color('aura_2')).setOrigin(0);
     this.load.on(Phaser.Loader.Events.PROGRESS, (value: number) => {
@@ -38,7 +38,8 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     if (this.load.totalFailed > 0) {
-      new PixelText(this, VIEW_W / 2, VIEW_H / 2 + 44, 'Không tải đủ hình. Hãy kiểm tra mạng rồi tải lại trang.', {
+      const message = wrapText('Không tải đủ hình. Hãy kiểm tra mạng rồi tải lại trang.', 'label', view.w - 24);
+      new PixelText(this, view.w / 2, view.h / 2 + 44, message, {
         color: 'danger_3',
         align: 'center',
       });

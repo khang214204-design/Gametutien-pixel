@@ -6,7 +6,7 @@ Dùng chung cho artpixel, B và music-plx trong Đợt 1–2. Đây là mốc kh
 
 | Hạng mục | Quy ước thực hiện |
 |---|---|
-| Khung game | Canvas logic **640×360**, pixel art sắc nét, phóng theo bội số nguyên khi có thể. Ô bản đồ **32×32**; ưu tiên mặt phẳng ngang/dọc, không dựng isometric. |
+| Khung game | Canvas logic **640×360** khi cầm ngang; cầm dọc rộng **360–440**, cao theo máy, pixel art sắc nét, phóng theo bội số nguyên khi có thể. Ô bản đồ **32×32**; ưu tiên mặt phẳng ngang/dọc, không dựng isometric. |
 | Góc nhìn | Từ trên xuống hơi nghiêng: thấy mái và mặt trước nhà, tán cây, mặt đất và vách đá. Cảnh có lớp gần/trung/xa, nhưng silhouette nhân vật và đường đi phải rõ. |
 | Tỷ lệ | Khung nhân vật **64×64 px**, dáng cao thanh với phần hình vẽ cao khoảng **54–58 px**; giữ tỷ lệ và thần thái khuôn mặt theo mẫu tu tiên. Cây thường cao 2–3 ô; nhà cao 2–3 ô và rộng 3–5 ô, cửa/cửa sổ vừa tầm nhân vật. Giữ quy mô nhất quán trong cùng cảnh. |
 | Tách nhân vật | Xếp lớp cố định theo cùng gốc chân và tâm: **thân → áo + giày → tóc**. Mỗi lớp dùng canvas **64×64 px**, cùng tọa độ neo; không tự cắt/đổi kích thước từng lựa chọn. Thân gồm mặt, tai, lông mày; áo gồm tay áo và giày; tóc nằm lớp trên cùng. Vẽ/dọn nét pixel trực tiếp ở cỡ 64×64 từ ảnh mẫu tu tiên. Giữ bảng khung hình/điểm neo giống nhau cho mọi hướng và động tác để đổi lớp không xô lệch. |

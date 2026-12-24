@@ -11,7 +11,7 @@ npm run build        # kiểm tra kiểu rồi build ra dist/
 npm run preview      # giữ cửa sổ này mở
 ```
 
-- **Trên chính điện thoại đang chạy server:** mở Chrome, vào <http://127.0.0.1:4173>, xoay ngang máy rồi chạm để bắt đầu.
+- **Trên chính điện thoại đang chạy server:** mở Chrome, vào <http://127.0.0.1:4173>, cầm dọc hay ngang đều được, rồi chạm để bắt đầu.
 - **Từ máy khác cùng Wi-Fi:** chạy `npm run preview -- --host <IP Wi-Fi của máy này>`, rồi mở `http://<IP đó>:4173`. Đừng dùng `0.0.0.0` vì sẽ mở cả qua mạng di động.
 - Khi đang sửa mã: `npm run dev`, mở <http://127.0.0.1:5173>.
 - Nếu báo lỗi ghi vào `/tmp`: chạy `export TMPDIR=/data/user/0/ai.antigem/files/usr/tmp` trước.
@@ -22,7 +22,7 @@ Không mở thẳng `dist/index.html` bằng trình quản lý file, vì trình 
 
 | | Cảm ứng | Bàn phím |
 |---|---|---|
-| Đi | cần ảo, nửa trái màn hình | WASD / mũi tên |
+| Đi | cần ảo, bên trái màn hình | WASD / mũi tên |
 | Đánh (giữ để đánh liên tục) | nút lớn | J / Space |
 | Né | Né | K / Shift |
 | Linh Chưởng, tốn 20 linh lực | Chiêu | L |
@@ -35,6 +35,7 @@ Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va 
 ## Cấu trúc
 
 - `src/data/`: JSON (chỉ số, vật thể, phòng, màu). Sửa số ở đây, không sửa trong mã.
+- `src/core/layout.ts`: khung hình logic. Cầm ngang là 640×360; cầm dọc rộng 360 đến 440, cao theo máy. Các màn đọc kích thước từ `view` và sắp xếp lại qua `onViewChanged()`.
 - `src/input/`: bàn phím, cần ảo, nút cảm ứng.
 - `src/scenes/`: nạp, tiêu đề, phòng thử, HUD.
 - `src/entities/`, `src/ui/`: nhân vật; chữ pixel và bong bóng thoại.

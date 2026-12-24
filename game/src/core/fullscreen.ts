@@ -8,10 +8,6 @@ export async function enterFullscreen(): Promise<void> {
   if (!canFullscreen() || document.fullscreenElement) return;
   try {
     await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
-    const orientation = screen.orientation as ScreenOrientation & {
-      lock?: (to: string) => Promise<void>;
-    };
-    await orientation.lock?.('landscape');
   } catch {
     // Người dùng hoặc trình duyệt từ chối: game vẫn chơi được trong cửa sổ thường.
   }

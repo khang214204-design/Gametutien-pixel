@@ -1,14 +1,15 @@
 import * as Phaser from 'phaser';
 import type { GameAudio } from '../audio/GameAudio.ts';
 import { canFullscreen, toggleFullscreen } from '../core/fullscreen.ts';
-import { VIEW_W } from '../core/layout.ts';
+import { view } from '../core/layout.ts';
+import { onViewChanged } from '../core/viewEvents.ts';
 import { color, type ColorName, type Room } from '../data/index.ts';
 import { makeTexture, type PixelPen } from '../gfx/canvas.ts';
 import { buttonTexture } from '../gfx/placeholders.ts';
 import type { Action } from '../input/InputState.ts';
-import { PAD_BUTTONS, STICK, type PadButton } from '../input/VirtualPad.ts';
+import type { PadButton } from '../input/VirtualPad.ts';
 import type { Controls } from '../input/index.ts';
-import { PixelText } from '../ui/PixelText.ts';
+import { PixelText, wrapText } from '../ui/PixelText.ts';
 
 export interface HudSource {
   room: Room;
@@ -72,19 +73,20 @@ export class HudScene extends Phaser.Scene {
     this.buildMinimap();
     this.buildPad();
 
-    this.toast = new PixelText(this, VIEW_W / 2, 84, '', { font: 'body', color: 'danger_3', align: 'center' });
+    this.toast = new PixelText(this, view.w / 2, view.portrait ? 140 : 84, '', { font: 'body', color: 'danger_3', align: 'center' });
     this.toast.setAlpha(0);
     const showToast = (message: string) => {
       this.tweens.killTweensOf(this.toast);
-      this.toast.setText(message).setAlpha(1);
+      this.toast.setText(wrapText(message, 'body', view.w - 24)).setAlpha(1);
       this.tweens.add({ targets: this.toast, alpha: 0, delay: 900, duration: 300 });
     };
     this.source.events.on('toast', showToast);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.source.events.off('toast', showToast));
 
     this.debugText = this.registry.get('debug')
-      ? new PixelText(this, 8, 100, '', { font: 'tiny', color: 'linen_3' })
+      ? new PixelText(this, 8, view.portrait ? 170 : 100, '', { font: 'tiny', color: 'linen_3' })
       : null;
+    onViewChanged(this, () => this.scene.restart(data));
   }
 
   override update(time: number): void {
@@ -116,18 +118,21 @@ export class HudScene extends Phaser.Scene {
   }
 
   private describeInput(): string {
-    const { state } = this.controls;
+    const { state, pad } = this.controls;
     const { x, y } = state.move;
-    const held = PAD_BUTTONS.filter((b) => state.isHeld(b.action)).map((b) => b.label);
+    const held = pad.layout.buttons.filter((b) => state.isHeld(b.action)).map((b) => b.label);
     const mode = this.game.renderer.type === Phaser.WEBGL ? 'WebGL' : 'Canvas';
     return `FPS ${Math.round(this.game.loop.actualFps)} · ${mode}\nĐi ${x.toFixed(2)} ${y.toFixed(2)}\nGiữ: ${held.join(', ') || 'không'}`;
   }
 
   private buildStatus(): void {
     const name = new PixelText(this, 10, 24, this.source.name, { font: 'body', color: 'sun_3' });
-    new PixelText(this, 10 + name.textWidth + 10, 24, this.source.realm, { font: 'body', color: 'aura_3' });
-    this.hp = this.buildBar(33, 'Máu', this.source.maxHp, 'danger_0', 'danger_1');
-    this.qi = this.buildBar(53, 'Linh lực', this.source.maxQi, 'aura_0', 'aura_1');
+    // Cầm dọc không đủ chỗ cạnh bản đồ nhỏ nên cảnh giới xuống dòng dưới, chữ nhỏ hơn.
+    if (view.portrait) new PixelText(this, 10, 42, this.source.realm, { color: 'aura_3' });
+    else new PixelText(this, 10 + name.textWidth + 10, 24, this.source.realm, { font: 'body', color: 'aura_3' });
+    const top = view.portrait ? 50 : 33;
+    this.hp = this.buildBar(top, 'Máu', this.source.maxHp, 'danger_0', 'danger_1');
+    this.qi = this.buildBar(top + 20, 'Linh lực', this.source.maxQi, 'aura_0', 'aura_1');
   }
 
   private buildBar(y: number, label: string, max: number, back: ColorName, front: ColorName): Bar {
@@ -145,7 +150,7 @@ export class HudScene extends Phaser.Scene {
     const cols = room.rows[0]!.length;
     const width = cols * MAP_CELL;
     const height = room.rows.length * MAP_CELL;
-    this.mapLeft = VIEW_W - width - 10;
+    this.mapLeft = view.w - width - 10;
     const key = `minimap-${room.id}`;
     makeTexture(this.textures, key, width + 4, height + 4, (pen) => {
       pen.rect(0, 0, width + 4, height + 4, 'ink_1').rect(1, 1, width + 2, height + 2, 'brass_1');
@@ -197,9 +202,10 @@ export class HudScene extends Phaser.Scene {
   }
 
   private buildPad(): void {
-    this.stickBase = this.add.image(STICK.homeX, STICK.homeY, 'ui-stick-base');
-    this.stickKnob = this.add.image(STICK.homeX, STICK.homeY, 'ui-stick-knob');
-    this.buttons = PAD_BUTTONS.map((data) => {
+    const { home, buttons } = this.controls.pad.layout;
+    this.stickBase = this.add.image(home.x, home.y, 'ui-stick-base');
+    this.stickKnob = this.add.image(home.x, home.y, 'ui-stick-knob');
+    this.buttons = buttons.map((data) => {
       const image = this.add.image(data.x, data.y, buttonTexture(data.action, false));
       const shade = this.add.image(data.x, data.y, `ui-cooldown-${data.action}`).setAlpha(0.6).setVisible(false);
       const words = data.radius > 30 ? [data.label] : data.label.split(' ');

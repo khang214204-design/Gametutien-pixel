@@ -1,4 +1,4 @@
-import { VIEW_H, VIEW_W } from '../core/layout.ts';
+import { view } from '../core/layout.ts';
 import type { VirtualPad } from './VirtualPad.ts';
 
 /**
@@ -43,8 +43,8 @@ export class PointerInput {
   private toLogical(e: PointerEvent): { x: number; y: number } {
     const r = this.screen();
     return {
-      x: ((e.clientX - r.left) / r.width) * VIEW_W,
-      y: ((e.clientY - r.top) / r.height) * VIEW_H,
+      x: ((e.clientX - r.left) / r.width) * view.w,
+      y: ((e.clientY - r.top) / r.height) * view.h,
     };
   }
 }
