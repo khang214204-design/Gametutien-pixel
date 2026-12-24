@@ -22,6 +22,8 @@ RAMPS = [
      ['#7A3F36', '#B0644C', '#D9906B', '#F2C29A']),
     ('hair', 'Tóc nâu sẫm', 'tóc mặc định, lông thú tối',
      ['#2B1D1D', '#45302A', '#654535', '#8E6446']),
+    ('crimson', 'Áo bào đỏ thẫm', 'áo bào tu tiên, dải lụa, vạt áo',
+     ['#461A24', '#6F262E', '#9A3538', '#C4554C']),
     ('cloth', 'Vải thô mộc', 'áo vải, bao bố, rèm',
      ['#6E5A48', '#97806A', '#C0AB8A', '#E2D3B0']),
     ('dye', 'Vải nhuộm sẫm', 'quần, viền áo, đai vải',

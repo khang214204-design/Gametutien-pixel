@@ -7,6 +7,7 @@
     "right": 2,
     "left": 3
   },
+  "defaultVariant": "male",
   "layers": [
     "hero_body_idle.png",
     "hero_outfit_idle.png",
@@ -14,6 +15,26 @@
   ],
   "layerOrder": "body -> outfit -> hair (vẽ từ dưới lên)",
   "composite": "hero_idle.png",
+  "variants": {
+    "male": {
+      "label": "Nam Tu Tiên",
+      "layers": [
+        "hero_male_body_idle.png",
+        "hero_male_outfit_idle.png",
+        "hero_male_hair_idle.png"
+      ],
+      "composite": "hero_male_idle.png"
+    },
+    "female": {
+      "label": "Nữ Tu Tiên",
+      "layers": [
+        "hero_female_body_idle.png",
+        "hero_female_outfit_idle.png",
+        "hero_female_hair_idle.png"
+      ],
+      "composite": "hero_female_idle.png"
+    }
+  },
   "pivot": {
     "x": 24,
     "y": 45
