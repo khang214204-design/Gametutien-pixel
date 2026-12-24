@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { computeLayout, view, type View } from './core/layout.ts';
+import { QuestLog } from './core/QuestLog.ts';
 import { changeView } from './core/viewEvents.ts';
 import { PALETTE } from './data/index.ts';
 import { createControls } from './input/index.ts';
@@ -46,6 +47,7 @@ const game = new Phaser.Game({
 const controls = createControls(app, () => game.canvas.getBoundingClientRect());
 controls.setView(view);
 game.registry.set('controls', controls);
+game.registry.set('quests', new QuestLog());
 game.registry.set('debug', debug);
 // Thêm ?room=phong_thu để vào thẳng phòng thử thay vì làng.
 game.registry.set('room', query.get('room'));

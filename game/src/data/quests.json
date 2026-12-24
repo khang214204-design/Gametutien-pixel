@@ -1,0 +1,21 @@
+{
+  "C1-06": {
+    "name": "Việc của người săn",
+    "giver": "Mộc Sinh",
+    "collect": { "item": "thit_soi", "count": 3, "dropFrom": "soi_hoang" },
+    "reward": { "linhThach": 40, "linhKhi": 25 },
+    "lines": {
+      "available": [
+        "Mộc Sinh: Còn sống à, Thanh? Tốt. Ta đỡ mất công đi tìm.",
+        "Mộc Sinh: Ba con sói hoang mò tới bìa rừng, bên kia cầu. Dọn chúng, đem thịt về đây.",
+        "Mộc Sinh: Đủ ba phần thịt, ta trả bốn mươi linh thạch."
+      ],
+      "active": ["Mộc Sinh: Chưa đủ thịt. Sói gồng mình là sắp lao, né sang bên rồi chém."],
+      "ready": [
+        "Mộc Sinh: Ba phần, đủ cả. Công ta dạy ngươi săn bắn không uổng.",
+        "Mộc Sinh: Bốn mươi linh thạch đây, cầm lấy. Nợ nần trong làng thì lo mà trả."
+      ],
+      "done": ["Mộc Sinh: Bìa rừng yên rồi. Rừng sâu thì chưa, đừng vội."]
+    }
+  }
+}

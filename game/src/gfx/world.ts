@@ -1,7 +1,7 @@
 /** Mặt đất, cây, nhà và đạo cụ lấy từ assets/world (sinh bằng tools/art/nhap_du_an_1.py). */
 import type * as Phaser from 'phaser';
 import {
-  ACTION_ICONS_URL, ENEMY_URLS, NPC_URL, PROP_FRAMES, PROPS_URL, TERRAIN, TERRAIN_URL, type PropName,
+  ACTION_ICONS_URL, ENEMY_URLS, ITEM_ICONS_URL, NPC_URLS, PROP_FRAMES, PROPS_URL, TERRAIN, TERRAIN_URL, type PropName,
 } from '../assets.ts';
 import { TILE } from '../core/layout.ts';
 import type { Room } from '../data/index.ts';
@@ -16,8 +16,9 @@ export function loadWorld(load: Phaser.Loader.LoaderPlugin): void {
   load.image('terrain', TERRAIN_URL);
   load.image('props-sheet', PROPS_URL);
   for (const [name, url] of Object.entries(ENEMY_URLS)) load.spritesheet(`enemy-${name}`, url, ENEMY_SHEET);
-  load.spritesheet('npc-tieu_van', NPC_URL, { frameWidth: 64, frameHeight: 64 });
+  for (const [name, url] of Object.entries(NPC_URLS)) load.spritesheet(`npc-${name}`, url, { frameWidth: 64, frameHeight: 64 });
   load.spritesheet('action-icons', ACTION_ICONS_URL, { frameWidth: 20, frameHeight: 20 });
+  load.spritesheet('item-icons', ITEM_ICONS_URL, { frameWidth: 16, frameHeight: 16 });
 }
 
 /** Cắt sheet đạo cụ thành từng texture riêng, để dùng chung cách dựng bóng đổ với vật vẽ bằng code. */
