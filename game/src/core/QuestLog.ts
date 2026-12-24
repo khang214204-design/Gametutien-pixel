@@ -30,7 +30,25 @@ export interface Progress {
   started: QuestId[];
 }
 
+/** Sổ nhiệm vụ dạng JSON, để lưu lại giữa các lần chơi. */
+export interface SavedQuests {
+  linhThach: number;
+  uyTin: number;
+  linhKhi: number;
+  tier: number;
+  accepted: string[];
+  flags: Flag[];
+  learned: string[];
+  bag: Record<string, number>;
+  drained: Record<string, number>;
+}
+
 const QUEST_IDS = Object.keys(QUESTS) as QuestId[];
+
+function amount(value: unknown): number {
+  if (!Number.isInteger(value) || (value as number) < 0) throw new Error(`số lượng sai: ${String(value)}`);
+  return value as number;
+}
 
 /** Nhiệm vụ, đồ, tiền và cảnh giới của người chơi. Không phụ thuộc Phaser. */
 export class QuestLog {
@@ -51,6 +69,39 @@ export class QuestLog {
 
   constructor() {
     this.startStory();
+  }
+
+  // --- Lưu và khôi phục ---
+
+  save(): SavedQuests {
+    const { linhThach, uyTin, linhKhi, tier } = this;
+    return {
+      linhThach,
+      uyTin,
+      linhKhi,
+      tier,
+      accepted: [...this.accepted],
+      flags: [...this.flags],
+      learned: [...this.learned],
+      bag: Object.fromEntries(this.items.map(({ id, count }) => [id, count])),
+      drained: Object.fromEntries(this.drained),
+    };
+  }
+
+  /** Dựng lại từ bản lưu; báo lỗi nếu số liệu hỏng. Nhiệm vụ và đồ không còn trong game thì bỏ qua. */
+  static restore(saved: SavedQuests): QuestLog {
+    const log = new QuestLog();
+    for (const key of ['linhThach', 'uyTin', 'linhKhi', 'tier'] as const) log[key] = amount(saved[key]);
+    log.accepted.clear();
+    for (const id of saved.accepted) if (Object.hasOwn(QUESTS, id)) log.accepted.add(id as QuestId);
+    for (const flag of saved.flags) log.flags.add(flag);
+    for (const skill of saved.learned) log.learned.add(skill as SkillId);
+    for (const [item, count] of Object.entries(saved.bag)) if (Object.hasOwn(ITEMS, item)) log.bag.set(item as ItemId, amount(count));
+    for (const [spot, used] of Object.entries(saved.drained)) log.drained.set(spot, amount(used));
+    // Bản game mới có thể đã thêm nhiệm vụ nối tiếp, hoặc bỏ bớt việc còn lại của nhiệm vụ đang làm.
+    for (const id of [...log.accepted]) if (isStory(QUESTS[id]) && log.state(id) === 'active' && log.pending(id).length === 0) log.finish(id);
+    log.startStory();
+    return log;
   }
 
   // --- Dấu mốc ---

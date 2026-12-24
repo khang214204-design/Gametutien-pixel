@@ -1,10 +1,11 @@
 import * as Phaser from 'phaser';
-import { HERO_LOOKS } from '../assets.ts';
+import { HERO_LOOKS, type HeroLook } from '../assets.ts';
 import type { GameAudio } from '../audio/GameAudio.ts';
 import { TILE, view } from '../core/layout.ts';
 import { realmName, statsAt } from '../core/cultivation.ts';
 import type { Progress, QuestLog } from '../core/QuestLog.ts';
-import { nextRoom, roomFor } from '../core/route.ts';
+import { nextRoom, reachable, roomFor } from '../core/route.ts';
+import type { SavedHero, SaveSlot } from '../core/save.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
 import {
   color,
@@ -82,11 +83,14 @@ interface Orb {
   left: number;
 }
 
-/** Dữ liệu mang theo khi sang phòng khác. */
-interface Arrival {
+/** Dữ liệu mang theo khi sang phòng khác hoặc chơi tiếp từ bản lưu. */
+export interface Arrival {
   at?: Spot;
+  /** Chỗ đứng trong bản lưu, tính bằng pixel; dùng thay cho `at` nếu vẫn đứng được. */
+  resume?: Pick<SavedHero, 'x' | 'y' | 'facing'>;
   hp?: number;
   qi?: number;
+  look?: HeroLook;
   /** Dòng kể trên nền đen trước khi vào phòng. */
   cut?: string;
 }
@@ -115,6 +119,8 @@ const HIT_STOP_MS = 50;
 /** Vật cao hơn mức này sẽ mờ đi khi nhân vật đứng khuất phía sau. */
 const TALL = 56;
 const NPC_FRAME_MS = 420;
+/** Tự lưu cách nhau chừng này, và lưu thêm khi rời trang. */
+const AUTOSAVE_MS = 2000;
 /** Giữ nút thiền chừng này thì đột phá được. */
 const BREAK_MS = 3000;
 const WAKE_LINES = [
@@ -184,6 +190,9 @@ export class TestRoomScene extends Phaser.Scene {
   private qiBar!: { back: Phaser.GameObjects.Rectangle; fill: Phaser.GameObjects.Rectangle };
   private ghostMs = 0;
   private dustMs = 0;
+  /** null khi chơi thử bằng ?quest= hoặc ?room=: không đụng tới bản lưu thật. */
+  private saveSlot: SaveSlot | null = null;
+  private autosaveMs = 0;
 
   constructor() {
     super('TestRoom');
@@ -213,8 +222,9 @@ export class TestRoomScene extends Phaser.Scene {
     this.ambience?.dress(this.room, rows, this.props.map((prop) => prop.base));
 
     const at = arrival.at ?? this.room.spawn;
-    const spawn = footOf(at.x, at.y);
-    this.player = new Player(this, spawn.x, spawn.y, at.facing, PLAYER, statsAt(this.quests.tier), {
+    const { resume } = arrival;
+    const start = resume && this.canStand(resume) ? resume : { ...footOf(at.x, at.y), facing: at.facing };
+    this.player = new Player(this, start.x, start.y, start.facing, PLAYER, statsAt(this.quests.tier), {
       onAttack: (combo) => {
         this.audio.play(SWING_SFX[combo]!);
         this.playSlash();
@@ -230,8 +240,10 @@ export class TestRoomScene extends Phaser.Scene {
       onDefeated: () => this.restart(),
     });
     this.player.hasSkill = this.quests.knows('linh_chuong');
-    this.player.hp = arrival.hp ?? this.player.hp;
-    this.player.qi = arrival.qi ?? this.player.qi;
+    const { maxHp, maxQi } = this.player.stats;
+    this.player.hp = Math.min(maxHp, arrival.hp ?? maxHp);
+    this.player.qi = Math.min(maxQi, arrival.qi ?? maxQi);
+    if (arrival.look) this.player.setLook(arrival.look);
     this.physics.add.collider(this.player.feet, this.walls);
     this.physics.add.collider(this.player.feet, this.solids);
     (this.room.enemies ?? []).forEach((spot, i) => this.buildEnemy(spot, `${this.room.id}#${i}`));
@@ -256,8 +268,15 @@ export class TestRoomScene extends Phaser.Scene {
 
     // Chạy sau bước vật lý của Phaser nên hình không bị trễ một khung so với thân.
     this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics, this);
+    // Điện thoại có thể tắt hẳn trang khi chuyển ứng dụng, nên lưu ngay lúc trang bị ẩn.
+    const saveNow = () => this.save();
+    this.saveSlot = this.registry.get('save') as SaveSlot | null;
+    this.game.events.on(Phaser.Core.Events.HIDDEN, saveNow);
+    window.addEventListener('pagehide', saveNow);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.afterPhysics, this);
+      this.game.events.off(Phaser.Core.Events.HIDDEN, saveNow);
+      window.removeEventListener('pagehide', saveNow);
     });
     this.scene.launch('Hud', { source: this.hudSource() });
     this.busy = true;
@@ -296,6 +315,35 @@ export class TestRoomScene extends Phaser.Scene {
     this.updateInteraction(time);
     this.updateMeditation(dt);
     this.updateProps(time);
+    this.autosaveMs += dt;
+    if (this.autosaveMs >= AUTOSAVE_MS && !this.busy && !this.talk) this.save();
+  }
+
+  private save(): void {
+    this.autosaveMs = 0;
+    if (!this.saveSlot) return;
+    const { player, room } = this;
+    // Đang gục thì lưu như đã tỉnh lại, đúng như khi chờ thêm một chút.
+    const spot = player.alive ? { x: player.footX, y: player.footY, facing: player.facing } : { ...footOf(room.spawn.x, room.spawn.y), facing: room.spawn.facing };
+    const { hp, qi } = player.alive ? player : { hp: player.stats.maxHp, qi: player.stats.maxQi };
+    const quests = this.quests.save();
+    // Quái đã rơi đồ thì không quay lại, nên đồ còn nằm dưới đất tính luôn là của người chơi.
+    for (const { item } of this.drops) quests.bag[item] = (quests.bag[item] ?? 0) + 1;
+    if (this.saveSlot.write({ room: room.id, ...spot, hp, qi: Math.floor(qi), look: player.look }, quests)) return;
+    this.saveSlot = null;
+    this.registry.set('save', null);
+    this.events.emit('banner', 'Trình duyệt không cho lưu', 'Đóng trang là mất tiến trình');
+  }
+
+  /** Bản đồ có thể đã đổi từ lần lưu trước: chỗ cũ phải trống và đi tới được. */
+  private canStand({ x, y }: { x: number; y: number }): boolean {
+    const body = Player.bodyAt(x, y);
+    const open = reachable(this.room);
+    const corners = [[body.left, body.top], [body.right - 1, body.top], [body.left, body.bottom - 1], [body.right - 1, body.bottom - 1]] as const;
+    return (
+      corners.every(([cx, cy]) => open.has(`${Math.floor(cx / TILE)},${Math.floor(cy / TILE)}`)) &&
+      !this.props.some(({ type, base }) => !type.flat && Phaser.Geom.Rectangle.Overlaps(base, body))
+    );
   }
 
   private afterPhysics(): void {
@@ -1046,8 +1094,8 @@ export class TestRoomScene extends Phaser.Scene {
     this.scene.setVisible(false, 'Hud');
     this.curtain.close(() => {
       this.registry.set('room', way.to);
-      const { hp, qi } = this.player;
-      this.scene.restart({ at: way.at, hp, qi, cut } satisfies Arrival);
+      const { hp, qi, look } = this.player;
+      this.scene.restart({ at: way.at, hp, qi, look, cut } satisfies Arrival);
     });
   }
 

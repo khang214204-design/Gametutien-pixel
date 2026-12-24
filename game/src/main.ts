@@ -1,6 +1,7 @@
 import * as Phaser from 'phaser';
 import { computeLayout, view, type View } from './core/layout.ts';
 import { QuestLog } from './core/QuestLog.ts';
+import { SaveSlot } from './core/save.ts';
 import { changeView } from './core/viewEvents.ts';
 import { PALETTE, QUEST_ROOMS, QUESTS, START_ROOM, type QuestId } from './data/index.ts';
 import { createControls } from './input/index.ts';
@@ -57,6 +58,8 @@ const asked = query.get('quest')?.toUpperCase() ?? '';
 const from = asked in QUESTS ? (asked as QuestId) : query.has('room') ? 'C1-04' : null;
 if (from) quests.skipTo(from);
 game.registry.set('quests', quests);
+// Chơi thử thì không đọc cũng không ghi đè bản lưu thật.
+game.registry.set('save', from === null ? new SaveSlot(() => window.localStorage) : null);
 game.registry.set('intro', from === null);
 game.registry.set('room', query.get('room') ?? (from ? QUEST_ROOMS[from] : START_ROOM));
 game.registry.set('debug', debug);

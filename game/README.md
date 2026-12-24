@@ -31,7 +31,7 @@ Không mở thẳng `dist/index.html` bằng trình quản lý file, vì trình 
 
 Nút loa cạnh bản đồ nhỏ bật/tắt toàn bộ tiếng, game nhớ lựa chọn cho lần sau.
 
-Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va chạm. Thêm `?quest=C1-04` để vào thẳng một nhiệm vụ, coi như đã xong các nhiệm vụ trước; `?room=phong_thu` để mở một phòng.
+Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va chạm. Thêm `?quest=C1-04` để vào thẳng một nhiệm vụ, coi như đã xong các nhiệm vụ trước; `?room=phong_thu` để mở một phòng. Hai cách này là chơi thử nên không lưu, cũng không đụng tới bản lưu đang có.
 
 ## Cấu trúc
 
@@ -50,7 +50,11 @@ Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va 
   - Món nợ (`debt`): trả ngay hoặc khất qua bảng chọn (`ChoiceScene.ts`); khất thì `QuestLog.owed()` vẫn tính là còn nợ.
   - Dấu mốc viết là `C1-02` (đã xong) hoặc `C1-02/an_tang` (xong một việc trong đó).
 - Các kiểu `interact` khác: `talk`, `travel` (sang phòng khác), `meditate` (điểm thiền).
-- `src/core/QuestLog.ts`: nhiệm vụ đang làm, đồ và tiền của người chơi. Chưa lưu lại: tải lại trang là chơi từ đầu.
+- `src/core/QuestLog.ts`: nhiệm vụ đang làm, đồ và tiền của người chơi. `save()` và `restore()` chuyển sang JSON để lưu; thêm dữ liệu mới cho người chơi thì thêm cả ở hai hàm này.
+- `src/core/save.ts`: bản lưu trong `localStorage` của trình duyệt, tự ghi mỗi 2 giây và lúc rời trang. Mỗi địa chỉ (`127.0.0.1:4173`, `:5173`, IP Wi-Fi) có bản lưu riêng.
+  - Lưu theo mã: đổi tên hiển thị thoải mái, nhưng đổi mã nhiệm vụ, dấu, vật phẩm hay phòng thì bản lưu cũ mất phần đó.
+  - Quái đã dọn hẳn ghi theo thứ tự trong `enemies` của phòng (`bia_lang#0`), nên thêm quái mới thì thêm vào cuối danh sách.
+  - Bản đồ đổi làm chỗ đứng cũ bị bít thì nhân vật về điểm xuất phát của phòng.
 - `src/audio/GameAudio.ts`: phát tiếng và nhạc. `src/data/sounds.json`: tiếng nào dùng file nào, to nhỏ ra sao; nhạc của phòng là `"music"` trong JSON của phòng.
 - `src/gfx/world.ts`: cây, nhà, cầu từ `assets/world`; ô va chạm của mặt đất.
 - `src/gfx/ground.ts`: vẽ mặt đất của phòng có `"terrain"` thành một tấm liền, mép đường và bờ nước uốn tự nhiên. Loại ô dùng trong `legend`: `grass`, `meadow`, `needles`, `forest`, `dirt`, `water`, `bridge`, `cliff` (vách đá, nên cao 2 ô), `stairs` (bậc đá đi qua vách), `fall` (thác nước chảy trên vách).
