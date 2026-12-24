@@ -32,6 +32,10 @@ export class Enemy {
   readonly data: EnemyData;
   /** Đã dọn xong theo nhiệm vụ: nằm luôn, không xuất hiện lại. */
   cleared = false;
+  /** Hạ một lần là thôi. */
+  once = false;
+  /** Dấu ghi vào sổ khi đã dọn hẳn con này. */
+  flag = '';
   hp: number;
 
   private state: State = 'idle';

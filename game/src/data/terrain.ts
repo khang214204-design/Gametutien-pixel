@@ -13,6 +13,7 @@ const JOINS: Record<string, readonly string[]> = {
   dirt: ['dirt', 'bridge'],
   water: ['water', 'bridge'],
   forest: ['forest'],
+  cave_wall: ['cave_wall'],
 };
 
 export const isAutotile = (ground: string): boolean => ground in JOINS;

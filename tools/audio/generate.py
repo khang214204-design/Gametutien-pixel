@@ -3,8 +3,8 @@
 Trình tổng hợp âm thanh Chương 1 — Tu Tiên Pixel RPG.
 
 Xuất:
-- 14 hiệu ứng WAV (mono, 16-bit PCM, 22050 Hz, peak -1 đến -3 dBFS, fade mượt)
-- 2 đoạn nhạc nền WAV (20-30s, lặp liền mạch bằng circular wrap)
+- 15 hiệu ứng WAV (mono, 16-bit PCM, 22050 Hz, peak -1 đến -3 dBFS, fade mượt)
+- 3 đoạn nhạc nền WAV (20-30s, lặp liền mạch bằng circular wrap)
 - assets/audio/metrics.json (thông số kiểm chuẩn)
 - docs/xem-thu/nghe-thu.html (trang nghe thử tự chứa cho trình duyệt điện thoại)
 
@@ -670,8 +670,44 @@ def make_boss_warn() -> np.ndarray:
     return finalize_sfx(sig, 55.0, 1.85, 2.0, 35.0, -1.1)
 
 
+def make_truck() -> np.ndarray:
+    """Cảnh mở đầu: còi xe dồn, phanh rít kéo dài rồi va chạm, cuối cùng ù tai."""
+    dur = 2.9
+    n = int(round(SR * dur))
+    sig = np.zeros(n, dtype=np.float64)
+
+    # Còi xe tải hai giọng lệch, to dần khi xe tới gần
+    for start, length in ((0.0, 0.34), (0.44, 0.92)):
+        m = int(round(SR * length))
+        t = np.arange(m, dtype=np.float64) / SR
+        horn = sum(np.tanh(1.8 * np.sin(2.0 * np.pi * f * t)) for f in (311.0, 370.0, 233.0))
+        add_at(sig, start, fade_edges(horn, 18.0, 40.0) * (0.16 + 0.16 * start + 0.10 * t / length), 1.0)
+
+    # Lốp rít trên đường ướt
+    m = int(round(SR * 1.05))
+    t = np.arange(m, dtype=np.float64) / SR
+    wobble = 1.0 + 0.018 * np.sin(2.0 * np.pi * 23.0 * t)
+    squeal = swept_sine(1250.0, 860.0, 1.05)[:m] * wobble + 0.5 * swept_sine(1890.0, 1310.0, 1.05)[:m]
+    hiss = bandpass(noise_burst(1.05, 901), 900.0, 3800.0, order=2.0)[:m]
+    add_at(sig, 0.62, fade_edges((squeal * 0.26 + hiss * 0.55) * np.minimum(1.0, t * 3.2), 30.0, 12.0), 1.0)
+
+    # Va chạm ở giây 1,66
+    m = int(round(SR * 0.7))
+    t = np.arange(m, dtype=np.float64) / SR
+    thud = swept_sine(120.0, 38.0, 0.7)[:m] * np.exp(-7.0 * t) * 1.5
+    crash = bandpass(noise_burst(0.7, 902), 200.0, 3600.0, order=2.0)[:m] * np.exp(-11.0 * t) * 1.5
+    add_at(sig, 1.66, thud + crash, 1.0)
+
+    # Ù tai rồi tắt hẳn
+    m = int(round(SR * 1.15))
+    t = np.arange(m, dtype=np.float64) / SR
+    ring = np.sin(2.0 * np.pi * 2350.0 * t) * np.minimum(1.0, t * 8.0) * np.exp(-2.6 * t) * 0.14
+    add_at(sig, 1.72, ring, 1.0)
+    return finalize_sfx(sig, 34.0, 1.3, 4.0, 60.0, -1.8)
+
+
 # ---------------------------------------------------------------------------
-# 2 Đoạn nhạc nền (lặp mượt không khựng bằng circular wrap + circular reverb)
+# 3 Đoạn nhạc nền (lặp mượt không khựng bằng circular wrap + circular reverb)
 # ---------------------------------------------------------------------------
 
 def add_circular_echo(buf: np.ndarray, taps: list[tuple[float, float]], highcut: float = 2200.0) -> np.ndarray:
@@ -787,6 +823,56 @@ def make_music_village() -> np.ndarray:
 
     mix = buf_mel * 0.72 + buf_arp * 0.78 + buf_bass * 0.65 + buf_perc * 0.50
     return finalize_bgm(mix, highpass_hz=45.0, highcut_hz=6800.0, drive=0.95, target_dbfs=-2.5)
+
+
+def make_music_night() -> np.ndarray:
+    """
+    Rừng lúc chạng vạng và hang tán tu — 24.000 giây, thưa và trống.
+    Gió trầm, giọt nước vang trong hang, vài nốt cổ tranh ngũ cung A thứ và một câu sáo xa.
+    """
+    dur = 24.0
+    n = int(round(dur * SR))
+    t = np.arange(n, dtype=np.float64) / SR
+
+    # Gió: nhiễu lọc hẹp, mạnh yếu theo chu kỳ chia hết độ dài vòng lặp
+    wind = bandpass(noise_burst(dur, 951)[:n], 170.0, 620.0, order=2.0)
+    wind /= float(np.max(np.abs(wind)))
+    wind *= 0.40 + 0.22 * np.sin(2.0 * np.pi * t * 2.0 / dur) + 0.14 * np.sin(2.0 * np.pi * t * 5.0 / dur + 1.0)
+
+    # Âm nền rất trầm; tần số làm tròn để trọn chu kỳ trong 24 giây
+    drone = np.zeros(n, dtype=np.float64)
+    for hz, amp in ((110.0, 0.5), (165.0, 0.30), (220.0, 0.16)):
+        exact = round(hz * dur) / dur
+        drone += amp * np.sin(2.0 * np.pi * exact * t) * (0.75 + 0.25 * np.sin(2.0 * np.pi * t * 3.0 / dur + hz))
+
+    # Giọt nước
+    drops = np.zeros(n, dtype=np.float64)
+    for i, start in enumerate((1.3, 4.9, 5.35, 9.8, 13.1, 16.7, 17.05, 21.6)):
+        m = int(round(SR * 0.16))
+        dt = np.arange(m, dtype=np.float64) / SR
+        base = 980.0 + 170.0 * (i * 5 % 4)
+        drop = np.sin(2.0 * np.pi * (base * dt + 1500.0 * dt**2)) * np.exp(-34.0 * dt)
+        add_wrap(drops, int(round(start * SR)), fade_edges(drop, 1.0, 10.0), 0.55 + 0.1 * (i % 3))
+    drops = add_circular_echo(drops, [(0.19, 0.42), (0.41, 0.26), (0.67, 0.14)], highcut=3200.0)
+
+    # Cổ tranh thưa (A, C, D, E, G) và một câu sáo xa
+    pluck = np.zeros(n, dtype=np.float64)
+    for i, (start, midi, vel) in enumerate((
+        (0.0, 57, 0.50), (0.75, 64, 0.34), (1.5, 69, 0.36), (6.0, 62, 0.42), (6.75, 67, 0.32), (7.5, 72, 0.34),
+        (12.0, 57, 0.48), (12.75, 64, 0.32), (13.5, 67, 0.30), (14.25, 69, 0.34), (18.0, 55, 0.44), (18.75, 62, 0.32),
+        (19.5, 64, 0.34),
+    )):
+        add_wrap(pluck, int(round(start * SR)), inst_guzheng(midi_to_hz(midi), 3.4, vel=vel, seed=960 + i), 1.0)
+    flute = np.zeros(n, dtype=np.float64)
+    for i, (start, midi, length, vel) in enumerate((
+        (8.6, 76, 1.5, 0.34), (10.1, 74, 0.9, 0.28), (11.0, 72, 2.2, 0.32), (20.4, 69, 1.2, 0.28), (21.6, 67, 1.9, 0.28),
+    )):
+        add_wrap(flute, int(round(start * SR)), inst_dizi(midi_to_hz(midi), length, vel=vel, vibrato_hz=4.6, seed=980 + i), 1.0)
+    pluck = add_circular_echo(pluck, [(0.375, 0.30), (0.75, 0.18), (1.125, 0.10)], highcut=2200.0)
+    flute = add_circular_echo(flute, [(0.42, 0.34), (0.84, 0.20)], highcut=1800.0)
+
+    mix = wind * 0.20 + drone * 0.15 + drops * 0.22 + pluck * 0.80 + flute * 0.42
+    return finalize_bgm(mix, highpass_hz=70.0, highcut_hz=5600.0, drive=0.9, target_dbfs=-3.0)
 
 
 def make_music_boss() -> np.ndarray:
@@ -1189,7 +1275,7 @@ const AUDIO_B64 = {audio_json};
 let ctx = null;
 let masterGain = null;
 const decodedCache = {{}};
-const loopEnabled = {{ village: true, boss: true }};
+const loopEnabled = {{ village: true, night: true, boss: true }};
 const activeMusic = {{}};
 let rafId = null;
 
@@ -1366,6 +1452,7 @@ def main() -> None:
         ("hurt", "combat", "Bị thương", "Cú đập trầm kèm âm hạ giọng bất hòa, tách biệt với tiếng đánh trúng.", make_hurt, False),
         ("qi_skill", "combat", "Linh Chưởng", "Tụ linh khí chớp nhoáng → bùng chưởng lực → dư âm ngũ cung.", make_qi_skill, False),
         ("boss_warn", "combat", "Báo đòn Hắc Ngao", "Tiếng gầm trầm + 2 nhát báo nguy dải trung-cao, cắt rõ trên nền nhạc boss.", make_boss_warn, False),
+        ("truck", "combat", "Xe tải (mở đầu)", "Còi dồn, lốp rít trên đường ướt, va chạm rồi ù tai.", make_truck, False),
         # Nhóm 2: Tu luyện & UI
         ("breakthrough", "cultivation_ui", "Đột phá cảnh giới", "Rải cổ tranh ngũ cung dâng lên → chuông đồng ngân vang trang trọng.", make_breakthrough, False),
         ("ui_button", "cultivation_ui", "Bấm nút giao diện", "Tiếng gõ ngọc/mộc ngắn gọn, bấm liên tiếp không chói.", make_ui_button, False),
@@ -1373,6 +1460,7 @@ def main() -> None:
         ("pickup", "cultivation_ui", "Nhặt vật phẩm / linh dược", "3 tiếng chuông ngọc ngũ cung đi lên vui tai.", make_pickup, False),
         # Nhóm 3: Nhạc nền
         ("village", "music", "Nhạc làng yên bình", "Ngũ cung D trưởng (80 BPM, 24s): cổ tranh, sáo trúc, bass ấm, mõ gỗ nhẹ.", make_music_village, True),
+        ("night", "music", "Rừng chạng vạng, hang tán tu", "Ngũ cung A thứ (24s): gió trầm, giọt nước vang, cổ tranh thưa, sáo xa.", make_music_night, True),
         ("boss", "music", "Nhạc trận Hắc Ngao", "Ngũ cung thứ kịch tính (125 BPM, 23.04s): trống đại cổ, bass dồn, tỳ bà & nhị hồ.", make_music_boss, True),
     ]
 

@@ -4,7 +4,7 @@
   "tileSize": 32,
   "light": "sunset",
   "music": "village",
-  "terrain": true,
+  "terrain": "forest",
   "legend": {
     "#": {"tile": "forest", "solid": true},
     "~": {"tile": "water", "solid": true},
@@ -51,6 +51,18 @@
     {"type": "den_long", "x": 26, "y": 11},
     {"type": "gia_thuoc", "x": 7, "y": 15},
     {"type": "ban_tra", "x": 7, "y": 10},
+    {"type": "ba_tu", "x": 9, "y": 10, "interact": [
+      {"action": "step", "quest": "C1-04", "mark": "ba_tu", "lines": [
+        "Bà Từ: Thanh! Con đi đâu cả đêm? Bà để đèn chờ tới sáng.",
+        "Bà Từ: Mặt mũi xanh xao quá. Mà sao con nhìn bà cứ như nhìn người lạ vậy?",
+        "Lâm Thanh: Con ngã đập đầu trong rừng. Nhiều chuyện không nhớ rõ nữa.",
+        "Bà Từ: Người về được là tốt rồi. Nhớ được tới đâu hay tới đó.",
+        "Bà Từ: Khi nào khỏe thì phụ làng một tay. Mộc Sinh đang cần người dọn sói, con xem trên bảng tin."
+      ]},
+      {"action": "talk", "lines": ["Bà Từ: Ăn uống đàng hoàng rồi hẵng đi săn, nghe con."]}
+    ]},
+    {"type": "bien_chi_duong", "x": 2, "y": 11, "interact": {"action": "travel", "label": "Vào rừng", "to": "rung_ngoai", "at": {"x": 27, "y": 14, "facing": "left"}}},
+    {"type": "bo_doan", "x": 3, "y": 9, "interact": {"action": "meditate", "spot": "lang", "perSec": 2, "pool": 10}},
     {"type": "tieu_van", "x": 9, "y": 15, "interact": {"action": "talk", "lines": ["Tiểu Vân: Lâm Thanh! Ngươi về rồi, cả đêm ta lo quá.", "Tiểu Vân: Ngươi từng cứu ta khỏi thú rừng. Vào rừng nhớ cẩn thận nhé."]}},
     {"type": "bang_tin", "x": 19, "y": 11, "interact": {"action": "talk", "lines": ["Bảng tin: Sói hoang về sát bìa rừng, ba con. Ai dọn được thì tới gặp Mộc Sinh."], "after": {"quest": "C1-06", "lines": ["Bảng tin: Bìa rừng đã yên. Việc săn sói đã xong."]}}},
     {"type": "moc_sinh", "x": 19, "y": 14, "interact": {"action": "quest", "quest": "C1-06"}},

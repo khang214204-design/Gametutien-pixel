@@ -10,11 +10,19 @@ import walkUrl from '../../assets/sprites/kiem_khach_walk.png?url';
 import actionsUrl from '../../assets/sprites/kiem_khach_actions.png?url';
 import wolfUrl from '../../assets/sprites/soi_hoang.png?url';
 import herbalistUrl from '../../assets/sprites/tieu_van.png?url';
+import elderUrl from '../../assets/sprites/ba_tu.png?url';
 import hunterUrl from '../../assets/sprites/moc_sinh.png?url';
 import iconsUrl from '../../assets/ui/action_icons.png?url';
 import itemIconsUrl from '../../assets/ui/item_icons.png?url';
 import propsManifest from '../../assets/world/props.json' with { type: 'json' };
 import propsUrl from '../../assets/world/props.png?url';
+import caveManifest from '../../assets/world/cave.json' with { type: 'json' };
+import caveUrl from '../../assets/world/cave.png?url';
+import questPropsManifest from '../../assets/world/quest_props.json' with { type: 'json' };
+import questPropsUrl from '../../assets/world/quest_props.png?url';
+import streetUrl from '../../assets/intro/street.png?url';
+import truckUrl from '../../assets/intro/truck.png?url';
+import walkerUrl from '../../assets/intro/walker.png?url';
 import terrainManifest from '../../assets/world/terrain.json' with { type: 'json' };
 import terrainUrl from '../../assets/world/terrain.png?url';
 import heroManifest from '../../assets/sprites/hero_idle.json' with { type: 'json' };
@@ -41,11 +49,28 @@ export const WALKER = { ...walkManifest, url: walkUrl, actionsUrl };
 /** Cảnh vật, quái và biểu tượng chuyển từ kho Du-an-1. */
 export const TERRAIN = terrainManifest;
 export const TERRAIN_URL = terrainUrl;
-export const PROPS_URL = propsUrl;
-export type PropName = keyof typeof propsManifest.frames;
-export const PROP_FRAMES = propsManifest.frames;
+/** Bộ gạch hang và đạo cụ nhiệm vụ, vẽ bằng tools/art/hang_tan_tu.py. */
+export const CAVE = caveManifest;
+export const CAVE_URL = caveUrl;
+
+interface PropFrame {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  pivot: { x: number; y: number };
+}
+export type PropName = keyof typeof propsManifest.frames | keyof typeof questPropsManifest.frames;
+export const PROP_SHEETS: readonly { key: string; url: string; frames: Partial<Record<PropName, PropFrame>> }[] = [
+  { key: 'props-sheet', url: propsUrl, frames: propsManifest.frames },
+  { key: 'quest-props-sheet', url: questPropsUrl, frames: questPropsManifest.frames },
+];
+export const PROP_FRAMES: Record<PropName, PropFrame> = { ...propsManifest.frames, ...questPropsManifest.frames };
+/** Cảnh mở đầu, vẽ bằng tools/art/canh_mo_dau.py. */
+export const INTRO_URLS = { street: streetUrl, truck: truckUrl, walker: walkerUrl };
+export const WALKER_FRAME = { frameWidth: 24, frameHeight: 46 };
 export const ENEMY_URLS: Record<string, string> = { soi_hoang: wolfUrl };
-export const NPC_URLS: Record<string, string> = { tieu_van: herbalistUrl, moc_sinh: hunterUrl };
+export const NPC_URLS: Record<string, string> = { tieu_van: herbalistUrl, moc_sinh: hunterUrl, ba_tu: elderUrl };
 export const ACTION_ICONS_URL = iconsUrl;
 /** Linh thạch, linh khí. */
 export const ITEM_ICONS_URL = itemIconsUrl;

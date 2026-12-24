@@ -27,7 +27,7 @@ Mã nguồn tổng hợp: `tools/audio/generate.py` · Bộ file xuất: `assets
 
 ---
 
-## 2. Danh sách bộ mẫu Đợt 1.6 (14 SFX + 2 nhạc nền)
+## 2. Danh sách bộ mẫu (Đợt 1.6: 14 SFX + 2 nhạc nền; thêm sau: `truck`, `night`)
 
 ### Nhóm Chiến đấu (10 hiệu ứng)
 | File | Vai trò trong Chương 1 | Đặc trưng âm sắc | Thời lượng |
@@ -51,11 +51,17 @@ Mã nguồn tổng hợp: `tools/audio/generate.py` · Bộ file xuất: `assets
 | `dialogue.wav` | Hiện thoại NPC / hệ thống | Gảy mộc ấm dịu, thân thiện | 0,10 s |
 | `pickup.wav` | Nhặt linh dược / linh thạch / rương | 3 nốt chuông ngọc ngũ cung đi lên trong trẻo | 0,36 s |
 
-### Nhóm Nhạc nền lặp mượt (2 đoạn)
+### Cảnh mở đầu
+| File | Vai trò trong Chương 1 | Đặc trưng âm sắc |
+|---|---|---|
+| `truck.wav` | Xe tải lao tới lúc xuyên không | Còi xe, phanh rít, va chạm ngắn |
+
+### Nhóm Nhạc nền lặp mượt (3 đoạn)
 | File | Cảnh áp dụng | Đặc trưng âm nhạc | Thời lượng |
 |---|---|---|---:|
 | `village.wav` | Làng (giai đoạn 1–3, nghỉ ngơi) | Ngũ cung D trưởng, 80 BPM (8 ô nhịp): cổ tranh, sáo trúc, bass ấm, mõ gỗ nhẹ | 24,00 s |
 | `boss.wav` | Trận boss Hắc Ngao (3 pha) | Ngũ cung D thứ kịch tính, 125 BPM (12 ô nhịp): trống đại cổ, bass dồn, tỳ bà, nhị hồ | 23,04 s |
+| `night.wav` | Rừng ngoại vi lúc trời tối, hang tán tu | Thưa và trầm, chừa chỗ cho tiếng đêm | xem `metrics.json` |
 
 ---
 
@@ -82,6 +88,10 @@ Mã nguồn tổng hợp: `tools/audio/generate.py` · Bộ file xuất: `assets
 | `boss_warn` phát nhanh 1,35 lần, nhỏ hơn | sói hoang báo đòn (dùng tạm; bản gốc để dành cho Hắc Ngao) |
 | `dialogue`, `ui_button` | hiện mỗi câu thoại; chạm nút bắt đầu, toàn màn hình, loa |
 | `pickup` | nhặt thịt sói, nhận thưởng nhiệm vụ |
-| `village` | màn tiêu đề, bìa làng, phòng thử |
+| `breakthrough` | lên một tầng tu luyện |
+| `truck` | cảnh mở đầu |
+| `impact_1` phát chậm 0,6 lần, nhỏ hơn | đào đất lúc an táng |
+| `village` | màn tiêu đề, bìa làng, rừng ngoại vi buổi sáng, phòng thử |
+| `night` | rừng ngoại vi lúc trời tối, hang tán tu |
 
-Đã khai báo nhưng chưa có cảnh để dùng: `boss`, `boss_warn` (bản gốc), `breakthrough`.
+Đã khai báo nhưng chưa có cảnh để dùng: `boss`, `boss_warn` (bản gốc).
