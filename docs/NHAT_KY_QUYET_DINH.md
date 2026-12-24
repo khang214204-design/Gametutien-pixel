@@ -33,3 +33,7 @@
 - Có màn hình tạo nhân vật khi vào game; chỉ đổi ngoại hình, không ảnh hưởng chỉ số.
 - A đề xuất mức bản đầu: đặt tên, 2 dáng (nam/nữ), 4 kiểu tóc mỗi dáng, 4 màu tóc, 3 màu da, 4 màu áo, nút ngẫu nhiên.
 - Hình ghép từ các lớp thân, áo, tóc; mọi động tác phải có đủ các lớp. Thoại không phụ thuộc giới tính.
+
+## 24/12/2026 · Tạo hình nhân vật tu tiên mới & Repo GitHub (người dùng chốt)
+- **Tạo hình nhân vật mới** (`docs/tham-khao/mau-nhan-vat-tu-tien.jpg`): chuyển từ dáng thợ săn áo vải mộc sang phong cách **Nam/Nữ Tu Tiên** cổ trang thanh thoát hơn — tóc dài búi đỉnh đầu (nữ có trâm cài), áo bào vạt chéo tông đỏ thẫm – xám đen viền vàng/đồng thau, nữ có tay áo rộng và dải lụa; tách 3 lớp (`thân` gồm lông mày, `áo + giày`, `tóc`), giữ khung 48×48 cho ô 32×32 (màn hình 640×360).
+- **Repo GitHub:** chuyển sang **riêng tư (private)**. (Gói GitHub Free không bật được GitHub Pages cho repo riêng tư; bản thử web chạy qua server nội bộ trên máy hoặc xuất gói riêng khi cần.)
