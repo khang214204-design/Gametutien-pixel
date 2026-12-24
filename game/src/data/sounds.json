@@ -1,0 +1,24 @@
+{
+  "master": 0.8,
+  "sfx": {
+    "swing_1": { "file": "swing_1", "volume": 0.6, "jitter": 0.05 },
+    "swing_2": { "file": "swing_2", "volume": 0.6, "jitter": 0.05 },
+    "swing_3": { "file": "swing_3", "volume": 0.7, "jitter": 0.05 },
+    "impact_1": { "file": "impact_1", "volume": 0.9, "jitter": 0.04 },
+    "impact_2": { "file": "impact_2", "volume": 0.9, "jitter": 0.04 },
+    "impact_3": { "file": "impact_3", "volume": 1, "jitter": 0.04 },
+    "dodge": { "file": "dodge", "volume": 0.7, "jitter": 0.04 },
+    "hurt": { "file": "hurt", "volume": 1 },
+    "qi_skill": { "file": "qi_skill", "volume": 0.85 },
+    "wolf_warn": { "file": "boss_warn", "volume": 0.55, "rate": 1.35, "gapMs": 150 },
+    "boss_warn": { "file": "boss_warn", "volume": 1 },
+    "breakthrough": { "file": "breakthrough", "volume": 1 },
+    "pickup": { "file": "pickup", "volume": 0.8 },
+    "dialogue": { "file": "dialogue", "volume": 0.7 },
+    "ui_button": { "file": "ui_button", "volume": 0.7 }
+  },
+  "music": {
+    "village": { "file": "village", "volume": 0.6 },
+    "boss": { "file": "boss", "volume": 0.6 }
+  }
+}

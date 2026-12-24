@@ -16,6 +16,13 @@ const POSE: Record<State, EnemyPose> = {
 };
 const DEATH_MS = 700;
 
+export interface EnemyHooks {
+  /** Bắt đầu gồng người báo đòn. */
+  onWarn(): void;
+  /** Gọi mỗi khung hình khi cú lao đang có thể trúng; trả về true nếu đã trúng. */
+  onBite(enemy: Enemy, dir: Vec): boolean;
+}
+
 /** Quái thường: đứng canh, đuổi, báo đòn, lao cắn, nghỉ; bị kéo đi xa thì quay về chỗ cũ. */
 export class Enemy {
   readonly feet: Phaser.GameObjects.Zone;
@@ -32,8 +39,7 @@ export class Enemy {
   private push: Vec = { x: 0, y: 0 };
   private flashMs = 0;
   private readonly home: Vec;
-  /** Gọi mỗi khung hình khi cú lao đang có thể trúng; trả về true nếu đã trúng. */
-  private readonly bite: (enemy: Enemy, dir: Vec) => boolean;
+  private readonly hooks: EnemyHooks;
 
   constructor(
     scene: Phaser.Scene,
@@ -41,10 +47,10 @@ export class Enemy {
     footY: number,
     texture: string,
     data: EnemyData,
-    bite: (enemy: Enemy, dir: Vec) => boolean,
+    hooks: EnemyHooks,
   ) {
     this.data = data;
-    this.bite = bite;
+    this.hooks = hooks;
     this.home = { x: footX, y: footY };
     this.hp = data.maxHp;
     this.feet = scene.add.zone(footX, footY, data.body.width, data.body.height);
@@ -88,6 +94,7 @@ export class Enemy {
         else if (distance < data.attackRange) {
           this.face(toTarget);
           this.enter('telegraph');
+          this.hooks.onWarn();
         } else this.moveBy(toTarget, distance, data.moveSpeed);
         break;
       case 'telegraph':
@@ -98,7 +105,7 @@ export class Enemy {
       case 'attack':
         this.body.setVelocity(this.lungeDir.x * data.lunge.speed, this.lungeDir.y * data.lunge.speed);
         // Cắn trúng thì khựng lại ngay, không lao xuyên qua người chơi.
-        if (this.bite(this, this.lungeDir)) {
+        if (this.hooks.onBite(this, this.lungeDir)) {
           this.body.setVelocity(0, 0);
           this.enter('rest');
         } else if (this.stateMs >= data.lunge.durationMs) this.enter('rest');

@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { HERO_LOOKS } from '../assets.ts';
+import type { GameAudio } from '../audio/GameAudio.ts';
 import { TILE, view } from '../core/layout.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
 import {
@@ -14,6 +15,7 @@ import {
   type Interaction,
   type ObjectType,
   type Room,
+  type SfxName,
 } from '../data/index.ts';
 import { Enemy } from '../entities/Enemy.ts';
 import { FACING_VECTOR, Player } from '../entities/Player.ts';
@@ -54,6 +56,9 @@ const HIT_STOP_MS = 50;
 /** Vật cao hơn mức này sẽ mờ đi khi nhân vật đứng khuất phía sau. */
 const TALL = 56;
 const NPC_FRAME_MS = 420;
+/** Tiếng của từng thế trong chuỗi ba thế đánh. */
+const SWING_SFX: readonly SfxName[] = ['swing_1', 'swing_2', 'swing_3'];
+const IMPACT_SFX: readonly SfxName[] = ['impact_1', 'impact_2', 'impact_3'];
 
 /** Khi cầm dọc: chiều cao phần trên và phần dưới màn hình bị giao diện che. */
 const HUD_TOP = 100;
@@ -76,6 +81,7 @@ const enemyBase = (enemy: Enemy) => {
 /** Phòng chơi dựng từ JSON: di chuyển, va chạm, đánh, né, chiêu, quái, tương tác. */
 export class TestRoomScene extends Phaser.Scene {
   private controls!: Controls;
+  private audio!: GameAudio;
   private room!: Room;
   private player!: Player;
   private walls!: Phaser.Tilemaps.TilemapLayer;
@@ -96,9 +102,11 @@ export class TestRoomScene extends Phaser.Scene {
 
   create(): void {
     this.controls = this.registry.get('controls') as Controls;
+    this.audio = this.registry.get('audio') as GameAudio;
     this.controls.state.clear();
     this.controls.pointers.enabled = true;
     this.room = ROOMS[this.registry.get('room') as string] ?? ROOMS[START_ROOM]!;
+    void this.audio.playMusic(this.room.music ?? null);
     this.props = [];
     this.orbs = [];
     this.enemies = [];
@@ -112,9 +120,15 @@ export class TestRoomScene extends Phaser.Scene {
 
     const spawn = footOf(this.room.spawn.x, this.room.spawn.y);
     this.player = new Player(this, spawn.x, spawn.y, this.room.spawn.facing, PLAYER, {
-      onAttack: () => this.playSlash(),
-      onStrike: () => this.strike(),
-      onDodge: () => this.puff(this.player.footX, this.player.footY, 4),
+      onAttack: (combo) => {
+        this.audio.play(SWING_SFX[combo]!);
+        this.playSlash();
+      },
+      onStrike: (combo) => this.strike(combo),
+      onDodge: () => {
+        this.audio.play('dodge');
+        this.puff(this.player.footX, this.player.footY, 4);
+      },
       onCast: () => this.cast(),
       onNotEnoughQi: () => this.events.emit('toast', 'Không đủ linh lực'),
       onDefeated: () => this.restart(),
@@ -233,7 +247,10 @@ export class TestRoomScene extends Phaser.Scene {
   private buildEnemy(spot: { type: string; x: number; y: number }, solids: Phaser.Physics.Arcade.StaticGroup): void {
     const foot = footOf(spot.x, spot.y);
     const data = ENEMIES[spot.type as keyof typeof ENEMIES];
-    const enemy = new Enemy(this, foot.x, foot.y, `enemy-${spot.type}`, data, (from, dir) => this.bitePlayer(from, dir));
+    const enemy = new Enemy(this, foot.x, foot.y, `enemy-${spot.type}`, data, {
+      onWarn: () => this.audio.play('wolf_warn'),
+      onBite: (from, dir) => this.bitePlayer(from, dir),
+    });
     this.physics.add.collider(enemy.feet, this.walls);
     this.physics.add.collider(enemy.feet, solids);
     this.enemies.push(enemy);
@@ -278,11 +295,13 @@ export class TestRoomScene extends Phaser.Scene {
     playEffect(this, `slash_${facing}`, footX + dir.x * 6, footY - CHEST + dir.y * 6, depth);
   }
 
-  private strike(): void {
+  private strike(combo: number): void {
     const { reach, halfWidth, damage } = PLAYER.attack;
     const area = this.areaInFront(this.player.facing, reach, halfWidth);
+    let landed = false;
     for (const prop of this.props) {
       if (!prop.type.hittable || !Phaser.Geom.Rectangle.Overlaps(area, prop.base)) continue;
+      landed = true;
       this.hit(prop, damage);
       const spark = playEffect(this, 'hit', prop.homeX, prop.footY - CHEST, FX_DEPTH);
       // Tia lửa văng theo hướng chém; hình gốc quay sang phải.
@@ -290,9 +309,11 @@ export class TestRoomScene extends Phaser.Scene {
     }
     for (const enemy of this.enemies) {
       if (!enemy.alive || !Phaser.Geom.Rectangle.Overlaps(area, enemyBase(enemy))) continue;
+      landed = true;
       this.hitEnemy(enemy, damage, FACING_VECTOR[this.player.facing]);
       playEffect(this, 'hit', enemy.footX, enemy.footY - CHEST, FX_DEPTH);
     }
+    if (landed) this.audio.play(IMPACT_SFX[combo]!);
   }
 
   private hitEnemy(enemy: Enemy, damage: number, dir: { x: number; y: number }): void {
@@ -309,6 +330,7 @@ export class TestRoomScene extends Phaser.Scene {
     const { player } = this;
     const gap = Math.hypot(player.footX - enemy.footX, player.footY - enemy.footY);
     if (gap > enemy.data.lunge.hitRadius || !player.takeHit(enemy.data.damage, dir)) return false;
+    this.audio.play('hurt');
     this.showDamage(player.footX, player.footY - 14, enemy.data.damage, 'crimson_3');
     this.cameras.main.shake(100, 0.005);
     return true;
@@ -359,6 +381,7 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private cast(): void {
+    this.audio.play('qi_skill');
     const { footX, footY, facing } = this.player;
     const dir = FACING_VECTOR[facing];
     const circle = playEffect(this, 'qi_circle', footX, footY, footY - 1);
@@ -385,6 +408,7 @@ export class TestRoomScene extends Phaser.Scene {
       const enemy = this.enemies.find((e) => e.alive && Phaser.Geom.Rectangle.Overlaps(enemyBase(e), area));
       const wall = this.blocksShots(Math.floor(orb.x / TILE), Math.floor(orb.y / TILE));
       if (!target && !enemy && !wall && orb.left > 0) return true;
+      if (enemy || target?.type.hittable) this.audio.play('impact_3');
       if (enemy) this.hitEnemy(enemy, PLAYER.skill.damage, orb.dir);
       if (target?.type.hittable) this.hit(target, PLAYER.skill.damage);
       playEffect(this, 'qi_burst', orb.image.x, orb.image.y, FX_DEPTH);
@@ -468,6 +492,7 @@ export class TestRoomScene extends Phaser.Scene {
       this.player.setLook(HERO_LOOKS[next]!);
       playEffect(this, 'qi_burst', this.player.footX, this.player.footY - CHEST, FX_DEPTH);
     }
+    this.audio.play('dialogue');
     this.talk = { prop, line };
     this.bubble.show(prop.homeX, top - 2, interaction.lines[line]!);
   }

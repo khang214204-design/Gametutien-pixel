@@ -1,9 +1,10 @@
 import * as Phaser from 'phaser';
+import type { GameAudio } from '../audio/GameAudio.ts';
 import { enterFullscreen, isTouchDevice } from '../core/fullscreen.ts';
 import { view } from '../core/layout.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
 import { HERO, PROP_FRAMES, type PropName } from '../assets.ts';
-import { color, PLAYER, type ColorName } from '../data/index.ts';
+import { color, PLAYER, ROOMS, START_ROOM, type ColorName } from '../data/index.ts';
 import { makeTexture } from '../gfx/canvas.ts';
 import { heroTexture } from '../gfx/hero.ts';
 import { propTexture } from '../gfx/world.ts';
@@ -41,6 +42,9 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const center = Math.round(view.w / 2);
+    const audio = this.registry.get('audio') as GameAudio;
+    // Tải nhạc ngay từ đây để vừa chạm là có tiếng.
+    void audio.playMusic(ROOMS[START_ROOM]!.music ?? null);
     // Bảng thử font chỉ vừa khung ngang.
     const fontCheck = this.registry.get('debug') && !view.portrait;
     if (!fontCheck) this.buildScenery();
@@ -70,6 +74,7 @@ export class TitleScene extends Phaser.Scene {
       started = true;
       // Yêu cầu toàn màn hình phải nằm ngay trong lần chạm này.
       if (isTouchDevice()) void enterFullscreen();
+      audio.play('ui_button');
       this.scene.start('TestRoom');
     };
     const onKey = (e: KeyboardEvent) => {

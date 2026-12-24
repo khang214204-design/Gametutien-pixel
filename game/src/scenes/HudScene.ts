@@ -1,9 +1,10 @@
 import * as Phaser from 'phaser';
+import type { GameAudio } from '../audio/GameAudio.ts';
 import { canFullscreen, toggleFullscreen } from '../core/fullscreen.ts';
 import { view } from '../core/layout.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
 import { color, type ColorName, type Room } from '../data/index.ts';
-import { makeTexture } from '../gfx/canvas.ts';
+import { makeTexture, type PixelPen } from '../gfx/canvas.ts';
 import { buttonTexture } from '../gfx/placeholders.ts';
 import type { Action } from '../input/InputState.ts';
 import type { PadButton } from '../input/VirtualPad.ts';
@@ -47,6 +48,7 @@ const ICONS: Partial<Record<Action, number>> = { attack: 0, dodge: 1, skill: 2 }
 /** Lớp giao diện nằm trên phòng chơi: máu, linh lực, bản đồ nhỏ, cần ảo, nút. */
 export class HudScene extends Phaser.Scene {
   private controls!: Controls;
+  private audio!: GameAudio;
   private source!: HudSource;
   private hp!: Bar;
   private qi!: Bar;
@@ -65,6 +67,7 @@ export class HudScene extends Phaser.Scene {
 
   create(data: { source: HudSource }): void {
     this.controls = this.registry.get('controls') as Controls;
+    this.audio = this.registry.get('audio') as GameAudio;
     this.source = data.source;
     this.buildStatus();
     this.buildMinimap();
@@ -166,21 +169,36 @@ export class HudScene extends Phaser.Scene {
     this.add.image(this.mapLeft - 2, this.mapTop - 2, key).setOrigin(0).setAlpha(0.9);
     this.dot = this.add.rectangle(0, 0, 4, 4, color('danger_4')).setOrigin(0).setStrokeStyle(1, color('danger_1'));
     new PixelText(this, this.mapLeft + width, this.mapTop + height + 18, room.name, { color: 'sun_3', align: 'right' });
-    if (canFullscreen()) this.buildFullscreenButton(this.mapLeft - 34, this.mapTop - 2);
+    let left = this.mapLeft - 34;
+    if (canFullscreen()) {
+      makeCornerTexture(this.textures, 'ui-fullscreen', drawFullscreen);
+      this.buildCornerButton(left, this.mapTop - 2, 'ui-fullscreen', () => {
+        this.audio.play('ui_button');
+        void toggleFullscreen();
+      });
+      left -= 30;
+    }
+    this.buildSoundButton(left, this.mapTop - 2);
   }
 
-  private buildFullscreenButton(x: number, y: number): void {
-    makeTexture(this.textures, 'ui-fullscreen', 24, 24, (pen) => {
-      pen.rect(0, 0, 24, 24, 'ink_1').rect(1, 1, 22, 22, 'wood_1');
-      for (const [cx, cy, sx, sy] of [[5, 5, 1, 1], [18, 5, -1, 1], [5, 18, 1, -1], [18, 18, -1, -1]] as const) {
-        for (let i = 0; i < 5; i++) pen.dot(cx + i * sx, cy, 'sun_2').dot(cx, cy + i * sy, 'sun_2');
-      }
+  private buildSoundButton(x: number, y: number): void {
+    const key = () => (this.audio.muted ? 'ui-sound-off' : 'ui-sound-on');
+    makeCornerTexture(this.textures, 'ui-sound-on', drawSoundOn);
+    makeCornerTexture(this.textures, 'ui-sound-off', drawSoundOff);
+    const button = this.buildCornerButton(x, y, key(), () => {
+      this.audio.toggleMuted();
+      this.audio.play('ui_button');
+      button.setTexture(key());
     });
-    this.add
-      .image(x, y, 'ui-fullscreen')
+  }
+
+  /** Nút vuông nhỏ cạnh bản đồ; vùng chạm rộng hơn hình để dễ bấm. */
+  private buildCornerButton(x: number, y: number, key: string, onTap: () => void): Phaser.GameObjects.Image {
+    return this.add
+      .image(x, y, key)
       .setOrigin(0)
-      .setInteractive(new Phaser.Geom.Rectangle(-12, -8, 44, 44), Phaser.Geom.Rectangle.Contains)
-      .on('pointerup', () => void toggleFullscreen());
+      .setInteractive(new Phaser.Geom.Rectangle(-3, -8, 30, 44), Phaser.Geom.Rectangle.Contains)
+      .on('pointerup', onTap);
   }
 
   private buildPad(): void {
@@ -203,6 +221,35 @@ export class HudScene extends Phaser.Scene {
       return { data, image, shade };
     });
   }
+}
+
+function makeCornerTexture(textures: Phaser.Textures.TextureManager, key: string, draw: (pen: PixelPen) => void): void {
+  makeTexture(textures, key, 24, 24, (pen) => {
+    pen.rect(0, 0, 24, 24, 'ink_1').rect(1, 1, 22, 22, 'wood_1');
+    draw(pen);
+  });
+}
+
+function drawFullscreen(pen: PixelPen): void {
+  for (const [cx, cy, sx, sy] of [[5, 5, 1, 1], [18, 5, -1, 1], [5, 18, 1, -1], [18, 18, -1, -1]] as const) {
+    for (let i = 0; i < 5; i++) pen.dot(cx + i * sx, cy, 'sun_2').dot(cx, cy + i * sy, 'sun_2');
+  }
+}
+
+function drawSpeaker(pen: PixelPen, tone: ColorName): void {
+  pen.rect(4, 9, 3, 6, tone);
+  for (let i = 0; i < 4; i++) pen.rect(7 + i, 8 - i, 1, 8 + i * 2, tone);
+}
+
+function drawSoundOn(pen: PixelPen): void {
+  drawSpeaker(pen, 'sun_2');
+  pen.rect(13, 10, 1, 4, 'sun_2').dot(13, 9, 'sun_2').dot(13, 14, 'sun_2');
+  pen.rect(17, 8, 1, 8, 'sun_2').dot(16, 7, 'sun_2').dot(16, 16, 'sun_2').dot(15, 6, 'sun_2').dot(15, 17, 'sun_2');
+}
+
+function drawSoundOff(pen: PixelPen): void {
+  drawSpeaker(pen, 'linen_0');
+  for (let i = 0; i < 6; i++) pen.rect(13 + i, 9 + i, 1, 2, 'danger_3').rect(18 - i, 9 + i, 1, 2, 'danger_3');
 }
 
 function setBar(bar: Bar, value: number): void {
