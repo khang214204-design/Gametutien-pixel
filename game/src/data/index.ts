@@ -7,6 +7,7 @@ import paletteJson from './palette.json' with { type: 'json' };
 import playerJson from './player.json' with { type: 'json' };
 import biaLangJson from './rooms/bia_lang.json' with { type: 'json' };
 import phongThuJson from './rooms/phong_thu.json' with { type: 'json' };
+import soundsJson from './sounds.json' with { type: 'json' };
 
 export type Facing = 'down' | 'up' | 'right' | 'left';
 export const FACINGS: readonly Facing[] = ['down', 'up', 'right', 'left'];
@@ -51,6 +52,8 @@ export interface Room {
   name: string;
   tileSize: number;
   light?: 'sunset';
+  /** Nhạc nền, là tên bài trong sounds.json. */
+  music?: MusicName;
   /** Dùng bộ gạch tự nối mép trong assets/world thay cho gạch vẽ tạm. */
   terrain?: boolean;
   legend: Record<string, { tile: string; solid: boolean }>;
@@ -65,6 +68,24 @@ export type PlayerData = typeof playerJson;
 export const OBJECT_TYPES: Record<string, ObjectType> = objectsJson;
 export const ENEMIES = enemiesJson;
 export type EnemyData = (typeof enemiesJson)['soi_hoang'];
+
+export interface SfxData {
+  /** Tên file trong assets/audio, không kèm đuôi. */
+  file: string;
+  volume: number;
+  /** Tốc độ phát; lớn hơn 1 thì ngắn và cao giọng hơn. */
+  rate?: number;
+  /** Mỗi lần phát lệch cao độ ngẫu nhiên tối đa chừng này (0.05 = 5%). */
+  jitter?: number;
+  /** Khoảng cách tối thiểu giữa hai lần phát. */
+  gapMs?: number;
+}
+export type SfxName = keyof typeof soundsJson.sfx;
+export type MusicName = keyof typeof soundsJson.music;
+export const SOUND_MASTER = soundsJson.master;
+export const SFX: Record<SfxName, SfxData> = soundsJson.sfx;
+export const MUSIC: Record<MusicName, { file: string; volume: number }> = soundsJson.music;
+
 export const PALETTE = paletteJson;
 export type ColorName = keyof typeof paletteJson;
 
@@ -83,6 +104,7 @@ export function checkRoom(room: Room): string[] {
     if (row.length !== width) errors.push(`hàng ${y} dài ${row.length}, cần ${width}`);
     for (const ch of row) if (!room.legend[ch]) errors.push(`hàng ${y}: ký hiệu lạ "${ch}"`);
   });
+  if (room.music && !(room.music in MUSIC)) errors.push(`nhạc nền lạ "${room.music}"`);
   if (!FACINGS.includes(room.spawn.facing)) errors.push(`hướng xuất phát lạ "${room.spawn.facing}"`);
   if (solidAt(room.spawn.x, room.spawn.y) !== false) errors.push('điểm xuất phát nằm trong tường');
 

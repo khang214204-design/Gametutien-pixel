@@ -1,8 +1,9 @@
 import * as Phaser from 'phaser';
+import type { GameAudio } from '../audio/GameAudio.ts';
 import { enterFullscreen, isTouchDevice } from '../core/fullscreen.ts';
 import { VIEW_H, VIEW_W } from '../core/layout.ts';
 import { HERO, PROP_FRAMES, type PropName } from '../assets.ts';
-import { color, PLAYER, type ColorName } from '../data/index.ts';
+import { color, PLAYER, ROOMS, START_ROOM, type ColorName } from '../data/index.ts';
 import { makeTexture } from '../gfx/canvas.ts';
 import { heroTexture } from '../gfx/hero.ts';
 import { propTexture } from '../gfx/world.ts';
@@ -33,6 +34,9 @@ export class TitleScene extends Phaser.Scene {
 
   create(): void {
     const center = VIEW_W / 2;
+    const audio = this.registry.get('audio') as GameAudio;
+    // Tải nhạc ngay từ đây để vừa chạm là có tiếng.
+    void audio.playMusic(ROOMS[START_ROOM]!.music ?? null);
     if (!this.registry.get('debug')) this.buildScenery();
     new PixelText(this, center, 68, 'Tu Tiên Pixel', { font: 'title', color: 'sun_2', align: 'center' });
     if (this.registry.get('debug')) this.buildFontCheck();
@@ -61,6 +65,7 @@ export class TitleScene extends Phaser.Scene {
       window.removeEventListener('keydown', onKey);
       // Yêu cầu toàn màn hình phải nằm ngay trong lần chạm này.
       if (isTouchDevice()) void enterFullscreen();
+      audio.play('ui_button');
       this.scene.start('TestRoom');
     };
     const onKey = (e: KeyboardEvent) => {

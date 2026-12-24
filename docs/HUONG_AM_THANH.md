@@ -67,3 +67,20 @@ Mã nguồn tổng hợp: `tools/audio/generate.py` · Bộ file xuất: `assets
    - **Thử báo đòn Hắc Ngao trên nền nhạc boss** (kiểm tra `boss_warn` có đủ rõ để kịp phản xạ né không).
    - **Thử nối vòng (3s cuối)** ở `village` và `boss` (kiểm tra điểm lặp mượt không khựng).
 3. Chốt 3 điểm: (a) tông ngũ cung & nhịp của nhạc làng/boss đã hợp không khí Chương 1 chưa, (b) lực đánh và âm UI có bị quá sắc hay quá mềm trên loa điện thoại không, (c) có cần chỉnh lại sắc thái riêng nào trước khi lập **1.7 Danh sách âm thanh đầy đủ theo cảnh Chương 1**.
+
+---
+
+## 4. Đã ghép vào game
+
+Âm lượng và file của từng tiếng nằm ở `game/src/data/sounds.json`.
+
+| Tiếng | Phát khi |
+|---|---|
+| `swing_1..3` | ra đòn, theo thế 1, 2, 3 của combo |
+| `impact_1..3` | đòn trúng quái hoặc vật, theo cùng thế; `impact_3` cũng dùng khi Linh Chưởng trúng |
+| `dodge`, `qi_skill`, `hurt` | né, tung Linh Chưởng, bị cắn |
+| `boss_warn` phát nhanh 1,35 lần, nhỏ hơn | sói hoang báo đòn (dùng tạm; bản gốc để dành cho Hắc Ngao) |
+| `dialogue`, `ui_button` | hiện mỗi câu thoại; chạm nút bắt đầu, toàn màn hình, loa |
+| `village` | màn tiêu đề, bìa làng, phòng thử |
+
+Đã khai báo nhưng chưa có cảnh để dùng: `boss`, `boss_warn` (bản gốc), `breakthrough`, `pickup`.

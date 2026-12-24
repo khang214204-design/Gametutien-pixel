@@ -16,9 +16,10 @@ type State = 'free' | 'attack' | 'dodge' | 'cast' | 'hurt' | 'dead';
 type Timed = Exclude<Action, 'interact'>;
 
 export interface PlayerHooks {
-  onAttack(): void;
+  /** `combo` là thứ tự thế đánh trong chuỗi ba thế: 0, 1, 2. */
+  onAttack(combo: number): void;
   /** Đúng khoảnh khắc đòn chém gây sát thương. */
-  onStrike(): void;
+  onStrike(combo: number): void;
   onDodge(): void;
   onCast(): void;
   onNotEnoughQi(): void;
@@ -194,7 +195,7 @@ export class Player {
     }
     if (this.state === 'attack' && !this.struck && this.stateMs >= attack.hitAtMs) {
       this.struck = true;
-      this.hooks.onStrike();
+      this.hooks.onStrike(this.combo);
     }
     const total = {
       attack: attack.durationMs,
@@ -240,7 +241,7 @@ export class Player {
       this.combo = this.sinceAttackMs <= COMBO_WINDOW_MS ? (this.combo + 1) % COMBO.length : 0;
       this.sinceAttackMs = 0;
       this.enter('attack');
-      this.hooks.onAttack();
+      this.hooks.onAttack(this.combo);
     }
   }
 

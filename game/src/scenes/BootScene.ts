@@ -1,5 +1,6 @@
 import * as Phaser from 'phaser';
 import { FONT_FILES } from '../assets.ts';
+import { GameAudio } from '../audio/GameAudio.ts';
 import { VIEW_H, VIEW_W } from '../core/layout.ts';
 import { color } from '../data/index.ts';
 import { createEffectAnims, loadEffects } from '../gfx/effects.ts';
@@ -30,6 +31,9 @@ export class BootScene extends Phaser.Scene {
     loadHeroLayers(this.load);
     loadEffects(this.load);
     loadWorld(this.load);
+    const audio = new GameAudio(this.game);
+    audio.loadSfx();
+    this.registry.set('audio', audio);
   }
 
   create(): void {

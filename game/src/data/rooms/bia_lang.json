@@ -3,6 +3,7 @@
   "name": "Bìa làng",
   "tileSize": 32,
   "light": "sunset",
+  "music": "village",
   "terrain": true,
   "legend": {
     "#": {"tile": "forest", "solid": true},

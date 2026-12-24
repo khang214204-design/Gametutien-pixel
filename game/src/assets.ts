@@ -71,6 +71,14 @@ export function fxUrl(name: FxName): string {
   return url;
 }
 
+const soundUrls = import.meta.glob<string>('../../assets/audio/*.wav', { eager: true, query: '?url', import: 'default' });
+
+export function soundUrl(file: string): string {
+  const url = soundUrls[`../../assets/audio/${file}.wav`];
+  if (!url) throw new Error(`Thiếu âm thanh: ${file}`);
+  return url;
+}
+
 export function heroLayerUrl(file: string): string {
   const url = heroUrls[`../../assets/sprites/${file}`];
   if (!url) throw new Error(`Thiếu hình nhân vật: ${file}`);

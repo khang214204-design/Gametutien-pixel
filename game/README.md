@@ -28,6 +28,8 @@ Không mở thẳng `dist/index.html` bằng trình quản lý file, vì trình 
 | Linh Chưởng, tốn 20 linh lực | Chiêu | L |
 | Tương tác (bia đá, gương đồng) | Tương tác | E |
 
+Nút loa cạnh bản đồ nhỏ bật/tắt toàn bộ tiếng, game nhớ lựa chọn cho lần sau.
+
 Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va chạm.
 
 ## Cấu trúc
@@ -38,6 +40,7 @@ Thêm `?debug` vào địa chỉ để xem FPS, trạng thái nút và khung va 
 - `src/entities/`, `src/ui/`: nhân vật; chữ pixel và bong bóng thoại.
 - `src/data/rooms/bia_lang.json`: phòng mở đầu; `phong_thu.json` là phòng thử, mở bằng `?room=phong_thu`.
 - `src/data/enemies.json`: chỉ số quái.
+- `src/audio/GameAudio.ts`: phát tiếng và nhạc. `src/data/sounds.json`: tiếng nào dùng file nào, to nhỏ ra sao; nhạc của phòng là `"music"` trong JSON của phòng.
 - `src/gfx/world.ts`: mặt đất tự nối mép, cây, nhà từ `assets/world`.
 - `src/gfx/placeholders.ts`: hình tạm vẽ bằng code, thay dần bằng PNG của hoạ sĩ.
 - `src/gfx/effects.ts`: phát hiệu ứng trong `../assets/fx`. `src/gfx/light.ts`: nắng chiều, bóng đổ, quầng đèn (bật bằng `"light": "sunset"` trong JSON của phòng).

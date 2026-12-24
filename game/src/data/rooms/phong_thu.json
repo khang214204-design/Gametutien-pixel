@@ -3,6 +3,7 @@
   "name": "Phòng thử",
   "tileSize": 32,
   "light": "sunset",
+  "music": "village",
   "legend": {
     "#": { "tile": "wall", "solid": true },
     ".": { "tile": "grass", "solid": false },
