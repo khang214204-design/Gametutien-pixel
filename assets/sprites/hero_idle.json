@@ -1,0 +1,26 @@
+{
+  "frameWidth": 48,
+  "frameHeight": 48,
+  "frames": {
+    "down": 0,
+    "up": 1,
+    "right": 2,
+    "left": 3
+  },
+  "layers": [
+    "hero_body_idle.png",
+    "hero_outfit_idle.png",
+    "hero_hair_idle.png"
+  ],
+  "layerOrder": "body -> outfit -> hair (vẽ từ dưới lên)",
+  "composite": "hero_idle.png",
+  "pivot": {
+    "x": 24,
+    "y": 45
+  },
+  "origin": {
+    "x": 0.5,
+    "y": 0.9375
+  },
+  "note": "Đặt điểm chân tại (ôX*32+16, ôY*32+28). Phóng to số nguyên, pixelArt: true."
+}
