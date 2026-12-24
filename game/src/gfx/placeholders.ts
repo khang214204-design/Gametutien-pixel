@@ -118,6 +118,26 @@ function createObjects(textures: Textures): void {
   });
 }
 
+/** Tảng thịt còn xương. */
+const MEAT = [
+  '....######........',
+  '..##rrrrrr##......',
+  '.#rrpppprrrr#.....',
+  '#rrpwwpprrrrr#....',
+  '#rppppprrrrrrr#...',
+  '#rrpprrrrrrrrdd#..',
+  '#rrrrrrrrrrrddd###',
+  '.#rrrrrrrrrddd#bb#',
+  '.#drrrrrrdddd#bbb#',
+  '..##ddddddd##b##..',
+  '....#######.#bb#..',
+  '............#bb#..',
+  '.............##...',
+];
+const MEAT_COLORS: Record<string, ColorName> = {
+  '#': 'ink_1', r: 'crimson_2', p: 'crimson_3', w: 'skin_3', d: 'crimson_1', b: 'linen_2',
+};
+
 function createEffects(textures: Textures): void {
   makeTexture(textures, 'fx-dust', 10, 10, (pen) => {
     pen.ellipse(5, 5, 4, 4, 'earth_3').ellipse(4, 4, 2, 2, 'earth_4');
@@ -126,6 +146,18 @@ function createEffects(textures: Textures): void {
     pen.rect(1, 0, 11, 11, 'ink_1').rect(0, 1, 13, 9, 'ink_1').rect(5, 11, 3, 2, 'ink_1').rect(6, 13, 1, 1, 'ink_1');
     pen.rect(1, 1, 11, 9, 'sun_2').rect(6, 10, 1, 2, 'sun_2');
     for (const x of [3, 6, 9]) pen.rect(x, 5, 2, 2, 'ink_1');
+  });
+  // Dấu trên đầu người giao việc: "!" là có việc mới, "?" là đủ đồ để trả.
+  makeTexture(textures, 'ui-quest-available', 8, 18, (pen) => {
+    pen.rect(1, 0, 6, 12, 'ink_1').rect(1, 12, 6, 6, 'ink_1').rect(2, 1, 4, 7, 'sun_2').rect(3, 8, 2, 3, 'sun_1').rect(2, 13, 4, 4, 'sun_2');
+  });
+  makeTexture(textures, 'ui-quest-ready', 14, 18, (pen) => {
+    pen.rect(1, 0, 12, 9, 'ink_1').rect(0, 1, 14, 7, 'ink_1').rect(4, 6, 7, 12, 'ink_1');
+    pen.rect(2, 1, 10, 3, 'aura_3').rect(1, 2, 4, 4, 'aura_3').rect(9, 3, 4, 4, 'aura_3').rect(6, 6, 5, 2, 'aura_2').rect(5, 8, 4, 3, 'aura_2');
+    pen.rect(5, 4, 4, 2, 'ink_1').rect(5, 13, 4, 4, 'aura_3');
+  });
+  makeTexture(textures, 'item-thit_soi', MEAT[0]!.length, MEAT.length, (pen) => {
+    MEAT.forEach((row, y) => [...row].forEach((ch, x) => MEAT_COLORS[ch] && pen.dot(x, y, MEAT_COLORS[ch])));
   });
 }
 

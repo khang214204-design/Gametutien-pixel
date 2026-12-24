@@ -1,5 +1,5 @@
 import type * as Phaser from 'phaser';
-import type { EnemyData, Facing } from '../data/index.ts';
+import { ENEMIES, type EnemyData, type EnemyId, type Facing } from '../data/index.ts';
 import { enemyFrame, ENEMY_SHEET, type EnemyPose } from '../gfx/enemy.ts';
 import type { Vec } from '../input/InputState.ts';
 
@@ -28,7 +28,10 @@ export class Enemy {
   readonly feet: Phaser.GameObjects.Zone;
   readonly sprite: Phaser.GameObjects.Sprite;
   readonly body: Phaser.Physics.Arcade.Body;
+  readonly type: EnemyId;
   readonly data: EnemyData;
+  /** Đã dọn xong theo nhiệm vụ: nằm luôn, không xuất hiện lại. */
+  cleared = false;
   hp: number;
 
   private state: State = 'idle';
@@ -45,10 +48,11 @@ export class Enemy {
     scene: Phaser.Scene,
     footX: number,
     footY: number,
-    texture: string,
-    data: EnemyData,
+    type: EnemyId,
     hooks: EnemyHooks,
   ) {
+    const data = ENEMIES[type];
+    this.type = type;
     this.data = data;
     this.hooks = hooks;
     this.home = { x: footX, y: footY };
@@ -56,7 +60,7 @@ export class Enemy {
     this.feet = scene.add.zone(footX, footY, data.body.width, data.body.height);
     scene.physics.add.existing(this.feet);
     this.body = this.feet.body as Phaser.Physics.Arcade.Body;
-    this.sprite = scene.add.sprite(footX, footY, texture, 0);
+    this.sprite = scene.add.sprite(footX, footY, `enemy-${type}`, 0);
     this.sprite.setDisplayOrigin(ENEMY_SHEET.pivot.x, ENEMY_SHEET.pivot.y);
   }
 
@@ -142,8 +146,9 @@ export class Enemy {
     return false;
   }
 
-  /** Đưa về chỗ cũ, đầy máu. */
+  /** Đưa về chỗ cũ, đầy máu; con đã dọn xong thì thôi. */
   reset(): void {
+    if (this.cleared) return;
     this.hp = this.data.maxHp;
     this.pushMs = 0;
     this.body.reset(this.home.x, this.home.y);

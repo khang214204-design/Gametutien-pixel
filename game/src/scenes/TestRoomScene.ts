@@ -2,18 +2,23 @@ import * as Phaser from 'phaser';
 import { HERO_LOOKS } from '../assets.ts';
 import type { GameAudio } from '../audio/GameAudio.ts';
 import { TILE, view } from '../core/layout.ts';
+import type { QuestLog } from '../core/QuestLog.ts';
 import { onViewChanged } from '../core/viewEvents.ts';
 import {
   color,
-  ENEMIES,
+  ITEMS,
   OBJECT_TYPES,
   PLAYER,
+  QUESTS,
   ROOMS,
   START_ROOM,
   type ColorName,
+  type EnemyId,
   type Facing,
   type Interaction,
+  type ItemId,
   type ObjectType,
+  type QuestId,
   type Room,
   type SfxName,
 } from '../data/index.ts';
@@ -39,6 +44,15 @@ interface Prop {
   footY: number;
 }
 
+/** Đồ quái rơi ra, đi ngang qua là nhặt. */
+interface Drop {
+  item: ItemId;
+  image: Phaser.GameObjects.Image;
+  x: number;
+  y: number;
+  ageMs: number;
+}
+
 interface Orb {
   image: Phaser.GameObjects.Sprite;
   x: number;
@@ -51,6 +65,9 @@ interface Orb {
 const CHEST = 18;
 const INTERACT_RANGE = 46;
 const FX_DEPTH = 8000;
+const PICKUP_RANGE = 28;
+/** Đồ nảy lên rồi rơi xuống xong mới nhặt được, để kịp nhìn thấy. */
+const DROP_MS = 450;
 /** Dừng hình rất ngắn khi đòn trúng quái (docs/SO_TAY_THAM_KHAO.md). */
 const HIT_STOP_MS = 50;
 /** Vật cao hơn mức này sẽ mờ đi khi nhân vật đứng khuất phía sau. */
@@ -88,11 +105,14 @@ export class TestRoomScene extends Phaser.Scene {
   private props: Prop[] = [];
   private orbs: Orb[] = [];
   private enemies: Enemy[] = [];
+  private drops: Drop[] = [];
+  private quests!: QuestLog;
   private freezeMs = 0;
   private bubble!: SpeechBubble;
   private prompt!: Phaser.GameObjects.Image;
   private near: Prop | null = null;
-  private talk: { prop: Prop; line: number } | null = null;
+  private questMark!: Phaser.GameObjects.Image;
+  private talk: { prop: Prop; lines: string[]; line: number } | null = null;
   private ghostMs = 0;
   private dustMs = 0;
 
@@ -103,6 +123,7 @@ export class TestRoomScene extends Phaser.Scene {
   create(): void {
     this.controls = this.registry.get('controls') as Controls;
     this.audio = this.registry.get('audio') as GameAudio;
+    this.quests = this.registry.get('quests') as QuestLog;
     this.controls.state.clear();
     this.controls.pointers.enabled = true;
     this.room = ROOMS[this.registry.get('room') as string] ?? ROOMS[START_ROOM]!;
@@ -110,6 +131,7 @@ export class TestRoomScene extends Phaser.Scene {
     this.props = [];
     this.orbs = [];
     this.enemies = [];
+    this.drops = [];
     this.freezeMs = 0;
     this.near = null;
     this.talk = null;
@@ -138,6 +160,7 @@ export class TestRoomScene extends Phaser.Scene {
     for (const spot of this.room.enemies ?? []) this.buildEnemy(spot, solids);
 
     this.prompt = this.add.image(0, 0, 'ui-prompt').setDepth(FX_DEPTH + 10).setVisible(false);
+    this.questMark = this.add.image(0, 0, 'ui-quest-available').setDepth(FX_DEPTH + 9).setVisible(false);
     this.bubble = new SpeechBubble(this);
 
     this.player.syncSprite();
@@ -166,6 +189,7 @@ export class TestRoomScene extends Phaser.Scene {
     for (const enemy of this.enemies) enemy.update(dt, target, this.player.alive);
     this.updateTrails(dt);
     this.updateOrbs(dt);
+    this.updateDrops(dt);
     this.updateInteraction(time);
     this.updateProps(time);
   }
@@ -246,8 +270,7 @@ export class TestRoomScene extends Phaser.Scene {
 
   private buildEnemy(spot: { type: string; x: number; y: number }, solids: Phaser.Physics.Arcade.StaticGroup): void {
     const foot = footOf(spot.x, spot.y);
-    const data = ENEMIES[spot.type as keyof typeof ENEMIES];
-    const enemy = new Enemy(this, foot.x, foot.y, `enemy-${spot.type}`, data, {
+    const enemy = new Enemy(this, foot.x, foot.y, spot.type as EnemyId, {
       onWarn: () => this.audio.play('wolf_warn'),
       onBite: (from, dir) => this.bitePlayer(from, dir),
     });
@@ -322,7 +345,9 @@ export class TestRoomScene extends Phaser.Scene {
     this.cameras.main.shake(90, 0.004);
     this.freezeMs = HIT_STOP_MS;
     this.physics.pause();
-    if (defeated) this.puff(enemy.footX, enemy.footY, 5);
+    if (!defeated) return;
+    this.puff(enemy.footX, enemy.footY, 5);
+    this.dropFor(enemy);
   }
 
   /** Cú lao của quái; trả về true khi đã chạm người chơi. */
@@ -375,9 +400,13 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private showDamage(x: number, footY: number, damage: number, tone: ColorName): void {
-    const label = new PixelText(this, x, footY - 42, String(damage), { font: 'body', color: tone, align: 'center' });
+    this.floatText(x, footY - 42, String(damage), tone, 500);
+  }
+
+  private floatText(x: number, y: number, text: string, tone: ColorName, duration: number): void {
+    const label = new PixelText(this, x, y, text, { font: 'body', color: tone, align: 'center' });
     label.setDepth(FX_DEPTH + 1);
-    this.tweens.add({ targets: label, y: footY - 62, duration: 500, ease: 'Cubic.easeOut', onComplete: () => label.destroy() });
+    this.tweens.add({ targets: label, y: y - 20, duration, ease: 'Cubic.easeOut', onComplete: () => label.destroy() });
   }
 
   private cast(): void {
@@ -443,6 +472,82 @@ export class TestRoomScene extends Phaser.Scene {
     }
   }
 
+  // --- Nhiệm vụ ---
+
+  /** Quái thuộc nhiệm vụ đang làm thì rơi một món và không xuất hiện lại. */
+  private dropFor(enemy: Enemy): void {
+    const { current } = this.quests;
+    if (current?.state !== 'active' || current.quest.collect.dropFrom !== enemy.type) return;
+    const { item, count } = current.quest.collect;
+    const lying = this.drops.filter((drop) => drop.item === item).length;
+    if (this.quests.count(item) + lying >= count) return;
+    enemy.cleared = true;
+    const { footX: x, footY: y } = enemy;
+    const image = this.add.image(x, y - 6, ITEMS[item].texture).setDepth(y);
+    this.tweens.add({ targets: image, y: y - 26, duration: DROP_MS / 2, yoyo: true, ease: 'Quad.easeOut' });
+    this.drops.push({ item, image, x, y, ageMs: 0 });
+  }
+
+  private updateDrops(dt: number): void {
+    const { player } = this;
+    this.drops = this.drops.filter((drop) => {
+      drop.ageMs += dt;
+      if (drop.ageMs < DROP_MS) return true;
+      if (!player.alive || Math.hypot(player.footX - drop.x, player.footY - drop.y) > PICKUP_RANGE) return true;
+      this.quests.addItem(drop.item);
+      this.audio.play('pickup');
+      this.floatText(drop.x, drop.y - 20, `+1 ${ITEMS[drop.item].name}`, 'sun_2', 900);
+      drop.image.destroy();
+      const { tracker } = this.quests;
+      if (tracker?.ready) this.events.emit('banner', tracker.title, `Đã đủ. ${tracker.goal}`);
+      return false;
+    });
+  }
+
+  /** Các chỗ cần tới, để chấm trên bản đồ nhỏ. */
+  private questTargets(): { x: number; y: number }[] {
+    const { current } = this.quests;
+    if (current?.state === 'active') {
+      const { dropFrom } = current.quest.collect;
+      const prey = this.enemies.filter((enemy) => enemy.alive && enemy.type === dropFrom);
+      return [...prey.map((enemy) => ({ x: enemy.footX, y: enemy.footY })), ...this.drops];
+    }
+    const giver = this.questGiver();
+    return giver ? [{ x: giver.prop.homeX, y: giver.prop.footY }] : [];
+  }
+
+  /** Người đang có việc để nhận hoặc để trả. */
+  private questGiver(): { prop: Prop; state: 'available' | 'ready' } | null {
+    for (const prop of this.props) {
+      if (prop.interact?.action !== 'quest') continue;
+      const state = this.quests.state(prop.interact.quest);
+      if (state === 'available' || state === 'ready') return { prop, state };
+    }
+    return null;
+  }
+
+  private updateQuestMark(time: number): void {
+    const giver = this.questGiver();
+    const show = giver !== null && giver.prop !== this.near;
+    this.questMark.setVisible(show);
+    if (!show) return;
+    const { homeX, footY } = giver.prop;
+    this.questMark.setTexture(`ui-quest-${giver.state}`).setPosition(homeX, footY - NPC_HEIGHT - 12 + (Math.floor(time / 350) % 2) * 2);
+  }
+
+  /** Nghe hết lời của người giao việc thì nhận hoặc trả nhiệm vụ. */
+  private finishQuestTalk(id: QuestId): void {
+    const { name, reward } = QUESTS[id];
+    if (this.quests.accept(id)) {
+      this.audio.play('ui_button');
+      this.events.emit('banner', 'Nhiệm vụ mới', name);
+    } else if (this.quests.turnIn(id)) {
+      this.audio.play('pickup');
+      playEffect(this, 'qi_burst', this.player.footX, this.player.footY - CHEST, FX_DEPTH);
+      this.events.emit('banner', 'Hoàn thành', `+${reward.linhThach} linh thạch · +${reward.linhKhi} linh khí`);
+    }
+  }
+
   // --- Tương tác ---
 
   /** Nhân vật phụ cử động; cây và nhà mờ đi khi che mất người chơi. */
@@ -472,6 +577,7 @@ export class TestRoomScene extends Phaser.Scene {
       }
     }
     if (this.talk && this.talk.prop !== this.near) this.endTalk();
+    this.updateQuestMark(time);
 
     const prop = this.near;
     this.prompt.setVisible(prop !== null && !this.bubble.visible);
@@ -483,8 +589,10 @@ export class TestRoomScene extends Phaser.Scene {
 
   private interact(prop: Prop, interaction: Interaction, top: number): void {
     const line = this.talk ? this.talk.line + 1 : 0;
-    if (line >= interaction.lines.length) {
+    const lines = this.talk?.lines ?? this.linesOf(interaction);
+    if (line >= lines.length) {
       this.endTalk();
+      if (interaction.action === 'quest') this.finishQuestTalk(interaction.quest);
       return;
     }
     if (line === 0 && interaction.action === 'change_look') {
@@ -493,8 +601,20 @@ export class TestRoomScene extends Phaser.Scene {
       playEffect(this, 'qi_burst', this.player.footX, this.player.footY - CHEST, FX_DEPTH);
     }
     this.audio.play('dialogue');
-    this.talk = { prop, line };
-    this.bubble.show(prop.homeX, top - 2, interaction.lines[line]!);
+    this.events.emit('talk');
+    this.talk = { prop, lines, line };
+    this.bubble.show(prop.homeX, top - 2, lines[line]!);
+  }
+
+  private linesOf(interaction: Interaction): string[] {
+    if (interaction.action !== 'quest') {
+      const { after, lines } = interaction;
+      return after && this.quests.state(after.quest) === 'done' ? after.lines : lines;
+    }
+    const state = this.quests.state(interaction.quest);
+    const lines = QUESTS[interaction.quest].lines[state];
+    const hint = { available: 'nhận việc', ready: 'giao đồ', active: '', done: '' }[state];
+    return hint ? lines.map((line, i) => (i === lines.length - 1 ? `${line}\n[Tương tác: ${hint}]` : line)) : lines;
   }
 
   private endTalk(): void {
@@ -503,7 +623,7 @@ export class TestRoomScene extends Phaser.Scene {
   }
 
   private hudSource(): HudSource {
-    const { player, room } = this;
+    const { player, quests, room } = this;
     return {
       room,
       name: PLAYER.name,
@@ -518,6 +638,10 @@ export class TestRoomScene extends Phaser.Scene {
         tileX: player.footX / TILE,
         tileY: player.footY / TILE,
         canInteract: this.near !== null,
+        linhThach: quests.linhThach,
+        linhKhi: quests.linhKhi,
+        tracker: quests.tracker,
+        targets: this.questTargets().map(({ x, y }) => ({ x: x / TILE, y: y / TILE })),
       }),
       cooldown: (action) => player.cooldownRatio(action),
     };

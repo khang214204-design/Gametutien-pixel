@@ -10,7 +10,9 @@ import walkUrl from '../../assets/sprites/kiem_khach_walk.png?url';
 import actionsUrl from '../../assets/sprites/kiem_khach_actions.png?url';
 import wolfUrl from '../../assets/sprites/soi_hoang.png?url';
 import herbalistUrl from '../../assets/sprites/tieu_van.png?url';
+import hunterUrl from '../../assets/sprites/moc_sinh.png?url';
 import iconsUrl from '../../assets/ui/action_icons.png?url';
+import itemIconsUrl from '../../assets/ui/item_icons.png?url';
 import propsManifest from '../../assets/world/props.json' with { type: 'json' };
 import propsUrl from '../../assets/world/props.png?url';
 import terrainManifest from '../../assets/world/terrain.json' with { type: 'json' };
@@ -43,8 +45,10 @@ export const PROPS_URL = propsUrl;
 export type PropName = keyof typeof propsManifest.frames;
 export const PROP_FRAMES = propsManifest.frames;
 export const ENEMY_URLS: Record<string, string> = { soi_hoang: wolfUrl };
-export const NPC_URL = herbalistUrl;
+export const NPC_URLS: Record<string, string> = { tieu_van: herbalistUrl, moc_sinh: hunterUrl };
 export const ACTION_ICONS_URL = iconsUrl;
+/** Linh thạch, linh khí. */
+export const ITEM_ICONS_URL = itemIconsUrl;
 
 export type HeroLook = LayeredLook | 'kiem_khach';
 export const HERO_LOOKS: readonly HeroLook[] = [...LAYERED_LOOKS, 'kiem_khach'];
