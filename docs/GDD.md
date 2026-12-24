@@ -230,6 +230,232 @@ Khác với Đồng Cỏ Vong Hồn thiên về combat, Mỏ Linh Thạch Hoang 
 
 **Nhiệm vụ phụ lặp lại:** sau khi hoàn thành chuỗi chính, hầm mỏ mở cửa tự do để người chơi quay lại khai thác linh thạch bất cứ lúc nào — vẫn giữ cơ chế rung chấn/giới hạn thời gian như một dạng mini-game rủi ro-phần thưởng lặp lại, khác hẳn kiểu "bảng treo thưởng diệt quái" của Đồng Cỏ Vong Hồn để hai khu vực không bị trùng lặp cảm giác chơi.
 
+## 16. Mở khóa bản đồ kế tiếp: Vùng cao cấp & đột phá Trúc Cơ
+
+**Điều kiện chuyển map.** Sau khi khai thác đủ các khu vực vệ tinh của Vùng Thương Nguyên (Mục 10–15) và đạt kịch trần Luyện Khí tầng 10–12 tại đây, nhân vật chính hội đủ điều kiện để thử đột phá lên **Trúc Cơ** — cảnh giới tiếp theo trong khung chuẩn đã nêu ở Mục 3. Về mặt cốt truyện, nên gắn mốc đột phá này với một sự kiện cụ thể thay vì để người chơi tự bấm nút "lên cấp": ví dụ ngay sau khi hoàn thành nhiệm vụ "Lời Mời Từ Xa" (Mục 11), môn phái hệ Thủy tầm trung mời nhân vật chính tham gia một buổi "thí luyện đột phá" được tổ chức định kỳ tại Thương Nguyên Thành — vừa là cột mốc sức mạnh, vừa chính thức mở ra lựa chọn gia nhập một thế lực lớn hơn 4 tông môn khởi điểm.
+
+**Định vị vùng bản đồ mới.** Vùng tiếp theo — tạm gọi **"Vùng [tên để ngỏ, đặt sau]"** — là nơi đặt các tông môn cao cấp thực sự (khác hẳn các thế lực "tầm trung" ở Thương Nguyên Thành), phù hợp dải cảnh giới từ Trúc Cơ đến Kim Đan sơ kỳ. Về quy mô, vùng này nên lớn và đa dạng địa hình hơn Vùng Thương Nguyên, phản ánh đúng việc nhân vật chính giờ có thể di chuyển xa hơn (đối chiếu Mục 5: di chuyển đổi từ đi bộ sang bay phi kiếm nhẹ từ Trúc Cơ trở lên, dù ở mức sơ kỳ nên vẫn giới hạn quãng đường bay để không phá nhịp khám phá bộ).
+
+**Các mạch truyện được mang sang từ map trước, chưa giải quyết:**
+- Phần tàn quyển "Thập Nhị Chu Thiên" bị xé mất (Mục 8) và manh mối về thế lực từng truy sát nhóm tán tu ở Phế Tích Tán Tu (Mục 13) — vùng mới là nơi hợp lý để lần đầu chạm tới manh mối cụ thể hơn, nhưng chưa cần giải quyết trọn vẹn ngay, tiếp tục nguyên tắc "để dành" đã áp dụng xuyên suốt.
+- Mối quan hệ với môn phái hệ Thủy (nếu người chơi chọn gia nhập) hoặc với một trong 4 tông môn khởi điểm (nếu người chơi trung thành từ đầu) — vùng mới nên có một khu vực/nhiệm vụ riêng phản ánh lựa chọn phe phái này, để quyết định sớm của người chơi có hệ quả rõ ràng thay vì chỉ mang tính thẩm mỹ.
+
+**Định hướng thiết kế cho các lượt phát triển sau:** tương tự cách Vùng Thương Nguyên được chia thành 1 hub + 4 khu vực vệ tinh (Mục 10), vùng Trúc Cơ tiếp theo cũng nên theo cấu trúc hub-vệ tinh, nhưng với ít nhất một khu vực đóng vai trò "bí cảnh" đúng nghĩa (không gian biệt lập, có giới hạn thời gian/số lượt vào, phần thưởng một lần) để tạo khác biệt rõ rệt với nhịp farm thông thường của map trước — chi tiết cụ thể (tên vùng, tên hub, danh sách khu vực vệ tinh) nên được phát triển ở lượt làm việc kế tiếp khi cần đến.
+
+## 17. Thiết kế hệ quả lựa chọn phe phái
+
+Tiếp nối gợi ý ở Mục 16 (lựa chọn gia nhập môn phái hệ Thủy tầm trung từ Bến Sông Lam, hoặc trung thành với một trong 4 tông môn khởi điểm ở Mục 5), hệ quả của lựa chọn này nên được thiết kế theo nguyên tắc đã đặt ra ở Mục 11: **mở rộng lựa chọn lối chơi, không ép buộc đổi hướng xây dựng nhân vật**. Dưới đây là khung hệ quả cụ thể, áp dụng từ thời điểm bước sang vùng bản đồ cao cấp (Mục 16) trở đi.
+
+**Hệ quả về nội dung có thể tiếp cận:**
+- **Nếu gia nhập môn phái hệ Thủy:** mở khóa một khu vực vệ tinh độc quyền ở vùng bản đồ mới gắn với địa hình nước (ví dụ một hồ ngầm hoặc hải vực nhỏ), kèm một nhánh nhiệm vụ tông môn khai thác sâu hơn cơ chế tương khắc ngũ hành hệ Thủy đã giới thiệu ở Mục 11. Đồng thời, NPC của 4 tông môn khởi điểm sẽ phản ứng lạnh nhạt hơn một chút (không thù địch, chỉ bớt ưu ái) khi tương tác, phản ánh việc nhân vật chính đã chọn thế lực khác.
+- **Nếu trung thành với một trong 4 tông môn khởi điểm:** mở khóa nhánh nhiệm vụ nội bộ nâng cao của tông môn đó (ví dụ cơ hội thăng chức nội môn đệ tử theo mô hình phân cấp đã nêu ở Mục 5), và môn phái hệ Thủy sẽ không còn chủ động mời gọi nữa sau một mốc thời gian nhất định — nhưng vẫn giữ quan hệ trung lập, có thể hợp tác trong các nhiệm vụ liên minh tạm thời nếu cốt truyện yêu cầu.
+
+**Hệ quả về gameplay (không phá cân bằng chỉ số):** thay vì ban thưởng chỉ số mạnh hơn cho một lựa chọn, nên thiết kế khác biệt về **công cụ/tiện ích**: ví dụ phe hệ Thủy cung cấp một kỹ năng di chuyển/thăm dò dưới nước tiện lợi (hữu ích ở các khu vực sông/hồ về sau), trong khi 4 tông môn khởi điểm mỗi nơi cung cấp một tiện ích đặc trưng riêng theo hệ phái của mình (đối chiếu các hệ phái chiến đấu khác biệt đã nêu ở Mục 3: Kiếm tu/Ma tu/Thể tu/Yêu tu). Cách này giữ đúng nguyên tắc "không có lựa chọn vượt trội tuyệt đối", chỉ có lựa chọn phù hợp phong cách chơi khác nhau.
+
+**Hệ quả về cốt truyện dài hơi:** việc chọn phe không nên khóa cứng hoàn toàn các mạch truyện lớn (như manh mối thế lực truy sát nhóm tán tu ở Mục 13) — những mạch này vẫn nên mở cho mọi lựa chọn, chỉ khác ở **cách tiếp cận**: ví dụ nếu theo phe hệ Thủy, manh mối có thể đến qua một tuyến điều tra dựa vào mạng lưới thương nhân/ngư dân; nếu trung thành tông môn gốc, manh mối đến qua tư liệu nội bộ tông môn. Giữ cho hai hướng đều dẫn tới cùng một đích cốt truyện chính, chỉ khác trải nghiệm trên đường đi — tránh tạo cảm giác người chơi "bỏ lỡ" nội dung chỉ vì chọn phe khác.
+
+**Khả năng đổi phe về sau (tùy chọn mở, cân nhắc thêm khi cần):** có thể để ngỏ một nhiệm vụ đặc biệt ở giai đoạn cảnh giới cao hơn cho phép chuyển phe một lần duy nhất (ví dụ sau khi lên Kim Đan), nhưng không nên làm dễ dàng — nên đi kèm một cái giá cụ thể (mất một phần danh vọng tích lũy, hoặc một nhiệm vụ "chuộc lỗi" khó) để lựa chọn ban đầu vẫn có trọng lượng thật sự.
+
+## 18. Thiết kế hệ thống (System): giao diện thuộc tính & nhiệm vụ
+
+Hệ thống (system) đã được giới thiệu trong cốt truyện mở đầu (Mục 2/8) như một "quà tặng" đi kèm việc xuyên không — không phải một nhân vật AI biết nói, mà là một lớp giao diện/trợ lý thầm lặng hiển thị thông tin, phù hợp phong cách pixel tối giản và lối chiến đấu đánh tay đã xác định ở Mục 9.
+
+**Bảng thuộc tính (Status Panel):** mở bằng một phím tắt riêng, hiển thị dạng pixel-art gọn gàng, chia 3 nhóm thông tin chính:
+- **Nhóm sinh tồn:** HP (sinh lực), linh lực (dùng cho chiêu thức, hồi theo cơ chế chu thiên nêu ở Mục 8), và một chỉ số thể lực nhẹ nếu game có cơ chế né/lướt tiêu hao thể lực trong combat đánh tay.
+- **Nhóm tu vi:** cảnh giới hiện tại (ví dụ "Luyện Khí — Tầng 7") kèm thanh tiến độ tới tầng kế tiếp, và nếu đã rẽ nhánh tàn quyển (Mục 8) thì hiển thị thêm nhãn phụ nhỏ (ví dụ một biểu tượng "12 kinh mạch" khác màu) để người chơi luôn biết mình đang đi lối tu nào mà không cần mở menu phụ.
+- **Nhóm chiến đấu:** lực công/thủ cơ bản, thuộc tính linh căn ngũ hành (đối chiếu Mục 3), và danh sách pháp bảo/kỹ năng đang trang bị — nên giới hạn số dòng hiển thị để không rối mắt trên màn hình pixel nhỏ, có thể thu gọn thành icon kèm số khi không mở rộng bảng.
+
+**Hiển thị nhiệm vụ (Quest Log & thông báo):**
+- **Nhật ký nhiệm vụ:** một danh sách gọn, chia theo "Nhiệm vụ chính" (in đậm, có mũi tên dẫn đường trên bản đồ) và "Nhiệm vụ phụ/lặp lại" (ví dụ bảng treo thưởng ở Thương Nguyên Thành — Mục 10, 14) — tránh dồn tất cả vào một danh sách phẳng khiến người chơi khó ưu tiên.
+- **Thông báo nổi (pop-up ngắn):** khi nhận nhiệm vụ mới, hoàn thành mục tiêu phụ, hoặc hệ thống "phát hiện" một manh mối môi trường (như cơ chế phân tích bia đá ở Phế Tích Tán Tu, Mục 13) — nên dùng khung chữ ngắn gọn, biến mất sau vài giây, không chặn tầm nhìn combat.
+- **Chỉ dấu trên bản đồ:** điểm nhiệm vụ chính hiện icon rõ ràng trên bản đồ thu nhỏ, nhưng nhiệm vụ khám phá kiểu "Dấu Tích Mộ Phần" (Mục 13) chỉ nên gợi ý mơ hồ (một vùng tô sáng nhẹ thay vì icon chính xác), giữ cảm giác tự khám phá thay vì dẫn đường máy móc.
+
+**Vai trò tường thuật của hệ thống:** vì cốt truyện đã xác lập hệ thống "thức tỉnh" cùng lúc nhân vật chính xuyên không (Mục 2), nên để hệ thống thỉnh thoảng đưa ra vài dòng nhận xét ngắn mang tính gợi mở thay vì chỉ liệt kê số liệu khô khan — ví dụ khi tới gần Phế Tích Tán Tu lần đầu, hệ thống có thể hiện một dòng cảnh báo nhẹ kiểu "phát hiện nồng độ oán khí bất thường" thay vì chỉ hiện tên khu vực, giúp hệ thống có chút "cá tính" công cụ mà không trở thành một nhân vật thoại riêng biệt, tránh lấn át vai trò của các NPC chính trong cốt truyện.
+
+## 19. Thiết kế nhân vật chính & các NPC trọng yếu
+
+**Nhân vật chính:** vì game dùng lối chiến đấu đánh tay (Mục 9) và nhiều lộ trình tu luyện song song (chính đạo chuẩn, tàn quyển Thập Nhị Chu Thiên, các hệ phái khác biệt về công thức chiến đấu — Mục 3), nhân vật chính nên được thiết kế dạng **một lớp nhân vật duy nhất với cây kỹ năng rẽ nhánh**, thay vì chia nhiều class cố định ngay từ đầu — phù hợp mô-típ "phế vật nghịch tập/xuyên không" đã chọn (Mục 2), nơi người chơi tự định hình lối đánh qua lựa chọn công pháp/pháp bảo dọc hành trình, thay vì chọn class một lần duy nhất lúc tạo nhân vật. Về ngoại hình pixel, ký ức "chủ cũ" là một đứa trẻ mồ côi sống bằng nghề săn thú (Mục 2) gợi ý tạo hình ban đầu giản dị, trang phục thợ săn cũ kỹ, chỉ dần đổi sang y phục tu sĩ khi tiến sâu vào cốt truyện — tạo cảm giác trưởng thành trực quan qua trang bị mà không cần lời thoại giải thích.
+
+**NPC hàng xóm lớn tuổi (dẫn chuyện tại làng, Mục 7):** tạm gọi **Bá Lâm** — một thợ săn già đã giải nghệ, người từng cưu mang "chủ cũ" từ nhỏ. Vai trò chính: nhân vật dẫn dắt nhiệm vụ "Xác minh thân phận" và là người đầu tiên nhận ra nhân vật chính "khác lạ" sau khi xuyên không, nhưng chọn im lặng quan sát thay vì chất vấn ngay — tạo một lớp căng thẳng nhẹ, nhân văn, có thể khai thác thêm ở các chương sau (ví dụ Bá Lâm dần hé lộ ông biết nhiều hơn vẻ ngoài thể hiện).
+
+**NPC bạn thời thơ ấu (tuyến đồng hành, Mục 7):** tạm gọi **Tiểu Yến** — lớn lên cùng "chủ cũ" từ nhỏ, tính cách thẳng thắn, hay lo lắng thái quá cho nhân vật chính. Vai trò: tuyến quan hệ tình cảm/đồng hành nhẹ nhàng xuyên suốt giai đoạn đầu game, có thể xuất hiện lại ở Thương Nguyên Thành (Mục 10) với một nghề nghiệp mới (ví dụ phụ việc ở chợ đấu giá) để duy trì liên kết cảm xúc với ngôi làng cũ dù người chơi đã đi xa.
+
+**NPC chủ nợ/thu mua lông thú (Mục 7):** tạm gọi **Lão Khoái** — thương nhân nhỏ trong làng, tính toán nhưng không ác ý, là người đưa ra nhánh nhiệm vụ trả nợ bằng săn thú. Vai trò phụ: giới thiệu cơ chế giao dịch/vật phẩm cơ bản, có thể xuất hiện gián tiếp về sau qua một người thân/đối tác ở Thương Nguyên Thành để nối liền hệ thống kinh tế giữa hai vùng bản đồ.
+
+**NPC đệ tử môn phái hệ Thủy (Mục 11, "Lời Mời Từ Xa"):** tạm gọi **Thủy Lan** — đệ tử trẻ nhưng đã có vị trí nhất định trong môn phái, tính cách điềm đạm, đối lập phong cách nồng nhiệt của Tiểu Yến để tạo tương phản rõ giữa "người bạn cũ" và "cơ hội mới". Vai trò: đầu mối chính cho toàn bộ nhánh cốt truyện gia nhập phe hệ Thủy (Mục 17), có thể trở thành đồng đội chiến đấu tạm thời trong vài nhiệm vụ then chốt nếu người chơi chọn theo phe này.
+
+**Nguyên tắc thiết kế chung cho NPC trọng yếu:** mỗi NPC nên gắn với đúng một vai trò chức năng rõ ràng (dẫn chuyện/đồng hành/kinh tế/tuyến phe phái) thay vì cố nhồi nhiều lớp tính cách cùng lúc, giữ nhịp phát triển nhân vật gọn nhẹ phù hợp quy mô một game pixel indie — các chi tiết sâu hơn (bối cảnh sâu, bi kịch riêng...) có thể bổ sung dần ở các lượt phát triển sau khi cần mở rộng chiều sâu cho một nhân vật cụ thể.
+
+## 20. Cây kỹ năng rẽ nhánh của nhân vật chính
+
+Tiếp nối định hướng "một lớp nhân vật duy nhất, tự định hình lối đánh qua lựa chọn dọc hành trình" đã nêu ở Mục 19, cây kỹ năng nên chia thành **4 nhánh có thể phối hợp lẫn nhau** (không loại trừ nhau như chọn class cố định), cộng với một lõi kỹ năng nền tảng ai cũng có.
+
+**Lõi kỹ năng nền tảng (học tự động theo cảnh giới):** vài đòn đánh/né cơ bản của lối chiến đấu đánh tay (Mục 9), cộng kỹ năng thổ nạp luyện khí học được từ quyển sách đầu game (Mục 2) — đây là phần không cần người chơi chọn, đảm bảo ai cũng chơi được dù chưa đầu tư điểm kỹ năng.
+
+**Nhánh 1 — Thể Phách (cận chiến thuần, máu trâu):** thiên về lực đánh trực tiếp và khả năng chịu đòn, phù hợp người chơi thích lối đánh tay dứt khoát. Các kỹ năng tiêu biểu: đòn chém mạnh tiêu hao thể lực thay vì linh lực, khả năng phản đòn ngắn sau khi đỡ chuẩn, và một kỹ năng bị động tăng kháng sát thương khi máu xuống thấp — tương ứng tinh thần "Thể tu phản sát thương" đã nêu trong các hệ phái khác biệt ở Mục 3.
+
+**Nhánh 2 — Linh Khí (tầm xa/diện rộng, tiêu hao linh lực):** thiên về chiêu thức dùng linh lực, phù hợp lối chơi giữ khoảng cách. Các kỹ năng tiêu biểu: một chiêu phóng linh khí tầm ngắn gây sát thương diện hẹp (hữu ích khi gặp quái bầy như Sói Hoang Vong Linh, Mục 14), và một kỹ năng hồi linh lực nhanh hơn khi đứng yên — tận dụng trực tiếp cơ chế "hồi khí tự động theo chu thiên" nếu nhân vật chính đã rẽ nhánh tàn quyển (Mục 8).
+
+**Nhánh 3 — Thập Nhị Chu Thiên (chỉ mở nếu đã học tàn quyển, Mục 8):** nhánh đặc thù, không phải ai cũng tiếp cận được vì cần hoàn thành chuỗi sự kiện rẽ nhánh ở Mục 8. Kỹ năng tiêu biểu: tăng thêm hiệu quả kháng áp chế cảnh giới khi đối đầu kẻ địch cao cấp hơn, và một kỹ năng "dồn khí tức thời" tiêu hao gần hết linh lực để tung một đòn mạnh vượt trội tạm thời — cơ chế rủi ro-phần thưởng phản ánh đúng bản chất "mạnh nhưng chưa ổn định" của lối tu thất truyền này.
+
+**Nhánh 4 — Theo phe phái/tông môn (mở khóa khi gia nhập, Mục 5 & Mục 17):** nội dung cụ thể phụ thuộc thế lực người chơi chọn — ví dụ nếu gia nhập phe hệ Thủy qua Thủy Lan (Mục 19), nhánh này cho một kỹ năng thăm dò/di chuyển dưới nước tiện lợi; nếu trung thành một trong 4 tông môn khởi điểm, mỗi tông môn cho một kỹ năng đặc trưng theo hệ phái chiến đấu riêng (Kiếm tu/Ma tu/Yêu tu) đã nêu ở Mục 3. Đây là nhánh duy nhất gắn trực tiếp với lựa chọn phe phái, phản ánh đúng nguyên tắc "khác biệt công cụ, không khác biệt sức mạnh tuyệt đối" đã đặt ra ở Mục 17.
+
+**Cơ chế phân bổ điểm kỹ năng:** điểm kỹ năng nhận được khi đột phá tiểu tầng cảnh giới (Mục 3) và khi hoàn thành một số nhiệm vụ chính quan trọng (ví dụ các cột mốc ở Mục 7–9), không nhận tự động theo thời gian để tránh cảm giác "cày vô nghĩa". Người chơi có thể phân bổ tự do giữa 4 nhánh (trừ Nhánh 3 cần điều kiện mở khóa riêng), và nên có một cơ chế **"tẩy điểm" trả phí nhẹ** (dùng linh thạch, liên kết hệ thống tiền tệ ở Mục 4) để sửa sai mà không làm mất giá trị của việc đầu tư điểm ban đầu.
+
+## 21. Danh sách kỹ năng cụ thể theo từng nhánh
+
+Tiếp nối khung 4 nhánh ở Mục 20, dưới đây là đề xuất tên chiêu và hiệu ứng cụ thể cho từng nhánh — vẫn ở dạng placeholder để tinh chỉnh khi cân bằng combat thực tế, nhưng đủ chi tiết để lên hình ảnh/animation pixel.
+
+**Lõi nền tảng:**
+- **Nhất Đao Trảm** — đòn chém cơ bản, không tiêu hao tài nguyên, dùng làm đòn đánh thường xuyên nhất.
+- **Khinh Thân Bộ** — bước né/lướt ngắn, tiêu hao thể lực nhẹ, là kỹ năng né đòn chính trong lối chiến đấu đánh tay.
+- **Thổ Nạp Điều Tức** — đứng yên hồi linh lực nhanh hơn bình thường, hiệu ứng tăng dần nếu rẽ nhánh tàn quyển (liên kết Mục 8).
+
+**Nhánh Thể Phách:**
+- **Cuồng Lực Nhất Kích** — đòn chém mạnh tiêu hao thể lực thay vì linh lực, sát thương cao nhưng có độ trễ ra đòn, phù hợp khai thác khoảnh khắc hở sườn của kẻ địch (như cơ chế ở Mục 9, 12).
+- **Thiết Cốt Hộ Thân** — kỹ năng bị động, tăng kháng sát thương khi HP xuống dưới một ngưỡng nhất định, khuyến khích lối chơi "chịu đòn để phản công" thay vì né toàn bộ.
+- **Nghịch Phong Phản Kích** — phản một đòn ngắn ngay sau khi đỡ đúng thời điểm, hiệu ứng mạnh nhưng cửa sổ bấm hẹp, là kỹ năng kỹ thuật cao dành cho người chơi quen nhịp combat.
+
+**Nhánh Linh Khí:**
+- **Linh Khí Trảm** — phóng một luồng linh khí tầm ngắn gây sát thương diện hẹp, hữu ích với quái bầy như Sói Hoang Vong Linh (Mục 14).
+- **Tụ Khí Hộ Thể** — tạo một lớp khiên linh khí mỏng hấp thụ một lượng sát thương nhỏ, tiêu hao linh lực khi kích hoạt chứ không duy trì liên tục để tránh phá cân bằng.
+- **Chu Thiên Tốc Hồi** — kỹ năng bị động, tăng thêm tốc độ hồi linh lực khi đứng yên/di chuyển chậm, cộng dồn với hiệu ứng tương tự nếu đã rẽ nhánh tàn quyển (Mục 8), nhưng ở mức khiêm tốn hơn để nhánh tàn quyển vẫn có giá trị riêng.
+
+**Nhánh Thập Nhị Chu Thiên (chỉ mở nếu đã học tàn quyển):**
+- **Thập Nhị Mạch Trấn** — tăng mạnh khả năng kháng áp chế cảnh giới trong một khoảng thời gian ngắn, hữu ích khi đối đầu kẻ địch cao cấp hơn hẳn (đối chiếu cơ chế "kháng áp chế cảnh giới" ở Mục 8).
+- **Khí Hải Band Nộ** — kỹ năng "dồn khí tức thời", tiêu hao gần hết linh lực hiện có để tung một đòn mạnh vượt trội tạm thời, đi kèm thời gian hồi chiêu dài để không lạm dụng.
+- **Sương Khí Vựng Thân** — kỹ năng bị động duy nhất của nhánh này, tăng nhẹ trữ lượng linh lực tối đa, phản ánh đúng mô tả "trữ lượng linh lực dày ngang Trúc Cơ sơ kỳ" đã nêu ở Mục 8.
+
+**Nhánh theo phe phái/tông môn (ví dụ cụ thể cho phe hệ Thủy qua Thủy Lan, Mục 19):**
+- **Thủy Ảnh Thân** — di chuyển nhanh một đoạn ngắn dưới nước hoặc địa hình ẩm ướt, hữu ích ở các khu vực sông/hồ như Bến Sông Lam (Mục 11–12).
+- **Nhu Thủy Giải** — giảm một phần hiệu ứng khống chế (ví dụ thoát nhanh hơn khỏi đòn cuốn/kéo của Giao Ảnh, Mục 12), thể hiện đúng tinh thần "nhu thắng cương" của hệ Thủy.
+- *(Các tông môn khởi điểm khác ở Mục 5 nên có 2 kỹ năng tương tự theo đúng tinh thần hệ phái riêng — Kiếm tu thiên công kích diện rộng, Ma tu thiên bạo kích, Yêu tu thiên hút máu, như đã nêu ở Mục 3 — và nên được đặt tên/thiết kế cụ thể ở một lượt làm việc riêng khi cần.)*
+
+## 22. Kỹ năng theo tông môn cho 4 tông môn khởi điểm
+
+Ghép nối 4 tông môn khởi điểm đã mô tả khuôn viên ở Mục 5 (Thanh Vân, Cốc Y Vương, Hắc Thiết Cốc, Hư Không Đạo Tông) với 4 hệ phái chiến đấu khác biệt đã nêu ở Mục 3 (diện rộng/bạo kích/phản sát thương/hút máu), để mỗi tông môn vừa có đặc trưng địa hình riêng, vừa có đặc trưng lối đánh riêng — tránh tình trạng 4 tông môn chỉ khác tên mà không khác cơ chế.
+
+**Thanh Vân (núi non, ánh kiếm) — hệ Kiếm tu, công kích diện rộng:**
+- **Thanh Vân Kiếm Quyết** — một đường kiếm quét ngang tầm trung, sát thương trải đều lên nhiều mục tiêu, phù hợp đối phó quái bầy.
+- **Vân Hành Liên Trảm** — chuỗi 2–3 nhát chém liên tiếp theo một hướng duy nhất, ưu tiên xuyên hàng hơn là diện tích tròn.
+
+**Hắc Thiết Cốc (lò rèn sa mạc) — hệ Thể tu, phản sát thương:**
+- **Thiết Giáp Hộ Thể** — tăng mạnh khả năng phòng thủ trong thời gian ngắn, đi kèm phản lại một phần sát thương vừa hứng chịu.
+- **Cuồng Chùy Trấn Địa** — đòn giáng mạnh xuống đất gây choáng nhẹ diện hẹp, phối hợp tốt với lối chơi "đứng vững chịu đòn" của hệ phái này.
+
+**Cốc Y Vương (vườn thảo dược, luyện đan) — hệ Yêu tu, hút máu/dưỡng sinh:**
+- **Bách Thảo Hấp Tinh** — đòn tấn công hút lại một phần sát thương gây ra thành hồi phục HP, liên kết tự nhiên với hình tượng vườn thảo dược/dưỡng sinh của tông môn này.
+- **Độc Hoa Triền Thân** — gây hiệu ứng độc rút máu theo thời gian lên mục tiêu, phù hợp lối đánh tiêu hao dài hơi hơn là sát thương tức thời.
+
+**Hư Không Đạo Tông (rừng thông, trận pháp) — hệ Ma tu, bạo kích:**
+- **Hư Không Nhất Kích** — một đòn đơn lẻ có tỉ lệ bạo kích cao bất thường nhưng thời gian hồi chiêu dài, đúng tinh thần "được ăn cả, ngã về không" của Ma tu.
+- **Trận Ảnh Phân Thân** — tạo một bóng ảnh tấn công cùng lúc với đòn chính trong chốc lát, tăng khả năng gây bạo kích liên tiếp nhờ hiệu ứng trận pháp đặc trưng của tông môn.
+
+**Lưu ý tích hợp với Mục 20–21:** các kỹ năng trên nên được xem là phần mở rộng của "Nhánh 4 — Theo phe phái/tông môn" đã nêu ở Mục 20, chỉ mở khóa sau khi chính thức gia nhập tông môn tương ứng, và chỉ nên có 2 kỹ năng đặc trưng mỗi tông môn (như phe hệ Thủy ở Mục 21) để giữ sự cân bằng về số lượng lựa chọn giữa các phe, tránh tông môn này có nhiều công cụ hơn hẳn tông môn khác.
+
+## 23. Trang bị cụ thể của nhân vật chính qua các giai đoạn đầu game
+
+Áp dụng hệ thống phân loại/phẩm cấp pháp bảo đã nêu ở Mục 4 (phẩm chất cố định theo màu xám→lục→lam→tím→cam→đỏ khi chế tạo, cảnh giới trang bị cường hóa riêng về sau) vào lộ trình trang bị cụ thể của nhân vật chính, bám sát đúng mốc cốt truyện đã thiết kế ở các Mục 2, 7–9, 11.
+
+**Giai đoạn làng (Mục 2, 7) — vũ khí thừa kế từ "chủ cũ":** nhân vật chính khởi đầu với một con **dao săn cũ** (phẩm cấp xám, thấp nhất) — di vật từ nghề săn thú của chủ cũ, không phải pháp bảo thực sự mà chỉ là công cụ phàm nhân, phù hợp giai đoạn chưa chính thức bước vào con đường tu tiên. Trong chuỗi nhiệm vụ trả nợ (Mục 7), Lão Khoái có thể bán một **nỏ săn nhỏ** (cũng phẩm cấp xám) như lựa chọn vũ khí tầm xa thay thế, cho người chơi thích lối đánh giữ khoảng cách ngay từ đầu (liên kết Nhánh Linh Khí ở Mục 20).
+
+**Giai đoạn hang động & rừng (Mục 2, 8) — pháp bảo đầu tiên thực sự:** quyển sách thổ nạp luyện khí tìm trong hang không phải trang bị mà là công pháp (học vĩnh viễn, không chiếm ô trang bị), nhưng tàn quyển Thập Nhị Chu Thiên lấy từ nhẫn trữ vật (Mục 8) nên đi kèm một vật phẩm nhỏ: một **mảnh ngọc hộ mạch** (phẩm cấp lục) dùng làm nguyên liệu bắt buộc khi thử đột phá tầng 11 (đúng mô tả "thuốc hộ mạch/linh dược hàn tính" ở Mục 8) — đây là lần đầu người chơi cầm một vật phẩm phẩm cấp cao hơn phàm phẩm.
+
+**Sau trận boss Hắc Ngao (Mục 9) — vũ khí pháp bảo đầu tiên:** phần thưởng Yêu Đan và da yêu thú nên được thiết kế để đổi lấy một món trang bị nâng cấp tại Thương Nguyên Thành thay vì dùng trực tiếp — ví dụ Hắc Thiết Cốc (nếu nhân vật chính ghé qua, hoặc một thợ rèn độc lập tại hub) có thể rèn từ da yêu thú ra một **đao săn cường hóa** (phẩm cấp lục, chính thức thay thế dao săn cũ phẩm cấp xám), đánh dấu bước chuyển từ "vũ khí phàm nhân" sang "trang bị có dấu ấn tu tiên" đầu tiên.
+
+**Tại Thương Nguyên Thành & các khu vực vệ tinh (Mục 10–15) — vòng lặp nâng cấp chính:** đây là giai đoạn trang bị tăng tiến đều đặn qua chợ đấu giá (Mục 4, 10) và phần thưởng theo khu vực — ví dụ Giao Đan từ Giao Ảnh (Mục 12) dùng chế một món trang bị phẩm cấp lam gắn thuộc tính hệ Thủy nếu người chơi theo nhánh Linh Khí/phe hệ Thủy, trong khi linh thạch trung phẩm từ Khoáng Thú (Mục 15) dùng cường hóa cảnh giới cho trang bị hiện có thay vì đổi hẳn trang bị mới — thể hiện đúng cơ chế "hai trục phẩm chất/cảnh giới trang bị" đã nêu ở Mục 4.
+
+**Hướng tới cột mốc Trúc Cơ (Mục 16):** trang bị ở cuối giai đoạn map Thương Nguyên nên dừng ở phẩm cấp lam-tím, cố tình chưa chạm tới phẩm cấp cam-đỏ cao cấp — để dành khoảng trống nâng cấp rõ rệt cho vùng bản đồ Trúc Cơ tiếp theo, tránh tình trạng nhân vật chính "quá mạnh" so với map mới ngay khi vừa bước sang.
+
+## 24. Thiết kế vùng bản đồ mới: Vùng Tử Vân Lĩnh
+
+Đặt tên chính thức cho vùng bản đồ cao cấp đã dự trù ở Mục 16: **"Vùng Tử Vân Lĩnh"** — một dải núi non trùng điệp quanh năm phủ mây tím (gợi liên tưởng khí tức tu vi dày đặc hơn hẳn Vùng Thương Nguyên), nơi đặt các tông môn cao cấp thực sự, phù hợp dải cảnh giới Trúc Cơ đến Kim Đan sơ kỳ. Cấu trúc theo đúng mô hình hub + khu vực vệ tinh đã dùng ở Vùng Thương Nguyên (Mục 10), nhưng có quy mô lớn hơn và bổ sung một khu vực dạng bí cảnh đúng nghĩa như định hướng ở Mục 16.
+
+**Lăng Vân Thành (hub trung tâm):** một thành trì lớn xây dọc theo sườn núi, nơi đặt chợ đấu giá cấp cao hơn hẳn Thương Nguyên Thành (giao dịch pháp bảo phẩm cam-đỏ, đúng khoảng trống nâng cấp đã chừa lại ở Mục 23), cùng đại sảnh của vài tông môn lớn thật sự đóng trụ sở tại đây — khác với các thế lực "tầm trung" ở map trước. Đây cũng là nơi tổ chức buổi "thí luyện đột phá" Trúc Cơ đã nhắc ở Mục 16, và là nơi phản ánh rõ nhất hệ quả lựa chọn phe phái (Mục 17): tông môn người chơi theo sẽ có khu vực đón tiếp ưu đãi riêng trong thành.
+
+**Hẻm Vân Lôi (khu vực vệ tinh 1 — thử thách Trúc Cơ sơ kỳ):** một hẻm núi hẹp thường xuyên có sấm sét tự nhiên do mật độ linh khí cao, nơi tập trung yêu thú hệ Lôi cấp Trúc Cơ sơ kỳ — khu vực farm chính cho giai đoạn đầu map mới, đóng vai trò tương tự Đồng Cỏ Vong Hồn (Mục 14) nhưng độ khó nhỉnh hơn hẳn.
+
+**Cổ Kiếm Trủng (khu vực vệ tinh 2 — gắn tông môn Thanh Vân, Mục 22):** một nghĩa trang kiếm khí cổ xưa, nơi các kiếm tu đời trước được an táng cùng kiếm của họ — nếu nhân vật chính theo phe Thanh Vân, khu vực này mở thêm nhiệm vụ tìm kiếm di vật kiếm pháp thất truyền; nếu không, vẫn khai thác được như một khu vực farm thông thường nhưng không có tuyến nhiệm vụ sâu.
+
+**Đầm Tử Khí (khu vực vệ tinh 3 — tiếp nối tuyến hệ Thủy nếu có, Mục 17):** một đầm lầy lớn nhuốm màu khí tím, môi trường tương tự Bến Sông Lam (Mục 11–12) nhưng quy mô lớn hơn và quái vật mạnh hơn hẳn — nếu người chơi theo phe hệ Thủy, đây là nơi Thủy Lan (Mục 19) xuất hiện lại với một nhiệm vụ tông môn nâng cao; nếu không, khu vực vẫn mở nhưng chỉ có nhiệm vụ phụ thông thường.
+
+**Tàng Kinh Phế Lĩnh (khu vực vệ tinh 4 — bí cảnh đúng nghĩa):** một không gian biệt lập chỉ mở theo chu kỳ (ví dụ mỗi tuần trong game hoặc sau khi hoàn thành một điều kiện cốt truyện), có giới hạn số lượt vào và phần thưởng một lần — đây chính là nơi hợp lý nhất để lần đầu đưa ra manh mối cụ thể về thế lực từng truy sát nhóm tán tu ở Phế Tích Tán Tu (Mục 13), đúng nguyên tắc "để dành" đã áp dụng xuyên suốt tài liệu, đồng thời thử nghiệm một nhịp chơi khác hẳn (bí cảnh giới hạn lượt) so với toàn bộ các khu vực mở tự do trước đó.
+
+**Ghi chú về tiến độ chung:** cấu trúc Vùng Tử Vân Lĩnh nên được xem là khung sườn — chi tiết nhiệm vụ/quái vật cụ thể cho từng khu vực vệ tinh ở đây (tương tự mức độ chi tiết đã làm cho Bến Sông Lam ở Mục 11–12) nên được phát triển dần ở các lượt làm việc tiếp theo khi cần, để tránh dồn quá nhiều nội dung chưa được người chơi/nhà phát triển duyệt qua vào cùng một lần.
+
+## 25. Chi tiết khu vực: Hẻm Vân Lôi
+
+Đúng vai trò "khu farm chính cho giai đoạn đầu Vùng Tử Vân Lĩnh, độ khó nhỉnh hơn hẳn Đồng Cỏ Vong Hồn" đã nêu ở Mục 24, Hẻm Vân Lôi giới thiệu một cơ chế môi trường mới — sấm sét ngẫu nhiên — để phân biệt rõ với nhịp chơi của map trước, đồng thời làm quen người chơi với mức độ nguy hiểm của dải cảnh giới Trúc Cơ.
+
+**Bối cảnh khu vực:** một hẻm núi hẹp và sâu, vách đá hai bên dựng đứng, mây tím dày đặc tích tụ sét tự nhiên do mật độ linh khí cao (đối chiếu Mục 24). Định kỳ, một tia sét ngẫu nhiên giáng xuống một ô trong hẻm núi (có dấu hiệu cảnh báo ngắn trước khi đánh xuống) — không chỉ là hiểm họa mà còn có thể dùng để gây sát thương diện rộng lên quái vật đứng gần, tạo một lớp tương tác môi trường chủ động thay vì chỉ né tránh.
+
+**Quái vật chủ lực:**
+- **Lôi Hầu:** loài khỉ nhỏ tích điện, di chuyển nhanh và hay nhảy né, thường tụ thành nhóm 2–4 con quanh các khe đá — buộc người chơi phải xử lý gọn từng mục tiêu tốc độ cao thay vì chỉ đứng một chỗ vung chiêu diện rộng như ở Đồng Cỏ Vong Hồn.
+- **Lôi Điểu:** chim sét bay thấp dọc hẻm núi, tấn công bằng một đòn bổ nhào có sát thương cao nhưng telegraph rõ (kêu lớn + nhá sáng trước khi lao xuống) — là mục tiêu phù hợp để dụ đứng đúng ô sắp bị sét đánh, khai thác cơ chế môi trường nêu trên.
+- **Lôi Giáp Thú (bán-boss khu vực):** một con thú lớn hơn có lớp giáp tích điện, miễn nhiễm phần lớn sát thương thường cho đến khi bị sét tự nhiên đánh trúng (hoặc người chơi dẫn dụ nó đứng vào ô sắp có sét) khiến lớp giáp nứt tạm thời — thiết kế buộc người chơi phải chủ động dùng cơ chế môi trường thay vì chỉ cày sát thương thuần túy.
+
+**Chuỗi nhiệm vụ chính (4 nhiệm vụ):**
+1. **"Dò Đường Qua Hẻm"** — nhiệm vụ mở màn, một đội tuần tra của Lăng Vân Thành (Mục 24) nhờ nhân vật chính dò an toàn một đoạn hẻm núi trước khi đoàn thương nhân đi qua — dạy cơ chế quan sát dấu hiệu cảnh báo sét trước khi tiến vào khu vực.
+2. **"Dọn Bầy Lôi Hầu"** — nhiệm vụ diệt quái theo số lượng, giới thiệu lối đánh với Lôi Hầu tốc độ cao.
+3. **"Dụ Sét Hạ Điểu"** — nhiệm vụ dạy trực tiếp cơ chế dẫn dụ Lôi Điểu đứng vào ô sắp có sét đánh để hạ nhanh hơn là đấu tay đôi trực diện, chính thức giới thiệu cơ chế môi trường chủ động của khu vực.
+4. **"Lôi Giáp Thú Thức Tỉnh"** — cao trào khu vực: đối đầu Lôi Giáp Thú, bắt buộc vận dụng kỹ năng dụ sét đã học ở nhiệm vụ trước để phá lớp giáp, nếu không sẽ gần như không gây được sát thương đáng kể bằng lối đánh thông thường.
+
+**Nhiệm vụ phụ lặp lại:** đội tuần tra Lăng Vân Thành duy trì một bảng treo thưởng diệt Lôi Hầu/Lôi Điểu theo chu kỳ, tương tự cơ chế ở Đồng Cỏ Vong Hồn (Mục 14) nhưng phần thưởng quy đổi ở mức phẩm cấp cao hơn, phù hợp chuẩn trang bị cam-đỏ đã dự trù cho Vùng Tử Vân Lĩnh ở Mục 23.
+
+**Phần thưởng khu vực:** Lôi Giáp Thú rơi ra một **Lôi Tinh** (nguyên liệu luyện khí hiếm, dùng gắn thuộc tính hệ Lôi vào pháp bảo khi cường hóa tại Lăng Vân Thành) — vật phẩm đầu tiên của Vùng Tử Vân Lĩnh có giá trị vượt hẳn những gì thu được ở Vùng Thương Nguyên, đánh dấu rõ bước nhảy chất lượng trang bị giữa hai map.
+
+## 26. Chi tiết khu vực: Cổ Kiếm Trủng
+
+Theo vai trò đã nêu ở Mục 24 (nghĩa trang kiếm khí cổ, nội dung sâu hơn nếu theo phe Thanh Vân nhưng vẫn khai thác được như khu vực farm thông thường nếu không), Cổ Kiếm Trủng được thiết kế theo mô hình "hai lớp nội dung" — một lớp nền ai cũng chơi được, một lớp sâu hơn dành riêng cho người chơi đã chọn phe Thanh Vân (Mục 17, 22).
+
+**Bối cảnh khu vực:** một thung lũng đá nơi hàng ngàn thanh kiếm cũ cắm thẳng xuống đất như bia mộ, đánh dấu nơi an táng các kiếm tu đời trước theo phong tục Thanh Vân — "chôn kiếm theo người". Sương mù dày đặc quanh năm, thỉnh thoảng có tiếng kiếm va chạm vô hình vọng lại dù không có ai qua lại, tạo không khí vừa trang nghiêm vừa hơi rợn, khác hẳn cảm giác nguy hiểm thuần túy của Hẻm Vân Lôi (Mục 25).
+
+**Quái vật chủ lực (lớp nền, ai cũng gặp):**
+- **Kiếm Hồn Dã:** oán khí kết tụ từ kiếm khí tồn đọng lâu năm, tấn công bằng các lưỡi kiếm vô hình phóng ra từ nhiều hướng — dạy người chơi phán đoán hướng tấn công qua tiếng động/hiệu ứng hình ảnh thay vì nhìn thấy hình khối rõ ràng, tương tự tinh thần "U Hồn Tán Tu" ở Phế Tích Tán Tu (Mục 13) nhưng phiên bản mạnh hơn, phù hợp Trúc Cơ.
+- **Hộ Trủng Thạch Nhân:** tượng đá canh giữ các khu mộ lớn, đứng yên giả chết cho đến khi người chơi lại gần một ngôi mộ cụ thể — cơ chế bất ngờ nhẹ, khuyến khích quan sát kỹ môi trường trước khi tiến sát.
+
+**Nội dung sâu (chỉ mở nếu theo phe Thanh Vân):**
+- **"Kiếm Trủng Chi Ước"** — khi gia nhập Thanh Vân và lần đầu đến khu vực, một trưởng lão tông môn kể về một vị tổ sư đời trước đã thất truyền một đường kiếm pháp, ngôi mộ của người này nằm đâu đó trong Cổ Kiếm Trủng nhưng không ai xác định được chính xác vì sương mù dày đặc.
+- **"Tầm Mộ"** — nhiệm vụ khám phá dựa trên quan sát (tương tự "Dấu Tích Mộ Phần" ở Mục 13): lần theo các chi tiết nhỏ (hướng cắm kiếm khác thường, một loại hoa chỉ mọc quanh một ngôi mộ cụ thể) để tìm đúng ngôi mộ tổ sư giữa hàng ngàn ngôi mộ tương tự.
+- **"Kiếm Phổ Tàn Khuyết"** — sau khi tìm đúng mộ, nhận được một phần kiếm pháp thất truyền (bổ sung một kỹ năng mới cho nhánh tông môn Thanh Vân ở Mục 22, ví dụ một chiêu phối hợp giữa Thanh Vân Kiếm Quyết và Vân Hành Liên Trảm) — phần còn thiếu của kiếm pháp này có thể để ngỏ như một mạch truyện nhỏ riêng của tuyến Thanh Vân, độc lập với mạch truyện lớn về thế lực truy sát nhóm tán tu.
+
+**Nội dung thay thế (nếu không theo phe Thanh Vân):** khu vực vẫn mở với một nhiệm vụ đơn giản hơn — ví dụ một thương nhân ở Lăng Vân Thành nhờ thu thập vài thanh kiếm cũ làm đồ cổ để bán, không có mạch truyện sâu, giữ đúng nguyên tắc "không ai bị khóa hoàn toàn khỏi nội dung, chỉ khác trải nghiệm" đã đặt ra ở Mục 17.
+
+**Phần thưởng chung của khu vực:** một loại khoáng chất đặc biệt gọi là **Hàn Thiết Cổ** (tích tụ từ hàng ngàn thanh kiếm gỉ sét qua thời gian), dùng rèn pháp bảo có thêm thuộc tính giảm tốc độ hồi chiêu nhẹ — nguyên liệu phổ thông của khu vực, tách biệt với phần thưởng riêng của tuyến nhiệm vụ sâu (kiếm pháp thất truyền) để không ai cảm thấy bị thiệt thòi về mặt tài nguyên cơ bản dù chọn phe nào.
+
+## 27. Chi tiết khu vực: Đầm Tử Khí
+
+Theo mô hình "hai lớp nội dung" đã dùng ở Cổ Kiếm Trủng (Mục 26), Đầm Tử Khí áp dụng cùng cấu trúc nhưng cho tuyến hệ Thủy (Mục 17, 19), với quy mô lớn hơn và quái vật mạnh hơn Bến Sông Lam (Mục 11–12) để phản ánh đúng bước nhảy cảnh giới.
+
+**Bối cảnh khu vực:** một đầm lầy rộng nhuốm màu khí tím đặc trưng của Vùng Tử Vân Lĩnh, nước đọng thành từng vũng lớn xen lẫn cây cối mục nát — môi trường tương tự Bến Sông Lam nhưng ẩm thấp và nguy hiểm hơn hẳn, phản ánh đúng việc đây là "bản nâng cấp" của khu vực sông nước giai đoạn trước.
+
+**Quái vật chủ lực (lớp nền, ai cũng gặp):**
+- **Đầm Xà Vương:** rắn nước lớn, dùng đòn quấn xiết tương tự cơ chế "đòn cuốn/kéo" của Giao Ảnh (Mục 12) nhưng phạm vi rộng hơn, đòi hỏi phản xạ tốt hơn để thoát kịp.
+- **Tử Khí Oa:** ếch khổng lồ phun khí độc tầm trung, buộc người chơi né theo vùng thay vì né theo điểm như các đòn tấn công đơn lẻ trước đó.
+
+**Nội dung sâu (chỉ mở nếu theo phe hệ Thủy):**
+- **"Thủy Lan Tái Ngộ"** — Thủy Lan (Mục 19) xuất hiện lại tại rìa đầm lầy, giao nhiệm vụ nâng cao đầu tiên của môn phái hệ Thủy kể từ sau "Lời Mời Từ Xa" (Mục 11), xác nhận mối quan hệ đồng hành được duy trì xuyên suốt dù đã sang map mới.
+- **"Long Mạch Ô Nhiễm"** — nhiệm vụ cốt lõi: môn phái hệ Thủy phát hiện một mạch nước ngầm quan trọng trong đầm đang bị ô nhiễm bởi khí tím bất thường, nghi có liên quan đến hoạt động của một thế lực lạ (gợi mở nhẹ, chưa xác nhận, để ngỏ liên kết với manh mối ở Tàng Kinh Phế Lĩnh — Mục 28) — nhân vật chính cùng Thủy Lan điều tra và thanh lọc mạch nước.
+- **"Ấn Ký Thủy Lan"** — hoàn thành nhiệm vụ trên, Thủy Lan trao một ấn ký làm tin, mở khóa thêm một kỹ năng nâng cao cho Nhánh 4 (phe hệ Thủy) đã nêu ở Mục 20–21, ví dụ một phiên bản mạnh hơn của Nhu Thủy Giải.
+
+**Nội dung thay thế (nếu không theo phe hệ Thủy):** một nhiệm vụ đơn giản hơn từ Lăng Vân Thành, nhờ thu thập mẫu nước đầm để nghiên cứu, không có tuyến nhân vật đồng hành, giữ đúng nguyên tắc công bằng nội dung đã áp dụng xuyên suốt.
+
+**Phần thưởng chung của khu vực:** **Tử Khí Tinh Hoa** — nguyên liệu luyện đan hiếm dùng cho các công thức đan dược cấp Trúc Cơ (liên kết hệ thống ở Mục 4), tách biệt khỏi phần thưởng riêng của tuyến Thủy Lan.
+
+## 28. Chi tiết khu vực: Tàng Kinh Phế Lĩnh (bí cảnh)
+
+Đây là bí cảnh đúng nghĩa đầu tiên của game như đã định hướng ở Mục 16, 24 — khác hẳn mọi khu vực mở tự do đã thiết kế trước đó về cả cấu trúc tiếp cận lẫn vai trò cốt truyện.
+
+**Điều kiện mở cổng:** Tàng Kinh Phế Lĩnh không hiện trên bản đồ thường trực mà chỉ xuất hiện theo chu kỳ (ví dụ mỗi 7 ngày trong game), và chỉ mở được sau khi nhân vật chính đã hoàn thành ít nhất nhiệm vụ "Mảnh Ký Ức Còn Sót" ở Phế Tích Tán Tu (Mục 13) — tạo liên kết trực tiếp giữa hai bí ẩn ở hai map khác nhau thay vì để chúng tồn tại độc lập.
+
+**Luật chơi đặc thù:** mỗi chu kỳ mở, người chơi chỉ được vào một số lượt giới hạn (ví dụ 3 lượt); mỗi lượt vào là một không gian biệt lập được tạo lại hơi khác nhau (bố cục phòng xáo trộn nhẹ), và nếu nhân vật chính "chết" hoặc thoát ra giữa chừng, lượt đó coi như dùng hết mà không có phần thưởng — tạo cảm giác căng thẳng khác hẳn các khu vực có thể ra vào tự do trước đó.
+
+**Bối cảnh bên trong:** tàn tích một thư viện bí mật của chính nhóm tán tu từng sống tại Phế Tích Tán Tu, được chuyển giấu sâu trong Vùng Tử Vân Lĩnh trước khi xảy ra biến cố — bên trong là các giá sách đổ nát, trấn pháp bảo vệ còn sót lại tự động kích hoạt tấn công người xâm nhập (quái vật chủ lực ở đây nên là các loại "hộ pháp trận" cơ khí/pháp trận, khác hẳn yêu thú sinh học đã gặp ở mọi khu vực khác, để nhấn mạnh đây là tàn tích nhân tạo).
+
+**Mạch truyện được hé lộ:** nếu vượt qua được ít nhất một lượt trọn vẹn, nhân vật chính tìm thấy một đoạn ghi chép ngắn xác nhận: nhóm tán tu ở Phế Tích Tán Tu (Mục 13) từng bị một thế lực có tổ chức — không phải cá nhân đơn lẻ — truy sát vì sở hữu lối tu Thập Nhị Chu Thiên, và phần tàn quyển bị xé mất khả năng cao đang được thế lực đó cất giữ như một "chiến lợi phẩm" chứ không phải bị tiêu hủy. Đoạn ghi chép KHÔNG nêu tên cụ thể thế lực này — giữ đúng quyết định đã thống nhất là để dành việc làm rõ danh tính cho giai đoạn phát triển sau, chỉ xác nhận nó "có tổ chức" và "vẫn còn tồn tại" để câu chuyện có trọng lượng mà không ép phải giải quyết ngay.
+
+**Phần thưởng mỗi lượt vào thành công:** ngoài đoạn ghi chép cốt truyện (chỉ nhận một lần duy nhất cho toàn bộ tiến trình, không lặp lại ở các lượt sau), mỗi lượt vào thành công còn cho một phần thưởng vật phẩm ngẫu nhiên có phẩm cấp cao hơn hẳn mức trung bình của Vùng Tử Vân Lĩnh — đúng vai trò "phần thưởng một lần, rủi ro cao" của một bí cảnh giới hạn lượt, khác hẳn nhịp cày cuốc đều đặn của các khu vực mở tự do khác.
+
 
 ## Tài liệu tham khảo
 
